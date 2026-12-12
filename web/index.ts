@@ -29,6 +29,9 @@ const esc = (v: unknown): string =>
   String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 interface Key { key: string; main: string; sub?: string; lamp?: boolean; wide?: boolean; does: string }
+/** the cap's colour (user, 2026-12-12: "the number and the enter should be black keys, the rest light grey and white"):
+ *  the digits and START/STOP black, the function row light grey, PRESET + − SHIFT white */
+const cap = (k: string): string => (/^\d$/.test(k) || k === 'startstop' ? '' : ['secfrm', 'updn', 'input', 'clear'].includes(k) ? ' tm-grey' : ' tm-white');
 const KEYS: Key[] = [
   { key: 'secfrm', main: 'SEC/FRM', sub: 'GPI', does: 'HH:MM:SS ⇄ MM:SS.FF' },
   { key: 'updn', main: 'UP/DN', does: 'count up or down' },
@@ -54,7 +57,7 @@ const COLS = 9;
 
 function moduleHtml(i: number): string {
   const c = timer.s.chans[i]!, id = c.id, on = timer.online;
-  const keys = KEYS.map((k) => `<button type="button" class="tm-key${k.wide ? ' tm-wide' : ''}${lit(i, k.key) ? ' active' : ''}" data-tm-key="${k.key}" data-tm-chan="${id}"${on ? '' : ' disabled'} aria-label="${esc(`TIMER ${id} ${k.main}${k.sub ? ` (SHIFT: ${k.sub})` : ''}`)}" title="${esc(on ? `${k.main}: ${k.does}` : 'Start the Ward-Beck Audio Tap: it runs the timers')}">${k.lamp ? `<i class="tm-led"></i>` : ''}${k.sub ? `<small>${k.sub}</small>` : ''}<b>${k.main}</b></button>`).join('');
+  const keys = KEYS.map((k) => `<button type="button" class="tm-key${cap(k.key)}${k.wide ? ' tm-wide' : ''}${lit(i, k.key) ? ' active' : ''}" data-tm-key="${k.key}" data-tm-chan="${id}"${on ? '' : ' disabled'} aria-label="${esc(`TIMER ${id} ${k.main}${k.sub ? ` (SHIFT: ${k.sub})` : ''}`)}" title="${esc(on ? `${k.main}: ${k.does}` : 'Start the Ward-Beck Audio Tap: it runs the timers')}">${k.lamp ? `<i class="tm-led"></i>` : ''}${k.sub ? `<small>${k.sub}</small>` : ''}<b>${k.main}</b></button>`).join('');
   // what the last key did, never the count again (the screen under it shows that)
   const line = on ? `${c.dir === 'up' ? 'UP' : 'DN'} ${timer.s.fps} ${c.status.replace(/^(ENTRY|=) .*/, '$1')}` : 'NO TAP';
   return `<section class="wbs-mod tm-mod${on ? '' : ' tm-off'}" data-rack-units="2" style="--rack-units:2" data-tm="${id}" aria-label="UDT-${id} Up / Down Timer" title="${esc(`UDT-${id}: up / down timer, its count sent as LTC (${c.flow_id})`)}">

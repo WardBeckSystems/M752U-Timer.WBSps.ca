@@ -21,6 +21,9 @@
   color: #f2f3f3; font: 700 9px/1.05 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); letter-spacing: 0.04em;
   transition: transform 0.06s ease, filter 0.06s ease;
 }
+/* the light caps, as the INTERCOM's white pair: white (PRESET + − SHIFT) and a light grey (the function row), dark legends */
+.tm-key.tm-white { --k-top: var(--coms-key-w-top, #cfd2d4); --k-hi: var(--coms-key-w-hi, #f2f3f3); --k-side: var(--coms-key-w-side, #9a9ea2); --k-low: var(--coms-key-w-low, #6e7377); color: #1b1d20; }
+.tm-key.tm-grey { --k-top: #a9adb1; --k-hi: #cdd0d3; --k-side: #7d8287; --k-low: #5b6065; color: #15171a; }
 .tm-key::before {
   content: ''; position: absolute; left: 10%; top: 12%; right: 16%; bottom: 22%;
   border-radius: 1px 2px 70% 2px / 1px 2px 60% 2px;
