@@ -1,0 +1,80 @@
+// Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
+//! The UP/DOWN TIMER plugs in /api/timer, its two devices, its parameters and its flows' signal path.
+
+use wbs_plugin::reply::loads_obj;
+use wbs_plugin::{json_reply, Plugin, RouteResult};
+
+struct TimerPlugin;
+
+impl Plugin for TimerPlugin {
+    wbs_plugin::endpoints!();
+    fn name(&self) -> &'static str {
+        "timer"
+    }
+    fn devices(&self) -> Vec<wbs_plugin::Device> {
+        crate::devices()
+    }
+    fn start(&self) {
+        // the MXL engine first
+        std::thread::spawn(|| {
+            std::thread::sleep(std::time::Duration::from_secs(3));
+            crate::start();
+        });
+    }
+    fn get(&self, path: &str, _query: &str) -> Option<RouteResult> {
+        (path == "/api/timer").then(|| Ok(json_reply(&crate::status())))
+    }
+    fn post(&self, path: &str, body: &str) -> Option<RouteResult> {
+        (path == "/api/timer").then(|| loads_obj(body).and_then(|d| crate::post(&d)).map(|v| json_reply(&v)))
+    }
+}
+
+/// Plug the timer into the host.
+pub fn plug() {
+    wbs_plugin::register(&TimerPlugin);
+    wbs_plugin::path::provide(hop);
+    wbs_plugin::params::declare(params());
+}
+
+fn hop(flow: &str) -> Option<wbs_plugin::path::Hop> {
+    let i = crate::FLOWS.iter().position(|f| *f == flow)?;
+    Some(wbs_plugin::path::Hop::new().step(format!(
+        "{}: the UP/DOWN TIMER's count as SMPTE 12M linear timecode at its own frame rate, mono 48 kHz",
+        crate::LABELS[i]
+    )))
+}
+
+/// Each channel's RUN (IS-07, IS-12, the API card, LOGIC): timer/a/running, timer/b/running.
+pub fn params() -> Vec<wbs_plugin::params::Param> {
+    use wbs_plugin::params::Param;
+    (0..2)
+        .map(|i| {
+            let id = crate::engine::CHAN_IDS[i];
+            Param::boolean("timer", format!("timer/{}/running", id.to_lowercase()), format!("TIMER {id} · RUN"))
+                .read("/api/timer", format!("/chans/{i}/running"))
+                .write("/api/timer", format!(r#"{{"chan": "{id}", "run": $v}}"#))
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use wbs_plugin::Plugin;
+
+    #[test]
+    fn devices_are_the_two_timers() {
+        let d = super::TimerPlugin.devices();
+        let ids: Vec<&str> = d.iter().map(|d| d.id.as_str()).collect();
+        assert_eq!(ids, ["timer-a", "timer-b"]);
+        assert_eq!(d[0].writes, ["wbs-ltc-timer-a"]);
+    }
+
+    #[test]
+    fn every_parameter_reads_a_value() {
+        let st = crate::status();
+        for p in super::params() {
+            let (_, ptr) = p.get.as_ref().unwrap();
+            assert!(st.pointer(ptr).is_some(), "{} reads nothing at {ptr}", p.path);
+        }
+    }
+}
