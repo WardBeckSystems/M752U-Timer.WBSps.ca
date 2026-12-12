@@ -31,7 +31,7 @@ const esc = (v: unknown): string =>
 interface Key { key: string; main: string; sub?: string; lamp?: boolean; wide?: boolean; does: string }
 /** the cap's colour (user, 2026-12-12: "the number and the enter should be black keys, the rest light grey and white"):
  *  the digits and START/STOP black, the function row light grey, PRESET + − SHIFT white */
-const cap = (k: string): string => (/^\d$/.test(k) || k === 'startstop' ? '' : ['secfrm', 'updn', 'input', 'clear'].includes(k) ? ' tm-grey' : ' tm-white');
+const cap = (k: string): string => (/^\d$/.test(k) || k === 'startstop' ? '' : ['secfrm', 'updn', 'input', 'clear'].includes(k) ? ' udt-grey' : ' udt-white');
 const KEYS: Key[] = [
   { key: 'secfrm', main: 'SEC/FRM', sub: 'GPI', does: 'HH:MM:SS ⇄ MM:SS.FF' },
   { key: 'updn', main: 'UP/DN', does: 'count up or down' },
@@ -54,19 +54,21 @@ const lit = (i: number, key: string): boolean => {
 };
 
 const COLS = 9;
+/** a blank module of the timer's own (the rack's blanks, rack-ratio.ts, are made and cleared by the rack) */
+const BLANK = '<div class="wbs-mod udt-blank" aria-hidden="true"><div class="wbs-mod-top"><span></span><i class="wbs-screw"></i><span></span></div></div>';
 
 function moduleHtml(i: number): string {
   const c = timer.s.chans[i]!, id = c.id, on = timer.online;
-  const keys = KEYS.map((k) => `<button type="button" class="tm-key${cap(k.key)}${k.wide ? ' tm-wide' : ''}${lit(i, k.key) ? ' active' : ''}" data-tm-key="${k.key}" data-tm-chan="${id}"${on ? '' : ' disabled'} aria-label="${esc(`TIMER ${id} ${k.main}${k.sub ? ` (SHIFT: ${k.sub})` : ''}`)}" title="${esc(on ? `${k.main}: ${k.does}` : 'Start the Ward-Beck Audio Tap: it runs the timers')}">${k.lamp ? `<i class="tm-led"></i>` : ''}${k.sub ? `<small>${k.sub}</small>` : ''}<b>${k.main}</b></button>`).join('');
+  const keys = KEYS.map((k) => `<button type="button" class="udt-key${cap(k.key)}${k.wide ? ' udt-wide' : ''}${lit(i, k.key) ? ' active' : ''}" data-udt-key="${k.key}" data-udt-chan="${id}"${on ? '' : ' disabled'} aria-label="${esc(`TIMER ${id} ${k.main}${k.sub ? ` (SHIFT: ${k.sub})` : ''}`)}" title="${esc(on ? `${k.main}: ${k.does}` : 'Start the Ward-Beck Audio Tap: it runs the timers')}">${k.lamp ? `<i class="udt-led"></i>` : ''}${k.sub ? `<small>${k.sub}</small>` : ''}<b>${k.main}</b></button>`).join('');
   // what the last key did, never the count again (the screen under it shows that)
   const line = on ? `${c.dir === 'up' ? 'UP' : 'DN'} ${timer.s.fps} ${c.status.replace(/^(ENTRY|=) .*/, '$1')}` : 'NO TAP';
-  return `<section class="wbs-mod tm-mod${on ? '' : ' tm-off'}" data-rack-units="2" style="--rack-units:2" data-tm="${id}" aria-label="UDT-${id} Up / Down Timer" title="${esc(`UDT-${id}: up / down timer, its count sent as LTC (${c.flow_id})`)}">
+  return `<section class="wbs-mod udt-mod${on ? '' : ' udt-off'}" data-rack-units="2" style="--rack-units:2" data-udt="${id}" aria-label="UDT-${id} Up / Down Timer" title="${esc(`UDT-${id}: up / down timer, its count sent as LTC (${c.flow_id})`)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>UDT-${id}</span></div>
-    <div class="tm-screen" style="opacity:${(0.42 + (timer.s.bright / 14) * 0.58).toFixed(2)}">
-      <div class="tm-line">${dotName(line, 18, '', 'red')}</div>
-      <div class="tm-count" data-tm-count="${i}"><span class="dm-name" style="--dm-cols:${COLS}"></span></div>
+    <div class="udt-screen" style="opacity:${(0.42 + (timer.s.bright / 14) * 0.58).toFixed(2)}">
+      <div class="udt-line">${dotName(line, 18, '', 'red')}</div>
+      <div class="udt-count" data-udt-count="${i}"><span class="dm-name" style="--dm-cols:${COLS}"></span></div>
     </div>
-    <div class="tm-keys">${keys}</div>
+    <div class="udt-keys">${keys}</div>
     <div class="wbs-mod-does">UP / DOWN TIMER · LTC</div>
   </section>`;
 }
@@ -76,13 +78,14 @@ export class TimerView {
   constructor(private el: HTMLElement) {}
 
   build(): this {
+    this.el.dataset.rackAlign = 'centre';
     timer.onChange(() => this.render());
     timer.watch(this.el);
     this.render();
     this.el.addEventListener('click', (e) => {
-      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-tm-key]');
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-udt-key]');
       if (!b || b.disabled) return;
-      timer.key(b.dataset.tmChan as ChanId, b.dataset.tmKey!);
+      timer.key(b.dataset.udtChan as ChanId, b.dataset.udtKey!);
     });
     registerApiHover((el) => this.apiOf(el));
     // the counts drawn each frame while the rack shows, a screen again only when what it shows moved
@@ -91,7 +94,9 @@ export class TimerView {
   }
 
   private render(): void {
-    this.el.innerHTML = `<div class="wbs-bay tm-bay">${moduleHtml(0)}${moduleHtml(1)}</div>`;
+    // centred (user, 2026-12-12: "center these in the rack with a blank module between them"): a blank between A and
+    // B; the rack (rack-ratio.ts, data-rack-align="centre") puts its blanks half each side
+    this.el.innerHTML = `<div class="wbs-bay udt-bay">${moduleHtml(0)}${BLANK}${moduleHtml(1)}</div>`;
     this.shown = ['', ''];
     this.paint();
   }
@@ -109,17 +114,17 @@ export class TimerView {
       }
       if (s === this.shown[i]) continue;
       this.shown[i] = s;
-      const scr = this.el.querySelector(`[data-tm-count="${i}"] .dm-name`);
+      const scr = this.el.querySelector(`[data-udt-count="${i}"] .dm-name`);
       if (scr) { scr.innerHTML = dotNameSvg(s, COLS, 'red', 'right'); (scr as HTMLElement).title = s; }
     }
   }
 
   private apiOf(el: Element): ApiTarget | null {
     if (!this.el.contains(el)) return null;
-    const b = (el as HTMLElement).closest<HTMLElement>('[data-tm-key]');
+    const b = (el as HTMLElement).closest<HTMLElement>('[data-udt-key]');
     if (!b) return null;
-    const k = KEYS.find((x) => x.key === b.dataset.tmKey)!;
-    const id = b.dataset.tmChan!;
+    const k = KEYS.find((x) => x.key === b.dataset.udtKey)!;
+    const id = b.dataset.udtChan!;
     return { module: `UDT-${id} Up / Down Timer`, does: `Its count sent as LTC on wbs-ltc-timer-${id.toLowerCase()}`, control: k.main, value: timer.s.chans[id === 'A' ? 0 : 1]!.status, range: k.does, method: 'POST', path: '/api/timer', body: { chan: id, key: k.key }, read: `/api/timer → .chans[${id === 'A' ? 0 : 1}]` };
   }
 }
