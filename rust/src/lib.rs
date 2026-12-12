@@ -3,8 +3,8 @@
 //! shall be generating time code LTC time code as an output of the signal"): two channels, A and B, each a keypad
 //! timer (engine.rs), each sending what it shows as SMPTE ST 12-1 LTC into its own mono 48 kHz MXL flow:
 //!
-//!   wbs-ltc-timer-a   TIMER A
-//!   wbs-ltc-timer-b   TIMER B
+//!   wbs-ltc-timer-a   UDT-A TIMER
+//!   wbs-ltc-timer-b   UDT-B TIMER
 //!
 //! The code is the count frame by frame: counting up, it runs forward; counting down, each frame's label one less
 //! than the last (every word still written forward, so any reader takes it); stopped, the one frame over and over;
@@ -33,7 +33,7 @@ use wbs_mxl::{current_tai_ns, engine as mxl_engine, MxlFlow, TAI_OFFSET_SEC};
 
 pub const SAMPLE_RATE: u32 = 48_000;
 pub const FLOWS: [&str; 2] = ["wbs-ltc-timer-a", "wbs-ltc-timer-b"];
-pub const LABELS: [&str; 2] = ["TIMER A", "TIMER B"];
+pub const LABELS: [&str; 2] = ["UDT-A TIMER", "UDT-B TIMER"];
 
 fn state() -> &'static Mutex<Timer> {
     static S: OnceLock<Mutex<Timer>> = OnceLock::new();

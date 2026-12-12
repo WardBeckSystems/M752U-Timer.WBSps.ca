@@ -5,8 +5,8 @@ The **UP/DOWN TIMER** of the Ward-Beck XTM (the footer's TIMING drop-up ▸ TIME
 
 | | |
 |---|---|
-| `wbs-ltc-timer-a` | TIMER A |
-| `wbs-ltc-timer-b` | TIMER B |
+| `wbs-ltc-timer-a` | UDT-A TIMER |
+| `wbs-ltc-timer-b` | UDT-B TIMER |
 
 Counting up, the code runs forward; counting down, each frame's label is one less than the last; stopped, the one
 frame over and over; at INPUT, the time of day. 24, 25 or 30 fps (SHIFT 0). The LTC rack's TC-R reads either flow.

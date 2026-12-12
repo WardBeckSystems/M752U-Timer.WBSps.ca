@@ -22,7 +22,7 @@ export interface TimerState {
 }
 
 const chan = (id: ChanId): TimerChan => ({
-  id, flow_id: `wbs-ltc-timer-${id.toLowerCase()}`, label: `TIMER ${id}`, display: '00:00:00', value_s: 0, running: false,
+  id, flow_id: `wbs-ltc-timer-${id.toLowerCase()}`, label: `UDT-${id} TIMER`, display: '00:00:00', value_s: 0, running: false,
   dir: 'down', fmt: 'hms', overtime: false, blank: false, entering: false, show_input: false, rtn_input: false,
   shift: false, preset: null, calc: null, follow: 0, status: 'NO TAP', remaining_s: null, tc: '',
 });
