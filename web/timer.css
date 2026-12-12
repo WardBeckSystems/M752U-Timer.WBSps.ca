@@ -1,0 +1,41 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The TIMER rack (Timer.WBSps.ca/web/index.ts): two UDT modules, each a red dot-matrix screen over a keypad of the
+   INTERCOM modules' black keys (COMS.WBSps.ca coms.css: the swooped pyramid, the lamp in the key). */
+.tm-mod { gap: 4px; display: flex; flex-direction: column; }
+.tm-screen { background: #0d0302; border-radius: 2px; padding: 3px 4px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 0 1px #000; display: flex; flex-direction: column; gap: 3px; }
+.tm-screen .dm-name { max-width: none; width: 100%; display: block; }
+.tm-line { opacity: 0.85; }
+.tm-count .dm-name svg { width: 100%; height: auto; display: block; }
+
+.tm-keys { flex: 1 1 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 5px 4px; padding: 2px 1px 0; }
+.tm-off .tm-keys { opacity: 0.55; }
+
+/* the intercom key: four facets lit from the upper left, a swept flat top, the legend in white on it */
+.tm-key {
+  --k-top: var(--coms-key-top, #3a3d41); --k-hi: var(--coms-key-hi, #5b6066); --k-side: var(--coms-key-side, #1d1f22); --k-low: var(--coms-key-low, #0b0c0d);
+  position: relative; min-height: 22px; padding: 0; cursor: pointer; overflow: hidden;
+  border-radius: 1.5px; border: 1px solid #000;
+  background: conic-gradient(from -45deg at 46% 44%, var(--k-hi) 0 90deg, var(--k-side) 90deg 180deg, var(--k-low) 180deg 270deg, var(--k-top) 270deg 360deg);
+  box-shadow: 0 1.5px 0 #000, 0 2.5px 3px rgba(0, 0, 0, 0.6);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  color: #f2f3f3; font: 700 9px/1.05 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); letter-spacing: 0.04em;
+  transition: transform 0.06s ease, filter 0.06s ease;
+}
+.tm-key::before {
+  content: ''; position: absolute; left: 10%; top: 12%; right: 16%; bottom: 22%;
+  border-radius: 1px 2px 70% 2px / 1px 2px 60% 2px;
+  background: linear-gradient(150deg, var(--k-hi) 0%, var(--k-top) 70%);
+  box-shadow: 0.5px 0.5px 0 rgba(0, 0, 0, 0.45), -0.4px -0.4px 0 rgba(255, 255, 255, 0.18);
+}
+.tm-key > * { position: relative; z-index: 1; pointer-events: none; }
+.tm-key small { font-size: 6px; font-weight: 600; opacity: 0.75; letter-spacing: 0.08em; }
+.tm-key.tm-wide { grid-column: span 2; }
+.tm-key:active:not(:disabled), .tm-key.active { transform: translateY(1px); filter: brightness(0.82); box-shadow: 0 0.5px 0 #000, inset 0 1px 2px rgba(0, 0, 0, 0.7); }
+.tm-key:disabled { cursor: default; }
+.tm-key:focus-visible { outline: 2px solid #38bdf8; outline-offset: 1px; }
+/* the lamp in the key, top left, lit while on */
+.tm-key .tm-led {
+  position: absolute; left: 5px; top: 4px; width: 5px; height: 5px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #5c1208 0%, #2a0704 75%, #000 100%); box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.7);
+}
+.tm-key.active .tm-led { background: radial-gradient(circle at 40% 35%, #ffb3a6 0%, #ff2d16 55%, #8d1204 100%); box-shadow: 0 0 4px 1px rgba(255, 45, 22, 0.8); }

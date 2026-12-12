@@ -1,0 +1,9 @@
+{
+  "views": [
+    {"view": "timer", "minModules": 2, "models": ["UDT-A", "UDT-B"], "selectors": {".tm-key": 38}}
+  ],
+  "rust": {"crates": ["wbs-timer"]},
+  "api": [
+    {"path": "/api/timer", "keys": ["fps", "chans", "presets", "input_s"]}
+  ]
+}
