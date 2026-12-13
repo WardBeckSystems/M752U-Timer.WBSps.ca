@@ -14,20 +14,13 @@ import { tapBase } from '../../src/core/tap-base';
 /** The address of the Tap. Why: the Tap runs the timer and its API. */
 const DAEMON = tapBase();
 
-/** The name of a channel. Why: the API names the channels by letter. */
-export type ChanId = 'A' | 'B';
-/** One channel in GET /api/timer (rust/src/lib.rs `status`). Why: the face draws each channel from it. */
-export interface TimerChan {
-  id: ChanId; flow_id: string; label: string; display: string; value_s: number; running: boolean;
-  dir: 'up' | 'down'; fmt: 'hms' | 'msf'; overtime: boolean; blank: boolean; entering: boolean;
-  show_input: boolean; rtn_input: boolean; shift: boolean; preset: 'store' | 'recall' | null; calc: '+' | '-' | null;
-  follow: number; status: string; remaining_s: number | null; tc: string;
-}
-/** The reply of GET /api/timer. Why: the face draws the rack from it. */
-export interface TimerState {
-  running: boolean; fps: 24 | 25 | 30; utc: boolean; lead_zero: boolean; hour12: boolean; bright: number;
-  input_s: number; presets: ({ s: number; dir: string } | null)[]; chans: TimerChan[];
-}
+/**
+ * The types of GET and POST /api/timer come from the Rust structs of the Tap (rust/src/types.rs and body.rs →
+ * tools/gen-types.mjs of the XTM → api-types.ts). A field renamed in Rust then fails the type check here (#22).
+ * ChanId is the name of a channel (the API names the channels by letter).
+ */
+export type { ChanId, TimerChan, TimerState, PresetSlot, Dir, Fmt, Preset, Calc, TimerPost } from './api-types';
+import type { ChanId, TimerChan, TimerState, TimerPost } from './api-types';
 
 /** Gives a channel with no Tap: zero, status NO TAP. Why: the face draws the modules before the Tap answers. */
 const chan = (id: ChanId): TimerChan => ({
@@ -101,7 +94,7 @@ class TimerClient {
   /** Sends a key of the keypad of channel `id` to the Tap. Why: the Tap does each key; the reply redraws the face. */
   key(id: ChanId, key: string): void {
     if (!this.online) return;
-    void fetch(`${DAEMON}/api/timer`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chan: id, key }) })
+    void fetch(`${DAEMON}/api/timer`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chan: id, key } satisfies TimerPost) })
       .then(async (r) => { if (r.ok) this.take(await r.json()); })
       .catch(() => {});
   }
