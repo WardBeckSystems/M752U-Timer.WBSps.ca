@@ -20,7 +20,7 @@ impl Plugin for TimerPlugin {
     }
     fn start(&self) {
         // Wait 3 s, so that the MXL engine starts first.
-        std::thread::spawn(|| {
+        wbs_plugin::spawn_named("timer-start", || {
             std::thread::sleep(std::time::Duration::from_secs(3));
             crate::start();
         });
