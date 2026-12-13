@@ -1,6 +1,6 @@
 {
   "views": [
-    {"view": "timer", "minModules": 2, "models": ["UDT-A", "UDT-B"], "selectors": {".tm-key": 38}}
+    {"view": "timer", "minModules": 2, "models": ["UDT-A", "UDT-B"], "selectors": {".udt-key": 38}}
   ],
   "rust": {"crates": ["wbs-timer"]},
   "api": [
