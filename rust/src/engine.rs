@@ -1,13 +1,18 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! The dual UP/DOWN TIMER as a state machine: two channels, A and B, each its own keypad (user, 2026-12-12, after
-//! the SPOG timer, LikeDotAudio/APK.softapp.SPOG src/editors/timer). No I/O and no clock of its own: every call is
-//! given `k`, the sample (48 kHz) it happens at, so the count is exact to the sample and the tests set the time.
+//! The dual UP/DOWN TIMER as a state machine: two channels, A and B. Each channel has its own keypad (user,
+//! 2026-12-12, after the SPOG timer, LikeDotAudio/APK.softapp.SPOG src/editors/timer).
 //!
-//! A count is a whole number of samples (never a formatted string): `v` at sample `at`. Running, it moves from there
-//! (up, or down to zero); stopped, it stays. A down count reaching zero takes the next FOLLOW count if one is queued,
-//! goes back to the INPUT time if RTN-IN is armed, or else laps into OVERTIME and counts up again (over the target).
+//! Why a separate file: the state machine is one job. It has no I/O and no clock of its own. Each call gets `k`, the
+//! sample (48 kHz) at which it occurs. Thus the count is correct to the sample, and the tests set the time. lib.rs
+//! (the API), ltc.rs (the LTC thread) and store.rs (the settings) use it.
 //!
-//! The keys, as on the panel (SHIFT first for the small legend above a key):
+//! A count is a whole number of samples (never a formatted string): the value `v` at the sample `at`.
+//! - Running: the count moves from there (up, or down to zero).
+//! - Stopped: the count stays.
+//! - A down count that gets to zero does one of these: it takes the next FOLLOW count (if there is one in the queue),
+//!   it goes back to the INPUT time (if RTN-IN is armed), or it goes into OVERTIME and counts up again (past the target).
+//!
+//! The keys, as on the panel (push SHIFT first for the small legend above a key):
 //!
 //! ```text
 //!   SEC/FRM  (GPI)       HH:MM:SS ⇄ MM:SS.FF
@@ -23,27 +28,34 @@
 
 use std::collections::VecDeque;
 
+/// The sample rate of the counts, in Hz. Why: each count is in samples, so that it is correct to the sample.
 pub const SR: u64 = 48_000;
+/// The samples in one day. Why: a count and the time of day wrap at 24 h.
 pub const DAY: u64 = 86_400 * SR;
+/// The number of preset slots (0-9, and 10-19 with SHIFT). Why: PRESET then a digit selects one slot.
 pub const PRESETS: usize = 20;
 
+/// The direction of a count. Why: UP/DN changes it, and a down count stops or laps at zero.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Dir {
     Up,
     Down,
 }
+/// The format of the screen. Why: SEC/FRM changes it, and it sets the step of INC / DEC and of a typed entry.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Fmt {
-    /// HH:MM:SS, the second the smallest step
+    /// HH:MM:SS. The smallest step is one second.
     Hms,
-    /// MM:SS.FF, the frame the smallest step
+    /// MM:SS.FF. The smallest step is one frame.
     Msf,
 }
+/// The operation of the calculator. Why: + and − keep it until START/STOP (=) gives the result.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Op {
     Add,
     Sub,
 }
+/// What the next digit does after PRESET. Why: PRESET stores a typed entry, else it recalls a slot.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum PresetMode {
     Store,
@@ -51,41 +63,51 @@ pub enum PresetMode {
 }
 
 impl Dir {
+    /// Gives "up" or "down". Why: the API and timer.json use these names.
     pub fn name(self) -> &'static str {
         if self == Dir::Up { "up" } else { "down" }
     }
 }
 impl Fmt {
+    /// Gives "hms" or "msf". Why: the API and timer.json use these names.
     pub fn name(self) -> &'static str {
         if self == Fmt::Hms { "hms" } else { "msf" }
     }
 }
 
+/// One channel of the timer (A or B): its count, its keypad state and its status line.
+///
+/// Why: the two channels are independent, each with its own keypad.
 #[derive(Clone, Debug)]
 pub struct Chan {
-    /// the count, samples, at sample `at`
+    /// The count, in samples, at the sample `at`.
     pub v: u64,
+    /// The sample at which the count was `v`.
     pub at: u64,
     pub dir: Dir,
     pub fmt: Fmt,
     pub running: bool,
-    /// CLR ALL: dashes until the next entry or recall
+    /// CLR ALL: the screen shows dashes until the next entry or recall.
     pub blank: bool,
-    /// FOLLOW: counts queued after this one (samples)
+    /// FOLLOW: the counts in the queue after this count (samples).
     pub follow: VecDeque<u64>,
-    /// INPUT: the input timecode instead of the count
+    /// INPUT: the screen shows the input timecode instead of the count.
     pub show_input: bool,
-    /// RTN-IN: back to the input when a down count ends
+    /// RTN-IN: go back to the input when a down count ends.
     pub rtn_input: bool,
-    /// a down count passed zero and now counts up
+    /// A down count went past zero and now counts up.
     pub overtime: bool,
+    /// The digits typed, max. 6 (empty when nothing is typed).
     pub entry: String,
     pub preset: Option<PresetMode>,
+    /// The operation and the first value of the calculator.
     pub calc: Option<(Op, u64)>,
     pub shift: bool,
+    /// What the last key did, for the small line over the screen.
     pub status: String,
 }
 
+/// A stopped down count at zero, HH:MM:SS, status READY. Why: each channel starts so.
 impl Default for Chan {
     fn default() -> Self {
         Chan {
@@ -96,11 +118,14 @@ impl Default for Chan {
 }
 
 impl Chan {
+    /// True while digits are typed. Why: the screen and the keys act on the entry, not on the count, while it is true.
     pub fn entering(&self) -> bool {
         !self.entry.is_empty()
     }
 
-    /// The count at sample `k` (after `settle`).
+    /// Gives the count at the sample `k` (call `settle` first).
+    ///
+    /// Why: the screen, the LTC and the API need the count at any sample. Overtime stops at 23:59:59.
     pub fn count(&self, k: u64) -> u64 {
         if !self.running {
             return self.v;
@@ -115,8 +140,11 @@ impl Chan {
         }
     }
 
-    /// A down count that passed zero before `k`: the next FOLLOW count, back to INPUT, or OVERTIME, from the very
-    /// sample it reached zero. Returns what happened (for the log).
+    /// Handles a down count that went past zero before `k`: the next FOLLOW count, back to INPUT, or OVERTIME. Each
+    /// starts at the sample where the count got to zero.
+    ///
+    /// Why: the count must change at the correct sample, also when no call came at that sample. It returns what
+    /// occurred, for the log.
     pub fn settle(&mut self, k: u64) -> Option<&'static str> {
         let mut what = None;
         while self.running && self.dir == Dir::Down && !self.overtime && k.saturating_sub(self.at) > self.v {
@@ -143,7 +171,7 @@ impl Chan {
         what
     }
 
-    /// The count taken at `k` as the new start, so a key changes it from there.
+    /// Makes the count at `k` the new start. Why: a key then changes the count from that sample.
     fn rebase(&mut self, k: u64) {
         self.settle(k);
         self.v = self.count(k);
@@ -151,27 +179,34 @@ impl Chan {
     }
 }
 
+/// The dual timer: the two channels, the presets and the shared settings.
+///
+/// Why: the presets, the frame rate and the display settings are shared by A and B (SHIFT 4 swaps the channels).
 #[derive(Clone, Debug)]
 pub struct Timer {
     pub ch: [Chan; 2],
+    /// The stored counts and their directions (None: an empty slot).
     pub presets: [Option<(u64, Dir)>; PRESETS],
-    /// 24, 25 or 30
+    /// The frame rate: 24, 25 or 30.
     pub fps: u64,
-    /// the INPUT time is UTC (else this computer's local time)
+    /// True: the INPUT time is UTC. False: the local time of this computer.
     pub utc: bool,
     pub lead_zero: bool,
     pub hour12: bool,
-    /// 0 … 14
+    /// The brightness of the screen: 0 … 14.
     pub bright: u8,
+    /// The events for the Tap log. The caller empties it (the engine has no I/O).
     pub log: Vec<String>,
 }
 
+/// Two default channels, no presets, 30 fps, local time, leading zeros, 24 hour, brightness 12. Why: the start state.
 impl Default for Timer {
     fn default() -> Self {
         Timer { ch: [Chan::default(), Chan::default()], presets: [None; PRESETS], fps: 30, utc: false, lead_zero: true, hour12: false, bright: 12, log: Vec::new() }
     }
 }
 
+/// Gives the index of the channel "A" / "a" (0) or "B" / "b" (1). Why: the API names the channels by letter.
 pub fn chan_index(id: &str) -> Option<usize> {
     match id {
         "A" | "a" => Some(0),
@@ -179,15 +214,18 @@ pub fn chan_index(id: &str) -> Option<usize> {
         _ => None,
     }
 }
+/// The names of the channels. Why: the API, the log and the parameters name them A and B.
 pub const CHAN_IDS: [&str; 2] = ["A", "B"];
 
-/// Samples a frame lasts.
+/// Gives the length of one frame, in samples. Why: the frame is the step of MM:SS.FF and of the LTC.
 pub fn flen(fps: u64) -> u64 {
     SR / fps
 }
 
-/// Keypad digits, filled from the right into HH MM SS (or MM SS FF), the overflow carried: "100" and "60" are both a
-/// minute, "13000" 1:30:00.
+/// Gives the count of the typed digits. The digits fill HH MM SS (or MM SS FF) from the right, and an overflow
+/// carries: "100" and "60" are both one minute, "13000" is 1:30:00.
+///
+/// Why: the keypad types as a calculator does, from the right.
 pub fn parse_entry(digits: &str, fmt: Fmt, fps: u64) -> u64 {
     let d: String = digits.chars().filter(char::is_ascii_digit).collect();
     if d.is_empty() {
@@ -203,7 +241,9 @@ pub fn parse_entry(digits: &str, fmt: Fmt, fps: u64) -> u64 {
     }
 }
 
-/// The six digits of a count, HH:MM:SS or MM:SS.FF (`blank_lead`: the leading zeros as spaces).
+/// Gives the six digits of a count, HH:MM:SS or MM:SS.FF. With `blank_lead`, the leading zeros are spaces.
+///
+/// Why: the screen, the status line and the API show the count in this form. web/timer.ts `formatCount` is the same.
 pub fn format(v: u64, fmt: Fmt, fps: u64, blank_lead: bool) -> String {
     let w = v % DAY;
     let frames = w / flen(fps);
@@ -223,21 +263,26 @@ pub fn format(v: u64, fmt: Fmt, fps: u64, blank_lead: bool) -> String {
     format!("{}{}", " ".repeat(i), &out[i..])
 }
 
+/// Gives `x` modulo one day. Why: the calculator, INC / DEC and BACKTIME can go below zero or past 24 h.
 fn wrap(x: i128) -> u64 {
     x.rem_euclid(DAY as i128) as u64
 }
 
 impl Timer {
+    /// Sets the status line of channel `i`. Why: the face shows what the last key did.
     fn say(&mut self, i: usize, s: impl Into<String>) {
         self.ch[i].status = s.into();
     }
+    /// Sets the status line of both channels. Why: a shared setting (SHIFT digit) changes both.
     fn say_all(&mut self, s: &str) {
         self.ch[0].status = s.into();
         self.ch[1].status = s.into();
     }
 
-    /// What channel `i` shows at `k`: dashes, the input time (`tod`, samples of the day), or the count, with a
-    /// leading "-" while it counts down.
+    /// Gives what channel `i` shows at `k`: dashes, the input time (`tod`, samples of the day), or the count. A down
+    /// count has a "-" before it.
+    ///
+    /// Why: the API sends this text to the face, so that the face shows what the Tap counts.
     pub fn display(&self, i: usize, k: u64, tod: u64) -> String {
         let c = &self.ch[i];
         if c.blank && !c.entering() {
@@ -245,20 +290,24 @@ impl Timer {
         }
         let down = c.running && c.dir == Dir::Down && !c.overtime && !c.show_input;
         let v = if c.show_input { tod } else if c.entering() { parse_entry(&c.entry, c.fmt, self.fps) } else { c.count(k) };
-        // counting down, a frame shows from its start to its end (10 at the start, never 00 until it is)
+        // A down count shows a frame from its start to its end: 10 at the start, and 00 only when it is 00.
         let fl = flen(self.fps);
         let v = if down { v.div_ceil(fl) * fl } else { v };
         let s = format(v, c.fmt, self.fps, !self.lead_zero);
         if down { format!("-{s}") } else { s }
     }
 
-    /// Seconds left on a live down count.
+    /// Gives the seconds left on a running down count (None for other counts).
+    ///
+    /// Why: the face blinks the colons at 10 s and 5 s left.
     pub fn remaining_s(&self, i: usize, k: u64) -> Option<f64> {
         let c = &self.ch[i];
         (c.running && c.dir == Dir::Down && !c.overtime && !c.blank && !c.show_input).then(|| c.count(k) as f64 / SR as f64)
     }
 
-    /// Every channel brought up to `k` (a down count past zero handled where it reached it).
+    /// Brings each channel up to `k`. A down count past zero changes at the sample where it got to zero.
+    ///
+    /// Why: each call into the engine first brings the counts up to date. The events go into `log`.
     pub fn settle(&mut self, k: u64) {
         for i in 0..2 {
             if let Some(w) = self.ch[i].settle(k) {
@@ -272,7 +321,9 @@ impl Timer {
         }
     }
 
-    /// A key of channel `i`'s keypad, pressed at `k`.
+    /// Does one key of the keypad of channel `i`, pushed at `k`. `tod` is the INPUT time at `k`.
+    ///
+    /// Why: the face and the RUN parameter send the keys here. Errors: an unknown key name.
     pub fn key(&mut self, i: usize, key: &str, k: u64, tod: u64) -> Result<(), String> {
         self.ch[0].rebase(k);
         self.ch[1].rebase(k);
@@ -362,7 +413,7 @@ impl Timer {
             ("startstop", false) => self.start_stop(i),
             ("startstop", true) => self.follow(i),
             ("run", _) | ("stop", _) => {
-                // the parameter's own two values (IS-07, LOGIC): run or stop, nothing typed taken
+                // The two values of the parameter (IS-07, LOGIC): run or stop. A typed entry is not taken.
                 self.ch[i].running = key == "run";
                 self.say(i, if key == "run" { "RUN" } else { "PAUSE" });
             }
@@ -372,6 +423,7 @@ impl Timer {
         Ok(())
     }
 
+    /// Makes the typed entry the count. Why: START, FOLLOW and STORE use what was typed.
     fn commit(&mut self, i: usize) {
         let fps = self.fps;
         let c = &mut self.ch[i];
@@ -383,11 +435,14 @@ impl Timer {
         c.entry.clear();
     }
 
+    /// START/STOP: gives the result of the calculator (=), or takes the entry and runs, or runs / stops.
+    ///
+    /// Why: one key does three jobs, as on the SPOG panel.
     fn start_stop(&mut self, i: usize) {
         let fps = self.fps;
         let c = &mut self.ch[i];
         if let Some((op, a)) = c.calc.take() {
-            // "=": the sum
+            // "=": the result.
             let b = if c.entering() { parse_entry(&c.entry, c.fmt, fps) } else { c.v };
             c.v = wrap(a as i128 + if op == Op::Add { b as i128 } else { -(b as i128) });
             c.blank = false;
@@ -406,7 +461,9 @@ impl Timer {
         self.say(i, s);
     }
 
-    /// FOLLOW: this count queued, both channels run.
+    /// FOLLOW: puts this count in the queue, and runs both channels.
+    ///
+    /// Why: a down count can go on to the next count with no gap.
     fn follow(&mut self, i: usize) {
         self.commit(i);
         let v = self.ch[i].v;
@@ -417,7 +474,9 @@ impl Timer {
         self.say(i, format!("FOLLOW ({n})"));
     }
 
-    /// BACKTIME: what is typed (or shown) is an end time; count down to it from the input time.
+    /// BACKTIME: the typed (or shown) value is an end time. The channel counts down to it from the input time.
+    ///
+    /// Why: the operator sets the time of day at which a segment must end.
     fn backtime(&mut self, i: usize, tod: u64) {
         let fps = self.fps;
         let c = &mut self.ch[i];
@@ -432,6 +491,9 @@ impl Timer {
         self.say(i, "BACKTIME");
     }
 
+    /// Does a digit key: a preset slot after PRESET, a setting after SHIFT, else one more digit of the entry.
+    ///
+    /// Why: the digits have three jobs on the keypad.
     fn digit(&mut self, i: usize, n: u64, k: u64, tod: u64) {
         let _ = (k, tod);
         if let Some(mode) = self.ch[i].preset {
@@ -475,7 +537,9 @@ impl Timer {
         self.say(i, s);
     }
 
-    /// SHIFT + a digit: the settings.
+    /// SHIFT + a digit: changes a setting (0 frame rate, 1 brightness, 2 UTC, 3 12 h, 4 swap, 9 leading zeros).
+    ///
+    /// Why: the panel has no other keys for the settings.
     fn special(&mut self, i: usize, n: u64) {
         match n {
             0 => {
@@ -508,9 +572,12 @@ impl Timer {
         }
     }
 
-    /// What channel `i`'s LTC carries at sample `k`, as the generator's day sample, and how many samples on it stays
-    /// in step (to the end of the frame): the input time runs on; a count up runs forward; a count down shows each
-    /// frame in turn, its word written forward; stopped, the one frame over and over.
+    /// Gives what the LTC of channel `i` carries at the sample `k`: the generator's day sample, and the number of
+    /// samples for which it stays in step (to the end of the frame).
+    ///
+    /// Why: the LTC thread writes the code frame by frame. The input time runs on. A count up runs forward. A down
+    /// count gives each frame in turn, and writes each word forward. A stopped count gives the same frame again and
+    /// again.
     pub fn ltc_at(&self, i: usize, k: u64, tod: u64) -> (u64, u64) {
         let fl = flen(self.fps);
         let c = &self.ch[i];
@@ -522,7 +589,7 @@ impl Timer {
             (v / fl, k.saturating_sub(c.at) % fl)
         } else {
             let n = c.count(k);
-            // down: the frame that ends at the count's next whole frame, written forward
+            // Down: the frame that ends at the next whole frame of the count, written forward.
             if c.dir == Dir::Down && !c.overtime { let f = n.div_ceil(fl); (f, f * fl - n) } else { (n / fl, n % fl) }
         };
         (frame * fl + p, fl - p)
@@ -533,14 +600,17 @@ impl Timer {
 mod tests {
     use super::*;
 
+    /// The sample of each key push in the tests.
     const T: u64 = 1_000_000;
 
+    /// Pushes the keys in `keys` (separated by spaces) on channel `i` at the sample T.
     fn typed(t: &mut Timer, i: usize, keys: &str) {
         for k in keys.split(' ') {
             t.key(i, k, T, 0).unwrap();
         }
     }
 
+    /// Checks the entry from the right and the format.
     #[test]
     fn entry_fills_from_the_right() {
         assert_eq!(parse_entry("100", Fmt::Hms, 30), 60 * SR);
@@ -552,6 +622,7 @@ mod tests {
         assert_eq!(format(65 * SR, Fmt::Hms, 30, true), "    1:05");
     }
 
+    /// Checks a down count and the overtime after zero.
     #[test]
     fn counts_down_then_over() {
         let mut t = Timer::default();
@@ -564,12 +635,13 @@ mod tests {
         assert_eq!(t.display(0, T + 12 * SR, 0), "00:00:02");
     }
 
+    /// Checks FOLLOW and RTN-IN.
     #[test]
     fn follow_and_return_to_input() {
         let mut t = Timer::default();
         typed(&mut t, 0, "5 shift startstop");
         typed(&mut t, 0, "3 startstop");
-        // 3 s running; then the queued 5 s
+        // 3 s runs, then the 5 s from the queue.
         t.settle(T + 4 * SR);
         assert!(!t.ch[0].overtime);
         assert_eq!(t.ch[0].count(T + 4 * SR), 4 * SR);
@@ -579,6 +651,7 @@ mod tests {
         assert!(r.ch[1].show_input && !r.ch[1].running);
     }
 
+    /// Checks the calculator, the presets, INC and CLR ALL.
     #[test]
     fn calculator_presets_and_nudge() {
         let mut t = Timer::default();
@@ -595,6 +668,7 @@ mod tests {
         assert_eq!(t.display(1, T, 0), "--:--:--");
     }
 
+    /// Checks that the LTC frames go backwards on a down count, and that each word is written forward.
     #[test]
     fn ltc_frames_run_backwards_on_a_down_count() {
         let mut t = Timer::default();
@@ -613,6 +687,7 @@ mod tests {
         assert_eq!(u / fl, 90, "turned up at 2 s: a second later 3 s");
     }
 
+    /// Checks SHIFT 4 (swap) and SHIFT 0 (frame rate).
     #[test]
     fn swap_and_frame_rate() {
         let mut t = Timer::default();

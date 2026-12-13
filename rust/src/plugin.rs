@@ -1,9 +1,13 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! The UP/DOWN TIMER plugs in /api/timer, its two devices, its parameters and its flows' signal path.
+//! The plugin of the UP/DOWN TIMER for the Tap host: the route /api/timer, the two devices, the parameters and the
+//! signal path of the two flows.
+//!
+//! Why a separate file: the connection to the host is one job, apart from the timer (lib.rs). The host calls `plug`.
 
 use wbs_plugin::reply::loads_obj;
 use wbs_plugin::{json_reply, Plugin, RouteResult};
 
+/// The timer's plugin. Why: the host finds the routes, the devices and the start through the `Plugin` trait.
 struct TimerPlugin;
 
 impl Plugin for TimerPlugin {
@@ -15,7 +19,7 @@ impl Plugin for TimerPlugin {
         crate::devices()
     }
     fn start(&self) {
-        // the MXL engine first
+        // Wait 3 s, so that the MXL engine starts first.
         std::thread::spawn(|| {
             std::thread::sleep(std::time::Duration::from_secs(3));
             crate::start();
@@ -29,13 +33,16 @@ impl Plugin for TimerPlugin {
     }
 }
 
-/// Plug the timer into the host.
+/// Registers the plugin, the signal path and the parameters with the host.
+///
+/// Why: the Tap calls this once at the start. Without it, /api/timer and the two flows do not exist.
 pub fn plug() {
     wbs_plugin::register(&TimerPlugin);
     wbs_plugin::path::provide(hop);
     wbs_plugin::params::declare(params());
 }
 
+/// Gives the signal-path step of a timer flow (None for other flows). Why: the signal path tells what makes the flow.
 fn hop(flow: &str) -> Option<wbs_plugin::path::Hop> {
     let i = crate::FLOWS.iter().position(|f| *f == flow)?;
     Some(wbs_plugin::path::Hop::new().step(format!(
@@ -44,7 +51,9 @@ fn hop(flow: &str) -> Option<wbs_plugin::path::Hop> {
     )))
 }
 
-/// Each channel's RUN (IS-07, IS-12, the API card, LOGIC): timer/a/running, timer/b/running.
+/// Gives the RUN parameter of each channel: timer/a/running, timer/b/running.
+///
+/// Why: IS-07, IS-12, the API card and LOGIC start and stop the timers through these parameters.
 pub fn params() -> Vec<wbs_plugin::params::Param> {
     use wbs_plugin::params::Param;
     (0..2)
@@ -61,6 +70,7 @@ pub fn params() -> Vec<wbs_plugin::params::Param> {
 mod tests {
     use wbs_plugin::Plugin;
 
+    /// Checks the two device ids and the flow of A.
     #[test]
     fn devices_are_the_two_timers() {
         let d = super::TimerPlugin.devices();
@@ -69,6 +79,7 @@ mod tests {
         assert_eq!(d[0].writes, ["wbs-ltc-timer-a"]);
     }
 
+    /// Checks that each parameter's read pointer finds a value in GET.
     #[test]
     fn every_parameter_reads_a_value() {
         let st = crate::status();

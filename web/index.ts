@@ -1,14 +1,17 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The TIMER rack (TIMING ▸ TIMER; user, 2026-12-12: "in the time code I would a new module (may need to be a new
- * rack) called Up down timer … based on this [the SPOG dual timer] … it shall be generating time code LTC time code
- * as an output"). Two modules, UDT-A and UDT-B, each two wide: one channel of the dual timer.
+ * The face of the TIMER rack (TIMING ▸ TIMER): two modules, UDT-A and UDT-B, each 2 wide. Each module is one channel
+ * of the dual timer.
  *
- *   the screen     red dot matrix (user: "use the dot matrix instead of seven segment"): the count, a "-" while it
- *                  counts down; the first colon blinks at 10 s left, the second at 5 s. Over it a small line: UP / DN
- *                  and what the last key did
- *   the keys       the INTERCOM modules' black keys (user: "black keys from the intercom modules"), the SHIFT legend
- *                  small over each main one; a lamp in SHIFT, INPUT, PRESET and START/STOP, lit while on
+ * Why: the user asked for it (user, 2026-12-12: "in the time code I would a new module (may need to be a new
+ * rack) called Up down timer … based on this [the SPOG dual timer] … it shall be generating time code LTC time code
+ * as an output"). This file draws the modules and sends the keys. timer.ts holds the state.
+ *
+ *   the screen     red dot matrix (user: "use the dot matrix instead of seven segment"). It shows the count, with a
+ *                  "-" while it counts down. The first colon blinks at 10 s left, the second at 5 s. A small line
+ *                  above it shows UP / DN and what the last key did.
+ *   the keys       the black keys of the INTERCOM modules (user: "black keys from the intercom modules"). The SHIFT
+ *                  legend is small above each main legend. SHIFT, INPUT, PRESET and START/STOP have a lamp, lit while on.
  *
  *     SEC/FRM (GPI)   UP/DN          INPUT (RTN-IN)   CLEAR (CLR ALL)
  *     7               8              9                PRESET
@@ -16,8 +19,8 @@
  *     1               2              3                − (DEC)
  *     SHIFT           0              START/STOP (FOLLOW)
  *
- * The TAP runs both timers (this repo's rust/, /api/timer) and sends each as LTC: wbs-ltc-timer-a, wbs-ltc-timer-b
- * (TC-R reads them). Without the TAP the keys are dim.
+ * The TAP runs both timers (this repo's rust/, /api/timer). It sends each as LTC: wbs-ltc-timer-a, wbs-ltc-timer-b
+ * (TC-R reads them). Without the TAP, the keys are dim.
  */
 
 import { registerApiHover, type ApiTarget } from '../../src/app/api-hover';
@@ -25,13 +28,19 @@ import { shownFrames } from '../../src/modules/visible-loop';
 import { dotName, dotNameSvg } from '../../src/views/xtm/lib/dot-name';
 import { timer, type ChanId } from './timer';
 
+/** Escapes text for HTML. Why: the status text goes into innerHTML and into attributes. */
 const esc = (v: unknown): string =>
   String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
+/** One key of the keypad: its API name, its legends, its lamp, its width and what it does (the tooltip). */
 interface Key { key: string; main: string; sub?: string; lamp?: boolean; wide?: boolean; does: string }
-/** the cap's colour (user, 2026-12-12: "the number and the enter should be black keys, the rest light grey and white"):
- *  the digits and START/STOP black, the function row light grey, PRESET + − SHIFT white */
+/**
+ * Gives the class of the cap's colour: the digits and START/STOP black, the function row light grey, PRESET + − SHIFT
+ * white. Why: the user asked for it (user, 2026-12-12: "the number and the enter should be black keys, the rest light
+ * grey and white").
+ */
 const cap = (k: string): string => (/^\d$/.test(k) || k === 'startstop' ? '' : ['secfrm', 'updn', 'input', 'clear'].includes(k) ? ' udt-grey' : ' udt-white');
+/** The 19 keys, in the order of the panel (4 columns). Why: the drawing, the tooltips and the API hover use them. */
 const KEYS: Key[] = [
   { key: 'secfrm', main: 'SEC/FRM', sub: 'GPI', does: 'HH:MM:SS ⇄ MM:SS.FF' },
   { key: 'updn', main: 'UP/DN', does: 'count up or down' },
@@ -48,19 +57,25 @@ const KEYS: Key[] = [
   { key: 'startstop', main: 'START/STOP', sub: 'FOLLOW', lamp: true, wide: true, does: 'run / stop (typed: take it and run); SHIFT: queue this count after the one running, both channels run' },
 ];
 
+/** True when the lamp of `key` on channel `i` is on. Why: the lamps of SHIFT, INPUT, PRESET and START/STOP show their state. */
 const lit = (i: number, key: string): boolean => {
   const c = timer.s.chans[i]!;
   return key === 'shift' ? c.shift : key === 'input' ? c.show_input : key === 'preset' ? !!c.preset : key === 'startstop' ? c.running : false;
 };
 
+/** The width of the count screen, in characters. Why: "-HH:MM:SS" has 9 characters. */
 const COLS = 9;
-/** a blank module of the timer's own (the rack's blanks, rack-ratio.ts, are made and cleared by the rack) */
+/**
+ * A blank module of the timer's own. Why: the user asked for a blank between A and B. The rack makes and clears its
+ * own blanks (rack-ratio.ts), so the timer cannot use those.
+ */
 const BLANK = '<div class="wbs-mod udt-blank" aria-hidden="true"><div class="wbs-mod-top"><span></span><i class="wbs-screw"></i><span></span></div></div>';
 
+/** Gives the HTML of the module of channel `i`. Why: `render` draws both modules from it. */
 function moduleHtml(i: number): string {
   const c = timer.s.chans[i]!, id = c.id, on = timer.online;
   const keys = KEYS.map((k) => `<button type="button" class="udt-key${cap(k.key)}${k.wide ? ' udt-wide' : ''}${lit(i, k.key) ? ' active' : ''}" data-udt-key="${k.key}" data-udt-chan="${id}"${on ? '' : ' disabled'} aria-label="${esc(`TIMER ${id} ${k.main}${k.sub ? ` (SHIFT: ${k.sub})` : ''}`)}" title="${esc(on ? `${k.main}: ${k.does}` : 'Start the Ward-Beck Audio Tap: it runs the timers')}">${k.lamp ? `<i class="udt-led"></i>` : ''}${k.sub ? `<small>${k.sub}</small>` : ''}<b>${k.main}</b></button>`).join('');
-  // what the last key did, never the count again (the screen under it shows that)
+  // What the last key did. Not the count again: the screen below shows the count.
   const line = on ? `${c.dir === 'up' ? 'UP' : 'DN'} ${timer.s.fps} ${c.status.replace(/^(ENTRY|=) .*/, '$1')}` : 'NO TAP';
   return `<section class="wbs-mod udt-mod${on ? '' : ' udt-off'}" data-rack-units="2" style="--rack-units:2" data-udt="${id}" aria-label="UDT-${id} Up / Down Timer" title="${esc(`UDT-${id}: up / down timer, its count sent as LTC (${c.flow_id})`)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>UDT-${id}</span></div>
@@ -73,10 +88,12 @@ function moduleHtml(i: number): string {
   </section>`;
 }
 
+/** The view of the TIMER rack. Why: the XTM (src/app.ts) mounts it on TIMING ▸ TIMER. */
 export class TimerView {
   private shown = ['', ''];
   constructor(private el: HTMLElement) {}
 
+  /** Draws the rack, connects the keys and the API hover, and starts the poll and the frame loop. Why: the XTM calls it once. */
   build(): this {
     this.el.dataset.rackAlign = 'centre';
     timer.onChange(() => this.render());
@@ -88,25 +105,27 @@ export class TimerView {
       timer.key(b.dataset.udtChan as ChanId, b.dataset.udtKey!);
     });
     registerApiHover((el) => this.apiOf(el));
-    // the counts drawn each frame while the rack shows, a screen again only when what it shows moved
+    // Draw the counts each frame while the rack shows. Draw a screen again only when its text changed.
     shownFrames(this.el, () => this.paint());
     return this;
   }
 
+  /** Draws both modules again. Why: a change of the keys' state changes the lamps and the line. */
   private render(): void {
-    // centred (user, 2026-12-12: "center these in the rack with a blank module between them"): a blank between A and
-    // B; the rack (rack-ratio.ts, data-rack-align="centre") puts its blanks half each side
+    // Centred (user, 2026-12-12: "center these in the rack with a blank module between them"): a blank between A and
+    // B. The rack (rack-ratio.ts, data-rack-align="centre") puts half of its blanks on each side.
     this.el.innerHTML = `<div class="wbs-bay udt-bay">${moduleHtml(0)}${BLANK}${moduleHtml(1)}</div>`;
     this.shown = ['', ''];
     this.paint();
   }
 
+  /** Draws the two count screens. Why: the counts move each frame, without a redraw of the modules. */
   private paint(): void {
     const blink = Math.floor(performance.now() / 350) % 2 === 0;
     for (let i = 0; i < 2; i++) {
       let s = timer.display(i);
       const rem = timer.remaining(i);
-      // the colons blink near the end of a down count: the first at 10 s, the second at 5 s
+      // The colons blink near the end of a down count: the first at 10 s, the second at 5 s.
       if (!blink && rem <= 10) {
         const at = [...s].map((ch, j) => (ch === ':' || ch === '.' ? j : -1)).filter((j) => j >= 0);
         const off = rem <= 5 ? at : at.slice(0, 1);
@@ -119,6 +138,7 @@ export class TimerView {
     }
   }
 
+  /** Gives the API of the key under the pointer, for the API hover. Why: the hover shows the POST of each key. */
   private apiOf(el: Element): ApiTarget | null {
     if (!this.el.contains(el)) return null;
     const b = (el as HTMLElement).closest<HTMLElement>('[data-udt-key]');

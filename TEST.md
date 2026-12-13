@@ -1,21 +1,31 @@
 # Test: TIMER
 
-## Automated
+## Automated test
 
-From the XTM ([XTM.WBSps.ca](https://github.com/WardBeckSystems/XTM.WBSps.ca)):
+Run this command in the XTM ([XTM.WBSps.ca](https://github.com/WardBeckSystems/XTM.WBSps.ca)):
 
 ```sh
 node tools/module-test.mjs Timer.WBSps.ca
 ```
 
-It runs [test/module-test.json](test/module-test.json): links, `cargo test -p wbs-timer` (entry from the right, down
-to zero and over, FOLLOW, RTN-IN, the calculator, presets, swap, the LTC frames running backwards on a down count),
-the XTM headless on TIMING ▸ TIMER, and `GET /api/timer` when the Tap answers.
+The command uses [test/module-test.json](test/module-test.json). It checks these items:
 
-## By hand
+| Check | What it checks |
+|---|---|
+| Links | The links in the documents |
+| `cargo test -p wbs-timer` | The entry from the right. A down count to zero, then overtime. FOLLOW and RTN-IN. The calculator, the presets, INC and CLR ALL. SHIFT 4 (swap) and SHIFT 0 (frame rate). The LTC frames that go backwards on a down count. The two devices, and a value for each parameter. |
+| The XTM, headless, on TIMING ▸ TIMER | 2 modules, UDT-A and UDT-B, and their keys |
+| `GET /api/timer` (only when the Tap answers) | The keys `fps`, `chans`, `presets`, `input_s` |
 
-1. TIMING ▸ TIMER. UDT-A: type 3 0, START/STOP: the screen counts `-00:00:29` … down; at 10 s the first colon blinks,
-   at 5 s both.
-2. LTC ▸ TC-R: pick `UDT-A TIMER` (`wbs-ltc-timer-a`): it reads the same count, frames falling, parity OK.
-3. At zero UDT-A counts on up (overtime). SHIFT INPUT first, and it goes back to the time of day instead.
-4. SHIFT CLEAR: dashes. SHIFT 0: the frame rate steps 24 → 25 → 30; TC-R hears the new rate.
+## Test by hand
+
+1. Open TIMING ▸ TIMER. On UDT-A, type 3 0, then push START/STOP. Make sure that the screen counts down from
+   `-00:00:29`. Make sure that the first colon blinks at 10 s, and both colons blink at 5 s.
+2. Open LTC ▸ TC-R and pick `UDT-A TIMER` (`wbs-ltc-timer-a`). Make sure that it reads the same count, with the frames
+   going down and the parity OK.
+3. Make sure that UDT-A counts up (overtime) after zero. Push SHIFT INPUT before zero: make sure that it goes back to
+   the time of day.
+4. Push SHIFT CLEAR: make sure that the screen shows dashes. Push SHIFT 0: make sure that the frame rate steps
+   24 → 25 → 30, and that TC-R reads the new rate.
+
+Last test by hand: not recorded.
