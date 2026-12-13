@@ -9,9 +9,10 @@
  */
 
 import { ShownTimer } from '../../src/modules/visible-loop';
+import { tapBase } from '../../src/core/tap-base';
 
 /** The address of the Tap. Why: the Tap runs the timer and its API. */
-const DAEMON = 'http://localhost:8467';
+const DAEMON = tapBase();
 
 /** The name of a channel. Why: the API names the channels by letter. */
 export type ChanId = 'A' | 'B';
