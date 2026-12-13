@@ -45,7 +45,8 @@ pub fn plug() {
 /// Gives the signal-path step of a timer flow (None for other flows). Why: the signal path tells what makes the flow.
 fn hop(flow: &str) -> Option<wbs_plugin::path::Hop> {
     let i = crate::FLOWS.iter().position(|f| *f == flow)?;
-    Some(wbs_plugin::path::Hop::new().step(format!(
+    // The timer makes the signal itself, so it is an origin (the signal map, XTM #25).
+    Some(wbs_plugin::path::Hop::new().origin(format!("generator: {}", crate::LABELS[i])).step(format!(
         "{}: the UP/DOWN TIMER's count as SMPTE 12M linear timecode at its own frame rate, mono 48 kHz",
         crate::LABELS[i]
     )))
