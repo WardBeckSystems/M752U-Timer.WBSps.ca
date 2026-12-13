@@ -1,0 +1,254 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TimerState",
+  "description": "The GET /api/timer reply: the shared settings, the presets and the two channels.\n\nWhy: the XTM face polls it to draw the screens and the lamps; each POST answers with it.",
+  "type": "object",
+  "required": [
+    "bright",
+    "chans",
+    "fps",
+    "hour12",
+    "input_s",
+    "lead_zero",
+    "presets",
+    "running",
+    "utc"
+  ],
+  "properties": {
+    "running": {
+      "description": "The threads of the timer run.",
+      "type": "boolean"
+    },
+    "fps": {
+      "description": "The frame rate: 24, 25 or 30.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0.0
+    },
+    "utc": {
+      "description": "True: the INPUT time is UTC. False: the local time of the Tap's computer.",
+      "type": "boolean"
+    },
+    "lead_zero": {
+      "type": "boolean"
+    },
+    "hour12": {
+      "type": "boolean"
+    },
+    "bright": {
+      "description": "The brightness of the screen: 0 … 14.",
+      "type": "integer",
+      "format": "uint8",
+      "minimum": 0.0
+    },
+    "input_s": {
+      "description": "The INPUT time now, seconds of the day.",
+      "type": "number",
+      "format": "double"
+    },
+    "presets": {
+      "description": "The ten presets (null: an empty slot).",
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/PresetSlot"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "chans": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/TimerChan"
+      }
+    }
+  },
+  "definitions": {
+    "PresetSlot": {
+      "description": "One stored count. Why: the presets 0 … 9 show their counts.",
+      "type": "object",
+      "required": [
+        "dir",
+        "s"
+      ],
+      "properties": {
+        "s": {
+          "description": "The count, seconds.",
+          "type": "number",
+          "format": "double"
+        },
+        "dir": {
+          "$ref": "#/definitions/Dir"
+        }
+      }
+    },
+    "Dir": {
+      "description": "The way a channel counts. Why: the UP/DN key and the presets keep it.",
+      "type": "string",
+      "enum": [
+        "up",
+        "down"
+      ]
+    },
+    "TimerChan": {
+      "description": "One channel (A or B) of the timer. Why: the face draws each module from it.",
+      "type": "object",
+      "required": [
+        "blank",
+        "calc",
+        "dir",
+        "display",
+        "entering",
+        "flow_id",
+        "fmt",
+        "follow",
+        "id",
+        "label",
+        "overtime",
+        "preset",
+        "remaining_s",
+        "rtn_input",
+        "running",
+        "shift",
+        "show_input",
+        "status",
+        "tc",
+        "value_s"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/ChanId"
+        },
+        "flow_id": {
+          "description": "The MXL flow of the channel's LTC (wbs-ltc-timer-a, -b).",
+          "type": "string"
+        },
+        "label": {
+          "description": "The name of the flow (UDT-A TIMER, UDT-B TIMER).",
+          "type": "string"
+        },
+        "display": {
+          "description": "What the screen shows now (\"-\" before a running down count, dashes after CLR ALL).",
+          "type": "string"
+        },
+        "value_s": {
+          "description": "The count now, seconds.",
+          "type": "number",
+          "format": "double"
+        },
+        "running": {
+          "type": "boolean"
+        },
+        "dir": {
+          "$ref": "#/definitions/Dir"
+        },
+        "fmt": {
+          "$ref": "#/definitions/Fmt"
+        },
+        "overtime": {
+          "description": "A down count went past zero and now counts up.",
+          "type": "boolean"
+        },
+        "blank": {
+          "description": "CLR ALL: the screen shows dashes until the next entry or recall.",
+          "type": "boolean"
+        },
+        "entering": {
+          "description": "Digits are being typed.",
+          "type": "boolean"
+        },
+        "show_input": {
+          "description": "INPUT: the screen shows the input time.",
+          "type": "boolean"
+        },
+        "rtn_input": {
+          "description": "RTN-IN: back to the input when a down count ends.",
+          "type": "boolean"
+        },
+        "shift": {
+          "type": "boolean"
+        },
+        "preset": {
+          "description": "PRESET was pressed: what the next digit does (null: not pressed).",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Preset"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "calc": {
+          "description": "The calculator's operation (null: none).",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Calc"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "follow": {
+          "description": "FOLLOW: the counts in the queue.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0.0
+        },
+        "status": {
+          "description": "What the last key did, for the small line over the screen.",
+          "type": "string"
+        },
+        "remaining_s": {
+          "description": "Seconds left on a running down count (null for other counts).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "tc": {
+          "description": "The LTC label now, HH:MM:SS:FF.",
+          "type": "string"
+        }
+      }
+    },
+    "ChanId": {
+      "description": "The name of a channel. Why: the API names the channels by letter.",
+      "type": "string",
+      "enum": [
+        "A",
+        "B"
+      ]
+    },
+    "Fmt": {
+      "description": "The format of the screen: HH:MM:SS or MM:SS.FF. Why: SEC/FRM changes it.",
+      "type": "string",
+      "enum": [
+        "hms",
+        "msf"
+      ]
+    },
+    "Preset": {
+      "description": "What the next digit does after PRESET. Why: the face lights STORE or RECALL.",
+      "type": "string",
+      "enum": [
+        "store",
+        "recall"
+      ]
+    },
+    "Calc": {
+      "description": "The operation of the calculator. Why: the face lights + or −.",
+      "type": "string",
+      "enum": [
+        "+",
+        "-"
+      ]
+    }
+  }
+}

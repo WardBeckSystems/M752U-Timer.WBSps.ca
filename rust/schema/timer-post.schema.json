@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TimerPost",
+  "description": "The POST /api/timer body: a key of a channel, RUN / STOP of a channel, and / or a shared setting.\n\nWhy: the face sends each key press; the RUN parameter (IS-07, IS-12, LOGIC) and the settings come here too.",
+  "type": "object",
+  "properties": {
+    "chan": {
+      "description": "The channel of `key` or `run`.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/ChanId"
+        }
+      ]
+    },
+    "key": {
+      "description": "A key of the keypad: 0-9 secfrm updn input clear preset plus minus shift startstop backtime run stop.",
+      "type": "string"
+    },
+    "run": {
+      "description": "RUN (true) or STOP (false), as a parameter.",
+      "type": "boolean"
+    },
+    "fps": {
+      "description": "The frame rate: 24, 25 or 30.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0.0
+    },
+    "utc": {
+      "description": "True: the INPUT time is UTC.",
+      "type": "boolean"
+    },
+    "lead_zero": {
+      "type": "boolean"
+    }
+  },
+  "definitions": {
+    "ChanId": {
+      "description": "The name of a channel. Why: the API names the channels by letter.",
+      "type": "string",
+      "enum": [
+        "A",
+        "B"
+      ]
+    }
+  }
+}

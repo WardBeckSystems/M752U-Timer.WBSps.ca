@@ -24,6 +24,8 @@
 //! - store.rs: the settings in timer.json.
 //! - ltc.rs: the thread that writes the LTC into the two MXL flows.
 //! - plugin.rs: the plugin that connects the crate to the Tap host.
+//! - types.rs, body.rs: the typed GET reply and POST body. Their JSON Schemas in schema/ give the XTM face its types
+//!   (XTM.WBSps.ca#22).
 //!
 //! API:
 //! - GET  /api/timer: {fps, utc, lead_zero, hour12, bright, presets: [{s, dir} | null], chans: [{id, flow_id, label,
@@ -34,15 +36,19 @@
 //! - POST /api/timer: {"chan": "A", "run": true} (RUN / STOP as a parameter)
 //! - POST /api/timer: {"fps": 25} | {"utc": true} | {"lead_zero": false}
 
+#[cfg(test)]
+mod api_tests;
+pub mod body;
 mod clock;
 mod engine;
 mod ltc;
 mod plugin;
 mod store;
+pub mod types;
 pub use plugin::plug;
 
 use clock::{now_sample, tod, LOCAL};
-use engine::{chan_index, Timer, CHAN_IDS, SR};
+use engine::{Timer, CHAN_IDS, SR};
 use serde_json::{json, Map, Value};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, MutexGuard, OnceLock};
@@ -79,71 +85,92 @@ pub fn status() -> Value {
     let mut t = lock();
     t.settle(k);
     log_out(&mut t);
+    serde_json::to_value(reply(&t, k, STARTED.load(Ordering::Acquire))).unwrap_or(Value::Null)
+}
+
+/// Gives the typed reply of timer `t` at sample `k` (types.rs); `running`: the threads run.
+///
+/// Why: `status` sends it, and the tests compare it with the old JSON at a fixed sample.
+fn reply(t: &Timer, k: u64, running: bool) -> types::TimerState {
     let d = tod(k, t.utc);
-    let chans: Vec<Value> = (0..2)
+    let dir = |d: engine::Dir| if d == engine::Dir::Up { types::Dir::Up } else { types::Dir::Down };
+    let chans = (0..2)
         .map(|i| {
             let c = &t.ch[i];
             let (day, _) = t.ltc_at(i, k, d);
-            json!({
-                "id": CHAN_IDS[i], "flow_id": FLOWS[i], "label": LABELS[i],
-                "display": t.display(i, k, d),
-                "value_s": c.count(k) as f64 / SR as f64,
-                "running": c.running, "dir": c.dir.name(), "fmt": c.fmt.name(), "overtime": c.overtime, "blank": c.blank,
-                "entering": c.entering(), "show_input": c.show_input, "rtn_input": c.rtn_input, "shift": c.shift,
-                "preset": c.preset.map(|m| if m == engine::PresetMode::Store { "store" } else { "recall" }),
-                "calc": c.calc.map(|(op, _)| if op == engine::Op::Add { "+" } else { "-" }),
-                "follow": c.follow.len(), "status": c.status,
-                "remaining_s": t.remaining_s(i, k),
-                "tc": Ltc::new(ltc::rate_of(t.fps), SAMPLE_RATE).label_at(day).to_string(),
-            })
+            types::TimerChan {
+                id: if i == 0 { types::ChanId::A } else { types::ChanId::B },
+                flow_id: FLOWS[i].into(),
+                label: LABELS[i].into(),
+                display: t.display(i, k, d),
+                value_s: c.count(k) as f64 / SR as f64,
+                running: c.running,
+                dir: dir(c.dir),
+                fmt: if c.fmt == engine::Fmt::Hms { types::Fmt::Hms } else { types::Fmt::Msf },
+                overtime: c.overtime,
+                blank: c.blank,
+                entering: c.entering(),
+                show_input: c.show_input,
+                rtn_input: c.rtn_input,
+                shift: c.shift,
+                preset: types::OrNull(c.preset.map(|m| if m == engine::PresetMode::Store { types::Preset::Store } else { types::Preset::Recall })),
+                calc: types::OrNull(c.calc.map(|(op, _)| if op == engine::Op::Add { types::Calc::Add } else { types::Calc::Sub })),
+                follow: c.follow.len(),
+                status: c.status.clone(),
+                remaining_s: types::OrNull(t.remaining_s(i, k)),
+                tc: Ltc::new(ltc::rate_of(t.fps), SAMPLE_RATE).label_at(day).to_string(),
+            }
         })
         .collect();
-    let presets: Vec<Value> = t.presets.iter().map(|p| p.map_or(Value::Null, |(v, d)| json!({"s": v as f64 / SR as f64, "dir": d.name()}))).collect();
-    json!({
-        "running": STARTED.load(Ordering::Acquire),
-        "fps": t.fps, "utc": t.utc, "lead_zero": t.lead_zero, "hour12": t.hour12, "bright": t.bright,
-        "input_s": d as f64 / SR as f64,
-        "presets": presets, "chans": chans,
-    })
+    let presets = t.presets.iter().map(|p| p.map(|(v, d)| types::PresetSlot { s: v as f64 / SR as f64, dir: dir(d) })).collect();
+    types::TimerState {
+        running,
+        fps: t.fps, utc: t.utc, lead_zero: t.lead_zero, hour12: t.hour12, bright: t.bright,
+        input_s: d as f64 / SR as f64,
+        presets, chans,
+    }
 }
 
 /// Applies POST /api/timer: a key, RUN / STOP, the frame rate, UTC or the leading zeros. Then it saves timer.json.
 ///
 /// Why: the face sends each key press here, and the RUN parameter writes here. The reply is the new GET reply, so
-/// that the face draws the result at once. Errors: a text that names the field that is not correct.
+/// that the face draws the result at once. `body::parse` reads the whole body first, so a bad setting changes
+/// nothing. Errors: a text that names the field that is not correct.
 pub fn post(d: &Map<String, Value>) -> Result<Value, String> {
+    let b = body::parse(d)?;
     let k = now_sample();
     {
         let mut t = lock();
         t.settle(k);
-        if let Some(key) = d.get("key") {
-            let key = key.as_str().ok_or("key: a key name")?;
-            let id = d.get("chan").and_then(Value::as_str).ok_or("chan: A | B")?;
-            let i = chan_index(id).ok_or_else(|| format!("chan: {id} is not A | B"))?;
-            let input = tod(k, t.utc);
-            t.key(i, key, k, input)?;
-            wbs_log::info("timer", &format!("{id} {key}: {}", t.ch[i].status));
-        }
-        if let Some(v) = d.get("run") {
-            let run = v.as_bool().ok_or("run: true | false")?;
-            let id = d.get("chan").and_then(Value::as_str).ok_or("chan: A | B")?;
-            let i = chan_index(id).ok_or_else(|| format!("chan: {id} is not A | B"))?;
-            let input = tod(k, t.utc);
-            t.key(i, if run { "run" } else { "stop" }, k, input)?;
-        }
-        if let Some(f) = d.get("fps") {
-            let f = f.as_u64().filter(|f| [24, 25, 30].contains(f)).ok_or("fps: 24 | 25 | 30")?;
-            t.fps = f;
-        }
-        if let Some(v) = d.get("utc") {
-            t.utc = v.as_bool().ok_or("utc: true | false")?;
-        }
-        if let Some(v) = d.get("lead_zero") {
-            t.lead_zero = v.as_bool().ok_or("lead_zero: true | false")?;
-        }
+        apply(&mut t, b, k)?;
         store::save(&t);
     }
     Ok(status())
+}
+
+/// Applies a typed POST body to timer `t` at sample `k`. Why: `post` and the tests share it.
+fn apply(t: &mut Timer, b: body::TimerPost, k: u64) -> Result<(), String> {
+    let i = if b.chan == Some(types::ChanId::B) { 1 } else { 0 };
+    let id = CHAN_IDS[i];
+    if let Some(key) = b.key {
+        let input = tod(k, t.utc);
+        t.key(i, &key, k, input)?;
+        wbs_log::info("timer", &format!("{id} {key}: {}", t.ch[i].status));
+    }
+    if let Some(run) = b.run {
+        let input = tod(k, t.utc);
+        t.key(i, if run { "run" } else { "stop" }, k, input)?;
+    }
+    if let Some(f) = b.fps {
+        t.fps = f;
+    }
+    if let Some(v) = b.utc {
+        t.utc = v;
+    }
+    if let Some(v) = b.lead_zero {
+        t.lead_zero = v;
+    }
+    Ok(())
 }
 
 /// Writes the engine's queued log lines to the Tap log and empties the queue.
