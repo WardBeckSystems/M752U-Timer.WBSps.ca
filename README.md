@@ -21,7 +21,7 @@ The code follows the count:
 - Stopped: the same frame again and again.
 - INPUT: the time of day.
 
-The frame rate is 24, 25 or 30 fps (SHIFT 0). The TC-R of the LTC rack reads each flow.
+The frame rate is 24, 25 or 30 fps (SHIFT 0). The TC-R of the LTC bucket reads each flow.
 
 ## Controls
 
@@ -43,7 +43,7 @@ what the last key did. Without the Tap, the keys are dim and the line shows `NO 
 A down count that gets to zero takes the next FOLLOW count, goes back to INPUT (RTN-IN), or counts up as overtime.
 
 The cap colours: the digits and START/STOP are black, the function row is light grey, PRESET + − SHIFT are white.
-SHIFT, INPUT, PRESET and START/STOP have a lamp. The rack is centred, with a blank module between A and B.
+SHIFT, INPUT, PRESET and START/STOP have a lamp. The bucket is centred, with a blank module between A and B.
 
 ## API
 
