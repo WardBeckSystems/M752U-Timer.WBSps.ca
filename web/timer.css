@@ -32,6 +32,9 @@
 }
 .udt-key > * { position: relative; z-index: 1; pointer-events: none; }
 .udt-key small { font-size: 6px; font-weight: 600; opacity: 0.75; letter-spacing: 0.08em; }
+/* LARGE numbers (user, 2026-12-16): a digit fills the flat top of its key, at every size of the bucket */
+.udt-key.udt-digit { container-type: size; }
+.udt-key.udt-digit b { font-size: min(52cqh, 60cqw); line-height: 1; letter-spacing: 0; transform: translate(-3cqw, -5cqh); }
 .udt-key.udt-wide { grid-column: span 2; }
 .udt-key:active:not(:disabled), .udt-key.active { transform: translateY(1px); filter: brightness(0.82); box-shadow: 0 0.5px 0 #000, inset 0 1px 2px rgba(0, 0, 0, 0.7); }
 .udt-key:disabled { cursor: default; }
