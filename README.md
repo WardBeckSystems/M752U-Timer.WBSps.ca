@@ -1,10 +1,10 @@
-# Timer.WBSps.ca: the M752U UP/DOWN TIMER
+# M752U-Timer.WBSps.ca: the M752U UP/DOWN TIMER
 
 <!-- made:top -->
 | Module | What it does | Live module | Archive document | Core code |
 |---|---|---|---|---|
-| **M752U-A Up/Down Timer** | COUNTS UP OR DOWN, SENT AS TIMECODE | [#timer](https://xtm.wbsps.ca/#timer) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-timer](https://github.com/WardBeckSystems/Timer.WBSps.ca/tree/main/rust/src) |
-| **M752U-B Up/Down Timer** | COUNTS UP OR DOWN, SENT AS TIMECODE | [#timer](https://xtm.wbsps.ca/#timer) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-timer](https://github.com/WardBeckSystems/Timer.WBSps.ca/tree/main/rust/src) |
+| **M752U-A Up/Down Timer** | COUNTS UP OR DOWN, SENT AS TIMECODE | [#timer](https://xtm.wbsps.ca/#timer) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-timer](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/rust/src) |
+| **M752U-B Up/Down Timer** | COUNTS UP OR DOWN, SENT AS TIMECODE | [#timer](https://xtm.wbsps.ca/#timer) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-timer](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/rust/src) |
 <!-- /made:top -->
 
 The **UP/DOWN TIMER** has two keypad timers, **M752U-A** and **M752U-B**. Each timer sends what it shows as SMPTE ST 12-1
@@ -175,7 +175,7 @@ All of them, with their values now: `GET /api/params`.
 <!-- made:hooks -->
 ### DSP and engine
 
-Crate [`wbs-timer`](https://github.com/WardBeckSystems/Timer.WBSps.ca/tree/main/rust/src)
+Crate [`wbs-timer`](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/rust/src)
 
 | Public item | What it does |
 |---|---|

@@ -7,7 +7,7 @@
       "view": "timer",
       "archive": null,
       "from": "M752",
-      "core": { "repo": "WardBeckSystems/Timer.WBSps.ca", "path": "rust/src", "crate": "wbs-timer" },
+      "core": { "repo": "WardBeckSystems/M752U-Timer.WBSps.ca", "path": "rust/src", "crate": "wbs-timer" },
       "engine": { "plugin": "timer", "device": "timer-a" },
       "io": { "in": "none", "out": "audio" },
       "guide": [
@@ -25,7 +25,7 @@
       "view": "timer",
       "archive": null,
       "from": "M752",
-      "core": { "repo": "WardBeckSystems/Timer.WBSps.ca", "path": "rust/src", "crate": "wbs-timer" },
+      "core": { "repo": "WardBeckSystems/M752U-Timer.WBSps.ca", "path": "rust/src", "crate": "wbs-timer" },
       "engine": { "plugin": "timer", "device": "timer-b" },
       "io": { "in": "none", "out": "audio" },
       "guide": [
