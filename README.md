@@ -100,7 +100,7 @@ SHIFT, INPUT, PRESET and START/STOP have a lamp. The bucket is centred, with a b
 | M752U-A | out | `wbs-ltc-timer-a` | – | – |
 | M752U-B | out | `wbs-ltc-timer-b` | – | – |
 
-Control by a protocol: each line of [Parameters](#parameters) has the same path in NMOS IS-12, NMOS IS-07 (a tally), Ember+ and SMPTE ST 2138. By RPC, `timer/a/running` is `GetTimerARunning` and `SetTimerARunning`.
+Control by a protocol: each line of [Parameters](#parameters) has the same path in NMOS IS-12, NMOS IS-07 (a tally), Ember+ and SMPTE ST 2138. By RPC, `timer/a/running` is `GetTimerARunning` and `SetTimerARunning`; by OSC, the address `/timer/a/running`.
 <!-- /made:io -->
 
 ## API
