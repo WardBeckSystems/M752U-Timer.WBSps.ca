@@ -1,0 +1,40 @@
+{
+  "modules": [
+    {
+      "model": "M752U-A",
+      "name": "Up/Down Timer",
+      "does": "COUNTS UP OR DOWN, SENT AS TIMECODE",
+      "view": "timer",
+      "archive": null,
+      "from": "M752",
+      "core": { "repo": "WardBeckSystems/Timer.WBSps.ca", "path": "rust/src", "crate": "wbs-timer" },
+      "engine": { "plugin": "timer", "device": "timer-a" },
+      "io": { "in": "none", "out": "audio" },
+      "guide": [
+        "PUSH UP/DN to count up or down.",
+        "PUSH the numbers to type a time.",
+        "PUSH START/STOP to run it.",
+        "PUSH START/STOP again to stop it.",
+        "WATCH the count. It goes out as LTC."
+      ]
+    },
+    {
+      "model": "M752U-B",
+      "name": "Up/Down Timer",
+      "does": "COUNTS UP OR DOWN, SENT AS TIMECODE",
+      "view": "timer",
+      "archive": null,
+      "from": "M752",
+      "core": { "repo": "WardBeckSystems/Timer.WBSps.ca", "path": "rust/src", "crate": "wbs-timer" },
+      "engine": { "plugin": "timer", "device": "timer-b" },
+      "io": { "in": "none", "out": "audio" },
+      "guide": [
+        "PUSH UP/DN to count up or down.",
+        "PUSH the numbers to type a time.",
+        "PUSH START/STOP to run it.",
+        "PUSH START/STOP again to stop it.",
+        "WATCH the count. It goes out as LTC."
+      ]
+    }
+  ]
+}

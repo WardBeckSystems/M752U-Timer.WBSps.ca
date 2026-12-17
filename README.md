@@ -1,6 +1,6 @@
-# Timer.WBSps.ca: the UP/DOWN TIMER
+# Timer.WBSps.ca: the M752U UP/DOWN TIMER
 
-The **UP/DOWN TIMER** has two keypad timers, **UDT-A** and **UDT-B**. Each timer sends what it shows as SMPTE ST 12-1
+The **UP/DOWN TIMER** has two keypad timers, **M752U-A** and **M752U-B**. Each timer sends what it shows as SMPTE ST 12-1
 linear timecode (LTC) on its own mono 48 kHz MXL flow.
 
 - The XTM shows it under the footer's **TIMING** drop-up ▸ **TIMER**.
@@ -11,8 +11,8 @@ linear timecode (LTC) on its own mono 48 kHz MXL flow.
 
 | Flow | Label |
 |---|---|
-| `wbs-ltc-timer-a` | UDT-A TIMER |
-| `wbs-ltc-timer-b` | UDT-B TIMER |
+| `wbs-ltc-timer-a` | M752U-A TIMER |
+| `wbs-ltc-timer-b` | M752U-B TIMER |
 
 The code follows the count:
 
@@ -22,6 +22,13 @@ The code follows the count:
 - INPUT: the time of day.
 
 The frame rate is 24, 25 or 30 fps (SHIFT 0). The TC-R of the LTC bucket reads each flow.
+
+## How to use
+
+In the XTM, open TIMING → TIMER. Type the time from the right, as on a calculator: 3 0 is 30 seconds, 1 3 0 0 is 13
+minutes. Pick up or down with UP/DN, then push START/STOP. A new push stops the count, and the next one goes on.
+
+To use the code, pick the flow `wbs-ltc-timer-a` or `wbs-ltc-timer-b` in the router, or read it on the TC-R.
 
 ## Controls
 
@@ -64,6 +71,14 @@ POST /api/timer  {"fps": 25} | {"utc": true} | {"lead_zero": false}
 The reply to a `POST` is the `GET` reply. The Tap keeps the presets and the settings in `timer.json` beside its log.
 The parameters `timer/a/running` and `timer/b/running` give RUN to IS-07, IS-12, the API card and LOGIC.
 
+## Reuse it
+
+- **In the Tap:** `wbs_timer::plug()` adds the two timers, `/api/timer` and the two flows. The crate needs the Tap's
+  workspace (MXL flows, LTC generator, log, plugin contract). See `rust/examples/use_it.rs`.
+- **From another program:** call `/api/timer`, or read the LTC from the two MXL flows.
+- **As a face:** `TimerView` in `web/index.ts` draws both modules into an element.
+- It is not a plugin for an audio program, and not an insert: it takes no sound in.
+
 ## Files
 
 | File | Job |
@@ -74,8 +89,10 @@ The parameters `timer/a/running` and `timer/b/running` give RUN to IS-07, IS-12,
 | `rust/src/ltc.rs` | The thread that writes the LTC into the two MXL flows |
 | `rust/src/store.rs` | The settings in `timer.json` |
 | `rust/src/plugin.rs` | The plugin for the Tap host: the route, the devices, the parameters and the signal path |
+| `rust/examples/use_it.rs` | A small program that uses the crate |
+| `module.json` | The cards of the two modules: their boards, their guide and the checks read them |
 | `rust/build.rs` | Writes the plugin's endpoint catalogue |
-| `web/index.ts` | The face: the UDT-A and UDT-B modules, their keys and screens |
+| `web/index.ts` | The face: the M752U-A and M752U-B modules, their keys and screens |
 | `web/timer.ts` | The face's state: the poll of `GET /api/timer`, the key `POST`s and the count between two polls |
 | `web/timer.css` | The face's styles |
 | `test/module-test.json` | The checks for `tools/module-test.mjs` (see [TEST.md](TEST.md)) |

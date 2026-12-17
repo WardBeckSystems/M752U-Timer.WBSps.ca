@@ -5,8 +5,8 @@
 //! code LTC time code as an output of the signal"). The timer has two channels, A and B. Each channel is a keypad
 //! timer (engine.rs). Each channel sends what it shows as SMPTE ST 12-1 LTC into its own mono 48 kHz MXL flow:
 //!
-//!   wbs-ltc-timer-a   UDT-A TIMER
-//!   wbs-ltc-timer-b   UDT-B TIMER
+//!   wbs-ltc-timer-a   M752U-A TIMER
+//!   wbs-ltc-timer-b   M752U-B TIMER
 //!
 //! The code follows the count, frame by frame:
 //! - Count up: the code runs forward.
@@ -60,7 +60,7 @@ pub const SAMPLE_RATE: u32 = 48_000;
 /// The MXL flow ids of channels A and B. Why: TC-R, the router and the signal path find the LTC by these ids.
 pub const FLOWS: [&str; 2] = ["wbs-ltc-timer-a", "wbs-ltc-timer-b"];
 /// The labels of the two flows. Why: the router and the devices list show these names (as the TCGs name theirs).
-pub const LABELS: [&str; 2] = ["UDT-A TIMER", "UDT-B TIMER"];
+pub const LABELS: [&str; 2] = ["M752U-A TIMER", "M752U-B TIMER"];
 
 /// Gives the one shared timer state. It loads timer.json on the first call.
 ///

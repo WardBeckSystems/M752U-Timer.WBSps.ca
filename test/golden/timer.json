@@ -2,7 +2,7 @@
   "view": "timer",
   "modules": [
     {
-      "model": "UDT-A",
+      "model": "M752U-A",
       "keys": 19,
       "lit": [],
       "dm": [
@@ -18,7 +18,7 @@
       "dm": []
     },
     {
-      "model": "UDT-B",
+      "model": "M752U-B",
       "keys": 19,
       "lit": [],
       "dm": [

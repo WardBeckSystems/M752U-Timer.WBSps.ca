@@ -24,7 +24,7 @@ import type { ChanId, TimerChan, TimerState, TimerPost } from './api-types';
 
 /** Gives a channel with no Tap: zero, status NO TAP. Why: the face draws the modules before the Tap answers. */
 const chan = (id: ChanId): TimerChan => ({
-  id, flow_id: `wbs-ltc-timer-${id.toLowerCase()}`, label: `UDT-${id} TIMER`, display: '00:00:00', value_s: 0, running: false,
+  id, flow_id: `wbs-ltc-timer-${id.toLowerCase()}`, label: `M752U-${id} TIMER`, display: '00:00:00', value_s: 0, running: false,
   dir: 'down', fmt: 'hms', overtime: false, blank: false, entering: false, show_input: false, rtn_input: false,
   shift: false, preset: null, calc: null, follow: 0, status: 'NO TAP', remaining_s: null, tc: '',
 });

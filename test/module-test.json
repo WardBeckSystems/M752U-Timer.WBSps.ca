@@ -1,6 +1,6 @@
 {
   "views": [
-    {"view": "timer", "minModules": 2, "models": ["UDT-A", "UDT-B"], "selectors": {".udt-key": 38}}
+    {"view": "timer", "minModules": 2, "models": ["M752U-A", "M752U-B"], "selectors": {".udt-key": 38}}
   ],
   "rust": {"crates": ["wbs-timer"]},
   "api": [

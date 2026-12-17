@@ -44,7 +44,7 @@ export interface TimerChan {
   id: ChanId;
   /** The MXL flow of the channel's LTC (wbs-ltc-timer-a, -b). */
   flow_id: string;
-  /** The name of the flow (UDT-A TIMER, UDT-B TIMER). */
+  /** The name of the flow (M752U-A TIMER, M752U-B TIMER). */
   label: string;
   /** What the screen shows now ("-" before a running down count, dashes after CLR ALL). */
   display: string;

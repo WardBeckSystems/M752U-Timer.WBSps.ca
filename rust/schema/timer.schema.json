@@ -128,7 +128,7 @@
           "type": "string"
         },
         "label": {
-          "description": "The name of the flow (UDT-A TIMER, UDT-B TIMER).",
+          "description": "The name of the flow (M752U-A TIMER, M752U-B TIMER).",
           "type": "string"
         },
         "display": {

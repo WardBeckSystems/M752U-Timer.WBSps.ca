@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The face of the TIMER rack (TIMING ▸ TIMER): two modules, UDT-A and UDT-B, each 2 wide. Each module is one channel
+ * The face of the TIMER rack (TIMING ▸ TIMER): two modules, M752U-A and M752U-B, each 2 wide. Each module is one channel
  * of the dual timer.
  *
  * Why: the user asked for it (user, 2026-12-12: "in the time code I would a new module (may need to be a new
@@ -77,8 +77,8 @@ function moduleHtml(i: number): string {
   const keys = KEYS.map((k) => `<button type="button" class="udt-key${cap(k.key)}${k.wide ? ' udt-wide' : ''}${/^\d$/.test(k.key) ? ' udt-digit' : ''}${lit(i, k.key) ? ' active' : ''}" data-udt-key="${k.key}" data-udt-chan="${id}"${on ? '' : ' disabled'} aria-label="${esc(`TIMER ${id} ${k.main}${k.sub ? ` (SHIFT: ${k.sub})` : ''}`)}" title="${esc(on ? `${k.main}: ${k.does}` : 'Start the Ward-Beck Audio Tap: it runs the timers')}">${k.lamp ? `<i class="udt-led"></i>` : ''}${k.sub ? `<small>${k.sub}</small>` : ''}<b>${k.main}</b></button>`).join('');
   // What the last key did. Not the count again: the screen below shows the count.
   const line = on ? `${c.dir === 'up' ? 'UP' : 'DN'} ${timer.s.fps} ${c.status.replace(/^(ENTRY|=) .*/, '$1')}` : 'NO TAP';
-  return `<section class="wbs-mod udt-mod${on ? '' : ' udt-off'}" data-rack-units="2" style="--rack-units:2" data-udt="${id}" aria-label="UDT-${id} Up / Down Timer" title="${esc(`UDT-${id}: up / down timer, its count sent as LTC (${c.flow_id})`)}">
-    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>UDT-${id}</span></div>
+  return `<section class="wbs-mod udt-mod${on ? '' : ' udt-off'}" data-rack-units="2" style="--rack-units:2" data-udt="${id}" aria-label="M752U-${id} Up / Down Timer" title="${esc(`M752U-${id}: up / down timer, its count sent as LTC (${c.flow_id})`)}">
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M752U-${id}</span></div>
     <div class="udt-screen" style="opacity:${(0.42 + (timer.s.bright / 14) * 0.58).toFixed(2)}">
       <div class="udt-line">${dotName(line, 18, '', 'red')}</div>
       <div class="udt-count" data-udt-count="${i}"><span class="dm-name" style="--dm-cols:${COLS}"></span></div>
@@ -145,6 +145,6 @@ export class TimerView {
     if (!b) return null;
     const k = KEYS.find((x) => x.key === b.dataset.udtKey)!;
     const id = b.dataset.udtChan!;
-    return { module: `UDT-${id} Up / Down Timer`, does: `Its count sent as LTC on wbs-ltc-timer-${id.toLowerCase()}`, control: k.main, value: timer.s.chans[id === 'A' ? 0 : 1]!.status, range: k.does, method: 'POST', path: '/api/timer', body: { chan: id, key: k.key }, read: `/api/timer → .chans[${id === 'A' ? 0 : 1}]` };
+    return { module: `M752U-${id} Up / Down Timer`, does: `Its count sent as LTC on wbs-ltc-timer-${id.toLowerCase()}`, control: k.main, value: timer.s.chans[id === 'A' ? 0 : 1]!.status, range: k.does, method: 'POST', path: '/api/timer', body: { chan: id, key: k.key }, read: `/api/timer → .chans[${id === 'A' ? 0 : 1}]` };
   }
 }
