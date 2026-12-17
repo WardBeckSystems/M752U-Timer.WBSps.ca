@@ -43,6 +43,14 @@ The frame rate is 24, 25 or 30 fps (SHIFT 0). The TC-R of the LTC bucket reads e
 <img src="docs/bucket.png" alt="The whole bucket: TIMER in the XTM" width="100%">
 <!-- /made:bucket -->
 
+## Its board
+
+<!-- made:board -->
+Hold the model number M752U-A for 0.6 s: the board opens.
+
+<img src="docs/pcb.png" alt="The board: IN, GUIDE, CIRCUIT, SETTINGS, OUT" width="100%">
+<!-- /made:board -->
+
 ## How to use
 
 <!-- made:use -->
