@@ -78,7 +78,7 @@ function moduleHtml(i: number): string {
   // What the last key did. Not the count again: the screen below shows the count.
   const line = on ? `${c.dir === 'up' ? 'UP' : 'DN'} ${timer.s.fps} ${c.status.replace(/^(ENTRY|=) .*/, '$1')}` : 'NO TAP';
   return `<section class="wbs-mod udt-mod${on ? '' : ' udt-off'}" data-rack-units="2" style="--rack-units:2" data-udt="${id}" aria-label="M752U-${id} Up / Down Timer" title="${esc(`M752U-${id}: up / down timer, its count sent as LTC (${c.flow_id})`)}">
-    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M752U-${id}</span></div>
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="5300ET-${id}">M752U-${id}</span></div>
     <div class="udt-screen" style="opacity:${(0.42 + (timer.s.bright / 14) * 0.58).toFixed(2)}">
       <div class="udt-line">${dotName(line, 18, '', 'red')}</div>
       <div class="udt-count" data-udt-count="${i}"><span class="dm-name" style="--dm-cols:${COLS}"></span></div>
@@ -100,14 +100,43 @@ export class TimerView {
     timer.watch(this.el);
     this.render();
     this.el.addEventListener('click', (e) => {
+      // a touch on a channel selects it: the keyboard drives it (user, 2026-12-17, the SPOG timer's KEYBOARD SHORTCUTS)
+      const mod = (e.target as HTMLElement).closest<HTMLElement>('[data-udt]');
+      if (mod) this.select(mod.dataset.udt === 'B' ? 1 : 0);
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-udt-key]');
       if (!b || b.disabled) return;
       timer.key(b.dataset.udtChan as ChanId, b.dataset.udtKey!);
     });
+    window.addEventListener('keydown', (e) => this.keyboard(e));
     registerApiHover((el) => this.apiOf(el));
     // Draw the counts each frame while the rack shows. Draw a screen again only when its text changed.
     shownFrames(this.el, () => this.paint());
     return this;
+  }
+
+  /** The channel the keyboard drives: 0 = A, 1 = B. Why: a touch on a channel selects it, * switches. */
+  private sel = 0;
+  /** Selects channel `i`: it glows (if it glows it goes). Why: the keyboard drives the channel that glows. */
+  private select(i: number): void {
+    this.sel = i;
+    this.el.querySelectorAll<HTMLElement>('[data-udt]').forEach((m) => m.classList.toggle('udt-sel', (m.dataset.udt === 'B' ? 1 : 0) === i));
+  }
+  /**
+   * The keyboard (the SPOG timer's KEYBOARD SHORTCUTS, user, 2026-12-17): 0-9 type the time, Enter START/STOP, Shift
+   * SHIFT, + INC, − DEC, Delete CLEAR, * switches channel A / B, / flips the count (UP/DN). Only while the timers show
+   * and no box has the typing.
+   * Why: a keypad by keyboard, as on the timer it copies.
+   */
+  private keyboard(e: KeyboardEvent): void {
+    if (e.ctrlKey || e.metaKey || e.altKey || !this.el.offsetParent) return;
+    const t = e.target as HTMLElement | null;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    const k = e.key;
+    if (k === '*') { this.select(1 - this.sel); e.preventDefault(); return; }
+    const key = /^\d$/.test(k) ? k : k === 'Enter' ? 'startstop' : k === 'Shift' ? 'shift' : k === '+' ? 'plus' : k === '-' ? 'minus' : k === 'Delete' || k === 'Backspace' ? 'clear' : k === '/' ? 'updn' : '';
+    if (!key || !timer.online) return;
+    e.preventDefault();
+    timer.key(this.sel ? 'B' : 'A', key);
   }
 
   /** Draws both modules again. Why: a change of the keys' state changes the lamps and the line. */
@@ -116,6 +145,7 @@ export class TimerView {
     // B. The rack (rack-ratio.ts, data-rack-align="centre") puts half of its blanks on each side.
     this.el.innerHTML = `<div class="wbs-bay udt-bay">${moduleHtml(0)}${BLANK}${moduleHtml(1)}</div>`;
     this.shown = ['', ''];
+    this.select(this.sel);
     this.paint();
   }
 

@@ -76,6 +76,19 @@ Each module has a red dot-matrix screen and 19 keys. The screen shows the count,
 first colon blinks at 10 s left, the second at 5 s. A small line above the count shows UP / DN, the frame rate and
 what the last key did. Without the Tap, the keys are dim and the line shows `NO TAP`.
 
+The keyboard drives the channel that glows: touch a channel to select it.
+
+| Key | Does |
+|---|---|
+| 0-9 | Types the time |
+| Enter | START/STOP |
+| Shift | SHIFT (the small legends) |
+| + | INC (add) |
+| − | DEC (subtract) |
+| Delete | CLEAR |
+| * | Switches channel A / B |
+| / | Flips the count (UP/DN) |
+
 | Key | With SHIFT |
 |---|---|
 | SEC/FRM: HH:MM:SS ⇄ MM:SS.FF | GPI (none wired) |

@@ -49,3 +49,6 @@
 /* the blank between A and B, drawn as the rack's blanks are */
 .udt-blank .wbs-mod-top { margin-top: 0; }
 .udt-blank :is(.wbs-mod-top) > span:first-child::before { content: none; }
+/* the channel the keyboard drives glows (index.ts select; user, 2026-12-17: "touch a channel to select it, then the
+   number pad drives it"; if it glows it goes) */
+.udt-mod.udt-sel { box-shadow: inset 0 0 0 2px rgba(255, 59, 47, 0.75), 0 0 10px rgba(255, 59, 47, 0.35); }
