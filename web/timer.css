@@ -68,9 +68,15 @@
 .u57-mod .u57-row > b { color: #e6e7e9; font: 700 12px/1 Arial, sans-serif; }
 .u57-mod .u57-dim .dm-name { opacity: 0.35; }
 .u57-mod .u57-fn { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; padding: 0 10%; }
-.u57-mod .u57-num { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; padding-top: 6px; border-top: 1px solid rgba(70, 73, 80, 0.65); }
+/* the digits as on the original: 1 2 3 / 4 5 6 / 7 8 9, then 0 under the 8 (user, 2026-12-17) */
+.u57-mod .u57-num { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px 8px; padding-left: 14%; padding-right: 14%; padding-top: 6px; border-top: 1px solid rgba(70, 73, 80, 0.65); }
 .u57-mod .u57-run { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px 12% 0; border-top: 1px solid rgba(70, 73, 80, 0.65); }
 .u57-mod .u57-key { min-height: 34px; }
+.u57-mod .u57-num [data-udt-key="0"] { grid-column: 2; }
+/* four rows of digits now: shorter caps so the face still fits the module's height */
+.u57-mod .u57-fn .u57-key, .u57-mod .u57-run .u57-key { min-height: 28px; }
+.u57-mod .u57-num .u57-key { min-height: 25px; }
+.u57-mod .u57-num .u57-key b { font-size: 14px; }
 .u57-mod .u57-key small { color: #9cc0e6; opacity: 1; font-weight: 700; font-size: 7px; }
 .u57-mod .u57-ab { display: flex; align-items: center; gap: 4px; margin-bottom: 2px; }
 .u57-mod .u57-ab em { font: 700 7px/1 Arial, sans-serif; font-style: normal; color: #e6e7e9; }

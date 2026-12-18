@@ -97,7 +97,7 @@ function moduleHtml(i: number): string {
  *   the screens  A over B, red dots
  *   DISPLAY      the screen of the other channel dims (A / B lamps)      CHAN    the channel the keys drive (A / B)
  *   INPUT        the input timecode on the driven channel (A / B lamps)  UP DN   its direction (UP / DN lamps)
- *   SEC/FRM GPI  CLEAR CLR ALL  PRESET  SHIFT, then 1-5 / 6-0, + INC, − DEC, START/STOP FOLLOW DUAL
+ *   SEC/FRM GPI  CLEAR CLR ALL  PRESET  SHIFT, then 1 2 3 / 4 5 6 / 7 8 9 / 0 under the 8, + INC, − DEC, START/STOP FOLLOW DUAL
  */
 function u57Html(sel: number, dim: number): string {
   const on = timer.online, ch = (i: number) => timer.s.chans[i]!, cur = ch(sel), id = cur.id;
