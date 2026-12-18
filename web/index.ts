@@ -130,6 +130,62 @@ function u57Html(sel: number, dim: number): string {
   </section>`;
 }
 
+/**
+ * The count of channel `i` as its screen shows it: the colons blink near the end of a down count, the first at 10 s,
+ * the second at 5 s. Why: the TIMER rack and the UDT-5701 in the LEITCH CLOCKS bucket draw the same screens.
+ */
+function countText(i: number, blink: boolean): string {
+  let s = timer.display(i);
+  const rem = timer.remaining(i);
+  if (!blink && rem <= 10) {
+    const at = [...s].map((ch, j) => (ch === ':' || ch === '.' ? j : -1)).filter((j) => j >= 0);
+    const off = rem <= 5 ? at : at.slice(0, 1);
+    s = [...s].map((ch, j) => (off.includes(j) ? ' ' : ch)).join('');
+  }
+  return s;
+}
+
+/** Draws the count screens under `host` whose text changed since `shown`. Why: each frame, without a redraw. */
+function paintCounts(host: HTMLElement, shown: string[]): void {
+  const blink = Math.floor(performance.now() / 350) % 2 === 0;
+  for (let i = 0; i < 2; i++) {
+    const s = countText(i, blink);
+    if (s === shown[i]) continue;
+    shown[i] = s;
+    host.querySelectorAll(`[data-udt-count="${i}"] .dm-name, [data-u57-count="${i}"]`).forEach((scr) => { scr.innerHTML = dotNameSvg(s, COLS, 'red', 'right'); (scr as HTMLElement).title = s; });
+  }
+}
+
+/**
+ * The UDT-5701 alone, for another bucket: the LEITCH CLOCKS bucket shows it after the analog clock (user, 2026-12-18:
+ * "the other 2 spare modules shift left then add this"). Its own CHAN and DISPLAY; the same Tap timers.
+ * The host draws html() in its bay, calls touch() on a click and paint() each frame.
+ */
+export class U57Face {
+  private sel = 0;
+  private dim = -1;
+  private shown = ['', ''];
+  /** The face; the host's bay draws it. Its count screens are empty until paint(). */
+  html(): string {
+    this.shown = ['', ''];
+    return u57Html(this.sel, this.dim).replace('class="wbs-mod u57-mod', 'class="wbs-mod u57-mod u57-alone');
+  }
+  /** A touch on one of its keys: true when it took it (the host draws again on true and `redraw`). */
+  touch(t: Element, redraw: () => void): boolean {
+    const b = t.closest<HTMLButtonElement>('.u57-mod button[data-udt-key]');
+    if (!b) return false;
+    if (b.disabled) return true;
+    if (b.dataset.udtKey === 'chan') { this.sel = 1 - this.sel; redraw(); return true; }
+    if (b.dataset.udtKey === 'display') { this.dim = this.dim === 1 ? 0 : 1; redraw(); return true; }
+    timer.key(b.dataset.udtChan as ChanId, b.dataset.udtKey!);
+    return true;
+  }
+  /** Draws its count screens. */
+  paint(host: HTMLElement): void {
+    paintCounts(host, this.shown);
+  }
+}
+
 /** The view of the TIMER rack. Why: the XTM (src/app.ts) mounts it on TIMING ▸ TIMER. */
 export class TimerView {
   private shown = ['', ''];
@@ -198,20 +254,7 @@ export class TimerView {
 
   /** Draws the two count screens. Why: the counts move each frame, without a redraw of the modules. */
   private paint(): void {
-    const blink = Math.floor(performance.now() / 350) % 2 === 0;
-    for (let i = 0; i < 2; i++) {
-      let s = timer.display(i);
-      const rem = timer.remaining(i);
-      // The colons blink near the end of a down count: the first at 10 s, the second at 5 s.
-      if (!blink && rem <= 10) {
-        const at = [...s].map((ch, j) => (ch === ':' || ch === '.' ? j : -1)).filter((j) => j >= 0);
-        const off = rem <= 5 ? at : at.slice(0, 1);
-        s = [...s].map((ch, j) => (off.includes(j) ? ' ' : ch)).join('');
-      }
-      if (s === this.shown[i]) continue;
-      this.shown[i] = s;
-      this.el.querySelectorAll(`[data-udt-count="${i}"] .dm-name, [data-u57-count="${i}"]`).forEach((scr) => { scr.innerHTML = dotNameSvg(s, COLS, 'red', 'right'); (scr as HTMLElement).title = s; });
-    }
+    paintCounts(this.el, this.shown);
   }
 
   /** Gives the API of the key under the pointer, for the API hover. Why: the hover shows the POST of each key. */

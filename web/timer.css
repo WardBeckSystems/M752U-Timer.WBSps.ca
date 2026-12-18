@@ -56,7 +56,9 @@
 /* ═════ the UDT-5701 (index.ts u57Html): both channels on one face, two modules wide, stood on end. Only in the LEITCH
    theme, in place of the A / B pair (user, 2026-12-17: "UDT module can be made into two modules", the drawing). ═════ */
 .u57-mod { display: none; }
-/* the LEITCH theme shows it, in place of the A / B pair: css/themes/leitch.css */
+/* the LEITCH theme shows it, in place of the A / B pair: css/themes/leitch.css. In the LEITCH CLOCKS bucket it shows
+   in every theme (U57Face, after the analog clock). */
+.u57-mod.u57-alone { display: flex; flex-direction: column; gap: 6px; }
 .u57-mod .u57-name { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 2px 4px 6px; border-bottom: 1px solid rgba(70, 73, 80, 0.65); }
 .u57-mod .u57-logo { border: 2.5px solid #e6e7e9; padding: 1px 6px; font: 900 15px/1.1 'Arial Black', Impact, sans-serif; letter-spacing: 0.08em; color: #e6e7e9; }
 .u57-mod .u57-model { display: flex; flex-direction: column; align-items: center; font: 700 13px/1.1 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0.06em; color: #e6e7e9; }
