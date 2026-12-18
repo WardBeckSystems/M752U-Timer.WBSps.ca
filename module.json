@@ -39,15 +39,19 @@
     {
       "model": "M752U-L",
       "name": "UDT-5701 Up / Down Timer",
-      "does": "BOTH TIMERS ON ONE FACE, TWO MODULES WIDE",
+      "does": "BOTH TIMERS ON ONE FACE, TWO WIDE, IN THE LEITCH THEME",
       "view": "timer",
       "archive": null,
-      "from": "M752U-A",
-      "theme": "leitch",
+      "from": "M752",
+      "core": { "repo": "WardBeckSystems/M752U-Timer.WBSps.ca", "path": "rust/src", "crate": "wbs-timer" },
+      "engine": { "plugin": "timer", "device": ["timer-a", "timer-b"] },
+      "io": { "in": "none", "out": "audio" },
       "guide": [
         "PUSH CHAN: the channel the keys drive.",
-        "TYPE the time, then START/STOP.",
-        "PUSH DISPLAY to dim the other screen."
+        "TYPE the time on the digits.",
+        "PUSH START/STOP to run it.",
+        "PUSH DISPLAY to dim the other screen.",
+        "WATCH the count. It goes out as LTC."
       ]
     }
   ]
