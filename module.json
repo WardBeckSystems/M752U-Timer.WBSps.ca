@@ -35,6 +35,20 @@
         "PUSH START/STOP again to stop it.",
         "WATCH the count. It goes out as LTC."
       ]
+    },
+    {
+      "model": "M752U-L",
+      "name": "UDT-5701 Up / Down Timer",
+      "does": "BOTH TIMERS ON ONE FACE, TWO MODULES WIDE",
+      "view": "timer",
+      "archive": null,
+      "from": "M752U-A",
+      "theme": "leitch",
+      "guide": [
+        "PUSH CHAN: the channel the keys drive.",
+        "TYPE the time, then START/STOP.",
+        "PUSH DISPLAY to dim the other screen."
+      ]
     }
   ]
 }

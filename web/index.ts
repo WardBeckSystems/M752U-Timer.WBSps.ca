@@ -88,6 +88,48 @@ function moduleHtml(i: number): string {
   </section>`;
 }
 
+/**
+ * The UDT-5701: both channels on one face, two modules wide, stood on end (the user's drawing, 2026-12-17: "UDT
+ * module can be made into two modules", the Leitch UP/DOWN TIMER photo and its vertical drawing). Shown in the LEITCH
+ * theme in place of the A / B pair (timer.css); the same keys and the same Tap timers.
+ *
+ *   the name     the LEITCH box, UP/DOWN TIMER, UDT-5701
+ *   the screens  A over B, red dots
+ *   DISPLAY      the screen of the other channel dims (A / B lamps)      CHAN    the channel the keys drive (A / B)
+ *   INPUT        the input timecode on the driven channel (A / B lamps)  UP DN   its direction (UP / DN lamps)
+ *   SEC/FRM GPI  CLEAR CLR ALL  PRESET  SHIFT, then 1-5 / 6-0, + INC, − DEC, START/STOP FOLLOW DUAL
+ */
+function u57Html(sel: number, dim: number): string {
+  const on = timer.online, ch = (i: number) => timer.s.chans[i]!, cur = ch(sel), id = cur.id;
+  const lamp = (lit: boolean, amber = false) => `<i class="u57-led${amber ? ' u57-amber' : ''}${lit ? ' lit' : ''}"></i>`;
+  const ab = (a: boolean, b: boolean) => `<span class="u57-ab"><em>A</em>${lamp(a)}${lamp(b)}<em>B</em></span>`;
+  const k = (key: string, body: string, cls = '', does = '') => {
+    const kd = KEYS.find((x) => x.key === key);
+    const t = on ? `${kd ? `${kd.main}: ${kd.does}` : does} (channel ${id})` : 'Start the Ward-Beck Audio Tap: it runs the timers';
+    return `<button type="button" class="udt-key u57-key${cls}${kd && lit(sel, key) ? ' active' : ''}" data-udt-key="${key}" data-udt-chan="${id}"${on || !kd ? '' : ' disabled'} aria-label="${esc(`UDT-5701 ${kd?.main ?? key.toUpperCase()}`)}" title="${esc(t)}">${body}</button>`;
+  };
+  const num = (d: string) => k(d, `<b>${d}</b>`, ' udt-digit');
+  const fn = [
+    k('display', `${ab(dim !== 0, dim !== 1)}<b>DISPLAY</b>`, '', 'the screen of this channel bright, the other dim'),
+    k('chan', `${ab(sel === 0, sel === 1)}<b>CHAN</b>`, '', 'the channel the keys drive'),
+    k('input', `${ab(ch(0).show_input, ch(1).show_input)}<b>INPUT</b>`),
+    k('updn', `<span class="u57-ab">${lamp(cur.dir === 'up')}${lamp(cur.dir !== 'up', true)}</span><b class="u57-pair"><span>UP</span><span>DN</span></b>`),
+    k('secfrm', `<small>GPI</small><b>SEC/FRM</b>`),
+    k('clear', `<small>CLR ALL</small><b>CLEAR</b>`),
+    k('preset', `<span class="u57-ab">${lamp(!!cur.preset, true)}</span><b class="u57-yellow">PRESET</b>`),
+    k('shift', `<b class="u57-blue">SHIFT</b>`),
+  ].join('');
+  return `<section class="wbs-mod u57-mod${on ? '' : ' udt-off'}" data-rack-units="2" style="--rack-units:2" aria-label="M752U-L UDT-5701 Up / Down Timer" title="M752U-L: both timers on one face, its counts sent as LTC (wbs-ltc-timer-a, wbs-ltc-timer-b)">
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="UDT-5701">M752U-L</span></div>
+    <div class="u57-name"><span class="u57-logo">LEITCH</span><span class="u57-model"><small>UP/DOWN TIMER</small>UDT-5701</span></div>
+    <div class="u57-screen">${[0, 1].map((i) => `<div class="u57-row${dim === i ? ' u57-dim' : ''}"><span class="dm-name" data-u57-count="${i}" style="--dm-cols:${COLS}"></span><b>${'AB'[i]}</b></div>`).join('')}</div>
+    <div class="u57-fn">${fn}</div>
+    <div class="u57-num">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map(num).join('')}</div>
+    <div class="u57-run">${k('plus', '<small>INC</small><b>+</b>')}${k('minus', '<small>DEC</small><b>−</b>')}${k('startstop', '<small>FOLLOW DUAL</small><b>START/STOP</b>', ' udt-wide')}</div>
+    <div class="wbs-mod-does">UP / DOWN TIMER · LTC</div>
+  </section>`;
+}
+
 /** The view of the TIMER rack. Why: the XTM (src/app.ts) mounts it on TIMING ▸ TIMER. */
 export class TimerView {
   private shown = ['', ''];
@@ -105,6 +147,9 @@ export class TimerView {
       if (mod) this.select(mod.dataset.udt === 'B' ? 1 : 0);
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-udt-key]');
       if (!b || b.disabled) return;
+      // the UDT-5701's own keys: CHAN picks the channel the keys drive, DISPLAY dims the other screen
+      if (b.dataset.udtKey === 'chan') { this.select(1 - this.sel); this.render(); return; }
+      if (b.dataset.udtKey === 'display') { this.dim = this.dim === 1 ? 0 : 1; this.render(); return; }
       timer.key(b.dataset.udtChan as ChanId, b.dataset.udtKey!);
     });
     window.addEventListener('keydown', (e) => this.keyboard(e));
@@ -116,6 +161,8 @@ export class TimerView {
 
   /** The channel the keyboard drives: 0 = A, 1 = B. Why: a touch on a channel selects it, * switches. */
   private sel = 0;
+  /** The UDT-5701 screen that DISPLAY dims (0 = A, 1 = B, -1 = none). */
+  private dim = -1;
   /** Selects channel `i`: it glows (if it glows it goes). Why: the keyboard drives the channel that glows. */
   private select(i: number): void {
     this.sel = i;
@@ -132,7 +179,7 @@ export class TimerView {
     const t = e.target as HTMLElement | null;
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
     const k = e.key;
-    if (k === '*') { this.select(1 - this.sel); e.preventDefault(); return; }
+    if (k === '*') { this.select(1 - this.sel); this.render(); e.preventDefault(); return; }
     const key = /^\d$/.test(k) ? k : k === 'Enter' ? 'startstop' : k === 'Shift' ? 'shift' : k === '+' ? 'plus' : k === '-' ? 'minus' : k === 'Delete' || k === 'Backspace' ? 'clear' : k === '/' ? 'updn' : '';
     if (!key || !timer.online) return;
     e.preventDefault();
@@ -143,7 +190,7 @@ export class TimerView {
   private render(): void {
     // Centred (user, 2026-12-12: "center these in the rack with a blank module between them"): a blank between A and
     // B. The rack (rack-ratio.ts, data-rack-align="centre") puts half of its blanks on each side.
-    this.el.innerHTML = `<div class="wbs-bay udt-bay">${moduleHtml(0)}${BLANK}${moduleHtml(1)}</div>`;
+    this.el.innerHTML = `<div class="wbs-bay udt-bay">${moduleHtml(0)}${BLANK}${moduleHtml(1)}${u57Html(this.sel, this.dim)}</div>`;
     this.shown = ['', ''];
     this.select(this.sel);
     this.paint();
@@ -163,8 +210,7 @@ export class TimerView {
       }
       if (s === this.shown[i]) continue;
       this.shown[i] = s;
-      const scr = this.el.querySelector(`[data-udt-count="${i}"] .dm-name`);
-      if (scr) { scr.innerHTML = dotNameSvg(s, COLS, 'red', 'right'); (scr as HTMLElement).title = s; }
+      this.el.querySelectorAll(`[data-udt-count="${i}"] .dm-name, [data-u57-count="${i}"]`).forEach((scr) => { scr.innerHTML = dotNameSvg(s, COLS, 'red', 'right'); (scr as HTMLElement).title = s; });
     }
   }
 
@@ -173,7 +219,8 @@ export class TimerView {
     if (!this.el.contains(el)) return null;
     const b = (el as HTMLElement).closest<HTMLElement>('[data-udt-key]');
     if (!b) return null;
-    const k = KEYS.find((x) => x.key === b.dataset.udtKey)!;
+    const k = KEYS.find((x) => x.key === b.dataset.udtKey);
+    if (!k) return null;
     const id = b.dataset.udtChan!;
     return { module: `M752U-${id} Up / Down Timer`, does: `Its count sent as LTC on wbs-ltc-timer-${id.toLowerCase()}`, control: k.main, value: timer.s.chans[id === 'A' ? 0 : 1]!.status, range: k.does, method: 'POST', path: '/api/timer', body: { chan: id, key: k.key }, read: `/api/timer → .chans[${id === 'A' ? 0 : 1}]` };
   }
