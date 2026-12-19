@@ -27,6 +27,15 @@ import { registerApiHover, type ApiTarget } from '../../src/app/api-hover';
 import { shownFrames } from '../../src/modules/visible-loop';
 import { dotName, dotNameSvg } from '../../src/views/xtm/lib/dot-name';
 import { timer, type ChanId } from './timer';
+import { listen, listening, stopListen, onListen } from '../../src/modules/flow-listen';
+
+/** The pair of the two LTCs, A left and B right (the Tap's rust/src/ltc.rs): what LISTEN plays. */
+const PAIR = 'wbs-ltc-timer-ab';
+/** LISTEN: plays the pair on this computer's sound card, or stops it (user, 2026-12-19: "a button that allows the user
+ * to listen via a sound card to the LTC. The left channel should be counter 1 and right = counter 2"). */
+function toggleListen(): void {
+  if (listening() === PAIR) stopListen(); else listen(PAIR);
+}
 
 /** Escapes text for HTML. Why: the status text goes into innerHTML and into attributes. */
 const esc = (v: unknown): string =>
@@ -112,7 +121,8 @@ function u57Html(sel: number, dim: number): string {
   const fn = [
     k('display', `${ab(dim !== 0, dim !== 1)}<b>DISPLAY</b>`, '', 'the screen of this channel bright, the other dim'),
     k('chan', `${ab(sel === 0, sel === 1)}<b>CHAN</b>`, '', 'the channel the keys drive'),
-    k('input', `${ab(ch(0).show_input, ch(1).show_input)}<b>INPUT</b>`),
+    // the inputs are normalled: A to the local time, B to UTC; SHIFT 2 swaps them (user, 2026-12-19)
+    k('input', `${ab(ch(0).show_input, ch(1).show_input)}<b>INPUT</b><small class="u57-norm">${timer.s.utc ? 'A UTC · B LOCAL' : 'A LOCAL · B UTC'}</small>`),
     k('updn', `<span class="u57-ab">${lamp(cur.dir === 'up')}${lamp(cur.dir !== 'up', true)}</span><b class="u57-pair"><span>UP</span><span>DN</span></b>`),
     k('secfrm', `<small>GPI</small><b>SEC/FRM</b>`),
     k('clear', `<small>CLR ALL</small><b>CLEAR</b>`),
@@ -125,7 +135,7 @@ function u57Html(sel: number, dim: number): string {
     <div class="u57-screen">${[0, 1].map((i) => `<div class="u57-row${dim === i ? ' u57-dim' : ''}"><span class="dm-name" data-u57-count="${i}" style="--dm-cols:${COLS}"></span><b>${'AB'[i]}</b></div>`).join('')}</div>
     <div class="u57-fn">${fn}</div>
     <div class="u57-num">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map(num).join('')}</div>
-    <div class="u57-run">${k('plus', '<small>INC</small><b>+</b>')}${k('minus', '<small>DEC</small><b>−</b>')}${k('startstop', '<small>FOLLOW DUAL</small><b>START/STOP</b>', ' udt-wide')}</div>
+    <div class="u57-run">${k('plus', '<small>INC</small><b>+</b>')}${k('minus', '<small>DEC</small><b>−</b>')}${k('startstop', '<small>FOLLOW DUAL</small><b>START/STOP</b>', ' udt-wide')}${k('listen', `<span class="u57-ab"><em>A</em>${lamp(listening() === PAIR)}${lamp(listening() === PAIR)}<em>B</em></span><b>LISTEN</b><small>L = A · R = B</small>`, ' udt-wide u57-listen', 'plays both LTCs on this computer\'s sound card, A left, B right')}</div>
     <div class="wbs-mod-does">UP / DOWN TIMER · LTC</div>
   </section>`;
 }
@@ -177,6 +187,7 @@ export class U57Face {
     if (b.disabled) return true;
     if (b.dataset.udtKey === 'chan') { this.sel = 1 - this.sel; redraw(); return true; }
     if (b.dataset.udtKey === 'display') { this.dim = this.dim === 1 ? 0 : 1; redraw(); return true; }
+    if (b.dataset.udtKey === 'listen') { toggleListen(); redraw(); return true; }
     timer.key(b.dataset.udtChan as ChanId, b.dataset.udtKey!);
     return true;
   }
@@ -195,6 +206,7 @@ export class TimerView {
   build(): this {
     this.el.dataset.rackAlign = 'centre';
     timer.onChange(() => this.render());
+    onListen(() => this.render());
     timer.watch(this.el);
     this.render();
     this.el.addEventListener('click', (e) => {
@@ -206,6 +218,7 @@ export class TimerView {
       // the UDT-5701's own keys: CHAN picks the channel the keys drive, DISPLAY dims the other screen
       if (b.dataset.udtKey === 'chan') { this.select(1 - this.sel); this.render(); return; }
       if (b.dataset.udtKey === 'display') { this.dim = this.dim === 1 ? 0 : 1; this.render(); return; }
+      if (b.dataset.udtKey === 'listen') { toggleListen(); return; }
       timer.key(b.dataset.udtChan as ChanId, b.dataset.udtKey!);
     });
     window.addEventListener('keydown', (e) => this.keyboard(e));

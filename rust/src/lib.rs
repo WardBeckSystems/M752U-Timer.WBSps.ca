@@ -7,6 +7,7 @@
 //!
 //!   wbs-ltc-timer-a   M752U-A TIMER
 //!   wbs-ltc-timer-b   M752U-B TIMER
+//!   wbs-ltc-timer-ab  M752U-AB TIMERS: stereo, A left, B right
 //!
 //! The code follows the count, frame by frame:
 //! - Count up: the code runs forward.
@@ -61,6 +62,11 @@ pub const SAMPLE_RATE: u32 = 48_000;
 pub const FLOWS: [&str; 2] = ["wbs-ltc-timer-a", "wbs-ltc-timer-b"];
 /// The labels of the two flows. Why: the router and the devices list show these names (as the TCGs name theirs).
 pub const LABELS: [&str; 2] = ["M752U-A TIMER", "M752U-B TIMER"];
+/// The pair: A left, B right, one stereo flow. Why: LISTEN on the UDT-5701 plays both counts on a sound card (user,
+/// 2026-12-19: "a button that allows the user to listen via a sound card to the LTC").
+pub const PAIR_FLOW: &str = "wbs-ltc-timer-ab";
+/// The label of the pair.
+pub const PAIR_LABEL: &str = "M752U-AB TIMERS (L = A, R = B)";
 
 /// Gives the one shared timer state. It loads timer.json on the first call.
 ///
@@ -92,11 +98,11 @@ pub fn status() -> Value {
 ///
 /// Why: `status` sends it, and the tests compare it with the old JSON at a fixed sample.
 fn reply(t: &Timer, k: u64, running: bool) -> types::TimerState {
-    let d = tod(k, t.utc);
     let dir = |d: engine::Dir| if d == engine::Dir::Up { types::Dir::Up } else { types::Dir::Down };
     let chans = (0..2)
         .map(|i| {
             let c = &t.ch[i];
+            let d = tod(k, t.input_utc(i));
             let (day, _) = t.ltc_at(i, k, d);
             types::TimerChan {
                 id: if i == 0 { types::ChanId::A } else { types::ChanId::B },
@@ -126,7 +132,7 @@ fn reply(t: &Timer, k: u64, running: bool) -> types::TimerState {
     types::TimerState {
         running,
         fps: t.fps, utc: t.utc, lead_zero: t.lead_zero, hour12: t.hour12, bright: t.bright,
-        input_s: d as f64 / SR as f64,
+        input_s: tod(k, t.input_utc(0)) as f64 / SR as f64, // input A (each channel shows its own in display)
         presets, chans,
     }
 }
@@ -153,12 +159,12 @@ fn apply(t: &mut Timer, b: body::TimerPost, k: u64) -> Result<(), String> {
     let i = if b.chan == Some(types::ChanId::B) { 1 } else { 0 };
     let id = CHAN_IDS[i];
     if let Some(key) = b.key {
-        let input = tod(k, t.utc);
+        let input = tod(k, t.input_utc(i));
         t.key(i, &key, k, input)?;
         wbs_log::info("timer", &format!("{id} {key}: {}", t.ch[i].status));
     }
     if let Some(run) = b.run {
-        let input = tod(k, t.utc);
+        let input = tod(k, t.input_utc(i));
         t.key(i, if run { "run" } else { "stop" }, k, input)?;
     }
     if let Some(f) = b.fps {

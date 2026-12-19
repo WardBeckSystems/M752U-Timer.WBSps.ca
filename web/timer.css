@@ -91,3 +91,7 @@
 .u57-mod .u57-amber.lit { background: radial-gradient(circle at 40% 40%, #ffffcc 0%, #ffaa00 35%, #883300 100%); box-shadow: 0 0 5px 1px rgba(255, 170, 0, 0.75); }
 /* the keys' own lamp (udt-led) is not on this face: its lamps are in the legends */
 .u57-mod .udt-key.active { transform: none; filter: none; }
+/* LISTEN: the two LTCs on this computer's sound card, A left, B right; its lamps lit while it plays */
+.u57-mod .u57-run .u57-listen { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; padding: 0 10px; }
+.u57-mod .u57-run .u57-listen small { white-space: nowrap; }
+.u57-mod .u57-norm { font-size: 8px; letter-spacing: 0.04em; opacity: 0.8; }

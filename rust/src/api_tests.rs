@@ -15,10 +15,10 @@ use super::*;
 ///
 /// Why: `same_json_as_before` compares the typed reply with it.
 fn json_before(t: &Timer, k: u64, running: bool) -> Value {
-    let d = tod(k, t.utc);
     let chans: Vec<Value> = (0..2)
         .map(|i| {
             let c = &t.ch[i];
+            let d = tod(k, t.input_utc(i));
             let (day, _) = t.ltc_at(i, k, d);
             json!({
                 "id": CHAN_IDS[i], "flow_id": FLOWS[i], "label": LABELS[i],
@@ -38,7 +38,7 @@ fn json_before(t: &Timer, k: u64, running: bool) -> Value {
     json!({
         "running": running,
         "fps": t.fps, "utc": t.utc, "lead_zero": t.lead_zero, "hour12": t.hour12, "bright": t.bright,
-        "input_s": d as f64 / SR as f64,
+        "input_s": tod(k, t.input_utc(0)) as f64 / SR as f64,
         "presets": presets, "chans": chans,
     })
 }

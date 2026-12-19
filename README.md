@@ -20,6 +20,7 @@ linear timecode (LTC) on its own mono 48 kHz MXL flow.
 |---|---|
 | `wbs-ltc-timer-a` | M752U-A TIMER |
 | `wbs-ltc-timer-b` | M752U-B TIMER |
+| `wbs-ltc-timer-ab` | M752U-AB TIMERS: stereo, A left, B right (LISTEN on the UDT-5701 plays it on this computer's sound card) |
 
 The code follows the count:
 
@@ -68,7 +69,10 @@ Open the XTM at [#timer](https://xtm.wbsps.ca/#timer). The [Ward-Beck Audio Tap]
 In the XTM, open TIMING → TIMER. Type the time from the right, as on a calculator: 3 0 is 30 seconds, 1 3 0 0 is 13
 minutes. Pick up or down with UP/DN, then push START/STOP. A new push stops the count, and the next one goes on.
 
-To use the code, pick the flow `wbs-ltc-timer-a` or `wbs-ltc-timer-b` in the router, or read it on the TC-R.
+To use the code, pick the flow `wbs-ltc-timer-a` or `wbs-ltc-timer-b` (or the pair `wbs-ltc-timer-ab`) in the router, or read it on the TC-R.
+
+The inputs are normalled: input A is the local time of the computer, input B is UTC. SHIFT 2 swaps them. LISTEN on
+the UDT-5701 plays the pair on this computer's sound card: counter A left, counter B right.
 
 ## Controls
 

@@ -44,6 +44,11 @@ pub fn plug() {
 
 /// Gives the signal-path step of a timer flow (None for other flows). Why: the signal path tells what makes the flow.
 fn hop(flow: &str) -> Option<wbs_plugin::path::Hop> {
+    if flow == crate::PAIR_FLOW {
+        return Some(wbs_plugin::path::Hop::new().origin(format!("generator: {}", crate::PAIR_LABEL)).step(
+            "M752U-AB: both UP/DOWN TIMERs as SMPTE 12M LTC, A left, B right, stereo 48 kHz (LISTEN on the UDT-5701)",
+        ));
+    }
     let i = crate::FLOWS.iter().position(|f| *f == flow)?;
     // The timer makes the signal itself, so it is an origin (the signal map, XTM #25).
     Some(wbs_plugin::path::Hop::new().origin(format!("generator: {}", crate::LABELS[i])).step(format!(
@@ -78,6 +83,16 @@ mod tests {
         let ids: Vec<&str> = d.iter().map(|d| d.id.as_str()).collect();
         assert_eq!(ids, ["timer-a", "timer-b"]);
         assert_eq!(d[0].writes, ["wbs-ltc-timer-a"]);
+    }
+
+    /// Checks the normals of the inputs: A local, B UTC; SHIFT 2 swaps them.
+    #[test]
+    fn inputs_are_normalled_a_local_b_utc() {
+        let mut t = crate::engine::Timer::default();
+        assert!(!t.input_utc(0) && t.input_utc(1));
+        t.utc = true;
+        assert!(t.input_utc(0) && !t.input_utc(1));
+        assert!(super::hop(crate::PAIR_FLOW).is_some());
     }
 
     /// Checks that each parameter's read pointer finds a value in GET.

@@ -189,7 +189,8 @@ pub struct Timer {
     pub presets: [Option<(u64, Dir)>; PRESETS],
     /// The frame rate: 24, 25 or 30.
     pub fps: u64,
-    /// True: the INPUT time is UTC. False: the local time of this computer.
+    /// The inputs are normalled: A to the local time of this computer, B to UTC (user, 2026-12-19: "inputs A and B
+    /// normalled to the local time and the UTC time"). True: swapped (A UTC, B local).
     pub utc: bool,
     pub lead_zero: bool,
     pub hour12: bool,
@@ -269,6 +270,12 @@ fn wrap(x: i128) -> u64 {
 }
 
 impl Timer {
+    /// True when channel `i`'s input is UTC: B by its normal, A when SHIFT 2 swapped them. Why: each input is
+    /// normalled to its own time (A local, B UTC).
+    pub fn input_utc(&self, i: usize) -> bool {
+        (i == 1) != self.utc
+    }
+
     /// Sets the status line of channel `i`. Why: the face shows what the last key did.
     fn say(&mut self, i: usize, s: impl Into<String>) {
         self.ch[i].status = s.into();
@@ -554,7 +561,7 @@ impl Timer {
             }
             2 => {
                 self.utc = !self.utc;
-                self.say_all(if self.utc { "INPUT UTC" } else { "INPUT LOCAL" });
+                self.say_all(if self.utc { "INPUT A UTC B LOCAL" } else { "INPUT A LOCAL B UTC" });
             }
             3 => {
                 self.hour12 = !self.hour12;
