@@ -131,7 +131,7 @@ function u57Html(sel: number, dim: number): string {
   ].join('');
   return `<section class="wbs-mod u57-mod${on ? '' : ' udt-off'}" data-rack-units="2" style="--rack-units:2" aria-label="M752U-L UDT-5701 Up / Down Timer" title="M752U-L: both timers on one face, its counts sent as LTC (wbs-ltc-timer-a, wbs-ltc-timer-b)">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="UDT-5701">M752U-L</span></div>
-    <div class="u57-name"><span class="u57-logo">LEITCH</span><span class="u57-model"><small>UP/DOWN TIMER</small>UDT-5701</span></div>
+    <div class="u57-name"><span class="u57-brand"><span class="u57-logo">LEITCH</span><small class="u57-ct">CLOCKS AND TECHNOLOGIES</small></span><span class="u57-model"><small>UP/DOWN TIMER</small>UDT-5701</span></div>
     <div class="u57-screen">${[0, 1].map((i) => `<div class="u57-row${dim === i ? ' u57-dim' : ''}"><span class="dm-name" data-u57-count="${i}" style="--dm-cols:${COLS}"></span><b>${'AB'[i]}</b></div>`).join('')}</div>
     <div class="u57-fn">${fn}</div>
     <div class="u57-num">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map(num).join('')}</div>
