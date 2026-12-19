@@ -166,6 +166,44 @@ function paintCounts(host: HTMLElement, shown: string[]): void {
   }
 }
 
+/** The timer key of a key of the computer's keyboard ('' for none): 0-9 the digits, Enter START/STOP, Shift SHIFT, +
+ * INC, − DEC, Delete CLEAR, / UP/DN. Why: the timers listen to the keyboard (the SPOG timer's KEYBOARD SHORTCUTS). */
+function keyOf(k: string): string {
+  return /^\d$/.test(k) ? k : k === 'Enter' ? 'startstop' : k === 'Shift' ? 'shift' : k === '+' ? 'plus' : k === '-' ? 'minus' : k === 'Delete' || k === 'Backspace' ? 'clear' : k === '/' ? 'updn' : '';
+}
+/** True when the keyboard is typing in a box (the timers leave it alone then). */
+const typing = (e: KeyboardEvent): boolean => {
+  const t = e.target as HTMLElement | null;
+  return !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+};
+/**
+ * The keys on screen follow the keyboard: a key held on the keyboard is held on the face, a new, deeper shade of black,
+ * its legend lit; SHIFT lights while Shift is held (user, 2026-12-19: "this should be actively listening to the users
+ * keypad", "if the user holds shift key it should light up", "and turn a new shade of black"). Every timer face on
+ * screen (the TIMER bucket's A / B and UDT-5701, the LEITCH CLOCKS bucket's UDT-5701).
+ */
+function lightKeys(e: KeyboardEvent, down: boolean): void {
+  if (e.ctrlKey || e.metaKey || e.altKey || (down && typing(e))) return;
+  const key = e.key === '*' ? 'chan' : keyOf(e.key);
+  if (!key) return;
+  document.querySelectorAll<HTMLElement>(`:is(.u57-mod, .udt-mod) button[data-udt-key="${key}"]`).forEach((b) => {
+    if (b.offsetParent) b.classList.toggle('kb-down', down);
+  });
+}
+addEventListener('keydown', (e) => lightKeys(e, true));
+addEventListener('keyup', (e) => lightKeys(e, false));
+// a key let go while the window was not looking (Alt-Tab with Shift held) does not stay down
+addEventListener('blur', () => document.querySelectorAll('.kb-down').forEach((b) => b.classList.remove('kb-down')));
+/** The UDT-5701 alone that the keyboard drives (the last drawn), when no TIMER bucket shows. */
+let alone: U57Face | null = null;
+addEventListener('keydown', (e) => {
+  if (!alone || e.ctrlKey || e.metaKey || e.altKey || typing(e)) return;
+  // the TIMER bucket, when it shows, drives the keys itself (TimerView.keyboard)
+  if ([...document.querySelectorAll<HTMLElement>('.udt-bay')].some((b) => b.offsetParent)) return;
+  if (![...document.querySelectorAll<HTMLElement>('.u57-alone')].some((m) => m.offsetParent)) return;
+  alone.keyboard(e);
+});
+
 /**
  * The UDT-5701 alone, for another bucket: the LEITCH CLOCKS bucket shows it after the analog clock (user, 2026-12-18:
  * "the other 2 spare modules shift left then add this"). Its own CHAN and DISPLAY; the same Tap timers.
@@ -178,10 +216,12 @@ export class U57Face {
   /** The face; the host's bay draws it. Its count screens are empty until paint(). */
   html(): string {
     this.shown = ['', ''];
+    alone = this;
     return u57Html(this.sel, this.dim).replace('class="wbs-mod u57-mod', 'class="wbs-mod u57-mod u57-alone');
   }
   /** A touch on one of its keys: true when it took it (the host draws again on true and `redraw`). */
   touch(t: Element, redraw: () => void): boolean {
+    this.redraw = redraw;
     const b = t.closest<HTMLButtonElement>('.u57-mod button[data-udt-key]');
     if (!b) return false;
     if (b.disabled) return true;
@@ -190,6 +230,17 @@ export class U57Face {
     if (b.dataset.udtKey === 'listen') { toggleListen(); redraw(); return true; }
     timer.key(b.dataset.udtChan as ChanId, b.dataset.udtKey!);
     return true;
+  }
+  /** The host's redraw (from the last touch), for a CHAN from the keyboard. */
+  private redraw: (() => void) | null = null;
+  /** The keyboard drives it: * switches the channel, the rest as keyOf. Why: it listens to the keypad as the TIMER
+   *  bucket does (user, 2026-12-19: "this should be actively listening to the users keypad"). */
+  keyboard(e: KeyboardEvent): void {
+    if (e.key === '*') { this.sel = 1 - this.sel; this.redraw?.(); e.preventDefault(); return; }
+    const key = keyOf(e.key);
+    if (!key || !timer.online) return;
+    e.preventDefault();
+    timer.key(this.sel ? 'B' : 'A', key);
   }
   /** Draws its count screens. */
   paint(host: HTMLElement): void {
@@ -249,7 +300,7 @@ export class TimerView {
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
     const k = e.key;
     if (k === '*') { this.select(1 - this.sel); this.render(); e.preventDefault(); return; }
-    const key = /^\d$/.test(k) ? k : k === 'Enter' ? 'startstop' : k === 'Shift' ? 'shift' : k === '+' ? 'plus' : k === '-' ? 'minus' : k === 'Delete' || k === 'Backspace' ? 'clear' : k === '/' ? 'updn' : '';
+    const key = keyOf(k);
     if (!key || !timer.online) return;
     e.preventDefault();
     timer.key(this.sel ? 'B' : 'A', key);

@@ -95,3 +95,7 @@
 .u57-mod .u57-run .u57-listen { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; padding: 0 10px; }
 .u57-mod .u57-run .u57-listen small { white-space: nowrap; }
 .u57-mod .u57-norm { font-size: 8px; letter-spacing: 0.04em; opacity: 0.8; }
+/* a key held on the computer's keyboard: held on the face too, a new, deeper shade of black, its legend lit (index.ts
+   lightKeys; user, 2026-12-19: "if the user holds shift key it should light up", "and turn a new shade of black") */
+:is(.u57-mod, .udt-mod) .udt-key.kb-down { --k-top: #0e0f10; --k-hi: #1a1b1d; --k-side: #08090a; --k-low: #030304; transform: translateY(1px); }
+:is(.u57-mod, .udt-mod) .udt-key.kb-down :is(b, small) { color: #fff; text-shadow: 0 0 6px #9cc0e6, 0 0 2px #fff; }

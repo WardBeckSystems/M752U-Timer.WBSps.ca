@@ -7,9 +7,25 @@
       "view": "timer",
       "archive": null,
       "from": "M752",
-      "core": { "repo": "WardBeckSystems/M752U-Timer.WBSps.ca", "path": "rust/src", "crate": "wbs-timer" },
-      "engine": { "plugin": "timer", "device": "timer-a" },
-      "io": { "in": "none", "out": "audio" },
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "rust/src",
+        "crate": "wbs-timer"
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": "timer-a"
+      },
+      "io": {
+        "in": "none",
+        "out": "audio",
+        "ins": [
+          "LOCAL"
+        ],
+        "outs": [
+          "A"
+        ]
+      },
       "guide": [
         "PUSH UP/DN to count up or down.",
         "PUSH the numbers to type a time.",
@@ -25,9 +41,25 @@
       "view": "timer",
       "archive": null,
       "from": "M752",
-      "core": { "repo": "WardBeckSystems/M752U-Timer.WBSps.ca", "path": "rust/src", "crate": "wbs-timer" },
-      "engine": { "plugin": "timer", "device": "timer-b" },
-      "io": { "in": "none", "out": "audio" },
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "rust/src",
+        "crate": "wbs-timer"
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": "timer-b"
+      },
+      "io": {
+        "in": "none",
+        "out": "audio",
+        "ins": [
+          "UTC"
+        ],
+        "outs": [
+          "B"
+        ]
+      },
       "guide": [
         "PUSH UP/DN to count up or down.",
         "PUSH the numbers to type a time.",
@@ -43,9 +75,31 @@
       "view": "timer",
       "archive": null,
       "from": "M752",
-      "core": { "repo": "WardBeckSystems/M752U-Timer.WBSps.ca", "path": "rust/src", "crate": "wbs-timer" },
-      "engine": { "plugin": "timer", "device": ["timer-a", "timer-b"] },
-      "io": { "in": "none", "out": "audio" },
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "rust/src",
+        "crate": "wbs-timer"
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": [
+          "timer-a",
+          "timer-b"
+        ]
+      },
+      "io": {
+        "in": "none",
+        "out": "audio",
+        "ins": [
+          "A LOCAL",
+          "B UTC"
+        ],
+        "outs": [
+          "A",
+          "B",
+          "A+B"
+        ]
+      },
       "guide": [
         "PUSH CHAN: the channel the keys drive.",
         "TYPE the time on the digits.",
