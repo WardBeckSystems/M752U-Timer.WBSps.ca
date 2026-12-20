@@ -39,6 +39,7 @@ impl Plugin for TimerPlugin {
 pub fn plug() {
     wbs_plugin::register(&TimerPlugin);
     wbs_plugin::path::provide(hop);
+    wbs_plugin::shape::declare(&APP);
     wbs_plugin::params::declare(params());
 }
 
@@ -102,6 +103,29 @@ mod tests {
         for p in super::params() {
             let (_, ptr) = p.get.as_ref().unwrap();
             assert!(st.pointer(ptr).is_some(), "{} reads nothing at {ptr}", p.path);
+        }
+    }
+}
+
+/// The M752U up / down timers, as they declare themselves (plugin/src/shape.rs): A, B and the pair as timecode.
+///
+/// Why: each application that makes MXL flows declares its name, model and domain (the SDP contract).
+static APP: wbs_plugin::shape::App = wbs_plugin::shape::App {
+    name: "TIMER",
+    model: "M752U",
+    domain: wbs_plugin::shape::Domain::Timing,
+    flows: &["wbs-ltc-timer-"],
+};
+
+#[cfg(test)]
+mod shape_tests {
+    /// Its flows are known by its application.
+    #[test]
+    fn it_declares_itself() {
+        wbs_plugin::shape::declare(&super::APP);
+        for f in crate::FLOWS.iter().chain([&crate::PAIR_FLOW]) {
+            let a = wbs_plugin::shape::app_of(f).expect("a timer's flow");
+            assert_eq!((a.name, a.domain), ("TIMER", wbs_plugin::shape::Domain::Timing), "{f}");
         }
     }
 }
