@@ -8,7 +8,7 @@
       "description": "The channel of `key` or `run`.",
       "allOf": [
         {
-          "$ref": "#/definitions/ChanId"
+          "$ref": "#/definitions/ChannelName"
         }
       ]
     },
@@ -27,7 +27,7 @@
       "minimum": 0.0
     },
     "utc": {
-      "description": "True: the INPUT time is UTC.",
+      "description": "True: the INPUT time is UTC (Coordinated Universal Time).",
       "type": "boolean"
     },
     "lead_zero": {
@@ -35,7 +35,7 @@
     }
   },
   "definitions": {
-    "ChanId": {
+    "ChannelName": {
       "description": "The name of a channel. Why: the API names the channels by letter.",
       "type": "string",
       "enum": [

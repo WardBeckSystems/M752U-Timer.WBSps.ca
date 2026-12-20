@@ -16,7 +16,7 @@ export interface TimerState {
   running: boolean;
   /** The frame rate: 24, 25 or 30. */
   fps: number;
-  /** True: the INPUT time is UTC. False: the local time of the Tap's computer. */
+  /** True: the INPUT time is UTC (Coordinated Universal Time). False: the local time of the Tap's computer. */
   utc: boolean;
   lead_zero: boolean;
   hour12: boolean;
@@ -26,23 +26,23 @@ export interface TimerState {
   input_s: number;
   /** The ten presets (null: an empty slot). */
   presets: (PresetSlot | null)[];
-  chans: TimerChan[];
+  chans: TimerChannel[];
 }
 
 /** One stored count. Why: the presets 0 … 9 show their counts. */
 export interface PresetSlot {
   /** The count, seconds. */
   s: number;
-  dir: Dir;
+  dir: Direction;
 }
 
 /** The way a channel counts. Why: the UP/DN key and the presets keep it. */
-export type Dir = "up" | "down";
+export type Direction = "up" | "down";
 
 /** One channel (A or B) of the timer. Why: the face draws each module from it. */
-export interface TimerChan {
-  id: ChanId;
-  /** The MXL flow of the channel's LTC (wbs-ltc-timer-a, -b). */
+export interface TimerChannel {
+  id: ChannelName;
+  /** The MXL (Media eXchange Layer) flow of the channel's LTC (Linear Timecode) (wbs-ltc-timer-a, -b). */
   flow_id: string;
   /** The name of the flow (M752U-A TIMER, M752U-B TIMER). */
   label: string;
@@ -51,8 +51,8 @@ export interface TimerChan {
   /** The count now, seconds. */
   value_s: number;
   running: boolean;
-  dir: Dir;
-  fmt: Fmt;
+  dir: Direction;
+  fmt: ScreenFormat;
   /** A down count went past zero and now counts up. */
   overtime: boolean;
   /** CLR ALL: the screen shows dashes until the next entry or recall. */
@@ -67,28 +67,28 @@ export interface TimerChan {
   /** PRESET was pressed: what the next digit does (null: not pressed). */
   preset: Preset | null;
   /** The calculator's operation (null: none). */
-  calc: Calc | null;
+  calc: Calculation | null;
   /** FOLLOW: the counts in the queue. */
   follow: number;
   /** What the last key did, for the small line over the screen. */
   status: string;
   /** Seconds left on a running down count (null for other counts). */
   remaining_s: number | null;
-  /** The LTC label now, HH:MM:SS:FF. */
+  /** The LTC label now, `HH:MM:SS:FF`. */
   tc: string;
 }
 
 /** The name of a channel. Why: the API names the channels by letter. */
-export type ChanId = "A" | "B";
+export type ChannelName = "A" | "B";
 
-/** The format of the screen: HH:MM:SS or MM:SS.FF. Why: SEC/FRM changes it. */
-export type Fmt = "hms" | "msf";
+/** The format of the screen: `HH:MM:SS` or `MM:SS.FF`. Why: `SEC/FRM` changes it. */
+export type ScreenFormat = "hms" | "msf";
 
 /** What the next digit does after PRESET. Why: the face lights STORE or RECALL. */
 export type Preset = "store" | "recall";
 
 /** The operation of the calculator. Why: the face lights + or −. */
-export type Calc = "+" | "-";
+export type Calculation = "+" | "-";
 
 /**
  * The POST /api/timer body: a key of a channel, RUN / STOP of a channel, and / or a shared setting.
@@ -97,14 +97,14 @@ export type Calc = "+" | "-";
  */
 export interface TimerPost {
   /** The channel of `key` or `run`. */
-  chan?: ChanId;
+  chan?: ChannelName;
   /** A key of the keypad: 0-9 secfrm updn input clear preset plus minus shift startstop backtime run stop. */
   key?: string;
   /** RUN (true) or STOP (false), as a parameter. */
   run?: boolean;
   /** The frame rate: 24, 25 or 30. */
   fps?: number;
-  /** True: the INPUT time is UTC. */
+  /** True: the INPUT time is UTC (Coordinated Universal Time). */
   utc?: boolean;
   lead_zero?: boolean;
 }

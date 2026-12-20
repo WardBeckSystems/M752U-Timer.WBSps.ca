@@ -26,7 +26,7 @@
       "minimum": 0.0
     },
     "utc": {
-      "description": "True: the INPUT time is UTC. False: the local time of the Tap's computer.",
+      "description": "True: the INPUT time is UTC (Coordinated Universal Time). False: the local time of the Tap's computer.",
       "type": "boolean"
     },
     "lead_zero": {
@@ -63,7 +63,7 @@
     "chans": {
       "type": "array",
       "items": {
-        "$ref": "#/definitions/TimerChan"
+        "$ref": "#/definitions/TimerChannel"
       }
     }
   },
@@ -82,11 +82,11 @@
           "format": "double"
         },
         "dir": {
-          "$ref": "#/definitions/Dir"
+          "$ref": "#/definitions/Direction"
         }
       }
     },
-    "Dir": {
+    "Direction": {
       "description": "The way a channel counts. Why: the UP/DN key and the presets keep it.",
       "type": "string",
       "enum": [
@@ -94,7 +94,7 @@
         "down"
       ]
     },
-    "TimerChan": {
+    "TimerChannel": {
       "description": "One channel (A or B) of the timer. Why: the face draws each module from it.",
       "type": "object",
       "required": [
@@ -121,10 +121,10 @@
       ],
       "properties": {
         "id": {
-          "$ref": "#/definitions/ChanId"
+          "$ref": "#/definitions/ChannelName"
         },
         "flow_id": {
-          "description": "The MXL flow of the channel's LTC (wbs-ltc-timer-a, -b).",
+          "description": "The MXL (Media eXchange Layer) flow of the channel's LTC (Linear Timecode) (wbs-ltc-timer-a, -b).",
           "type": "string"
         },
         "label": {
@@ -144,10 +144,10 @@
           "type": "boolean"
         },
         "dir": {
-          "$ref": "#/definitions/Dir"
+          "$ref": "#/definitions/Direction"
         },
         "fmt": {
-          "$ref": "#/definitions/Fmt"
+          "$ref": "#/definitions/ScreenFormat"
         },
         "overtime": {
           "description": "A down count went past zero and now counts up.",
@@ -187,7 +187,7 @@
           "description": "The calculator's operation (null: none).",
           "anyOf": [
             {
-              "$ref": "#/definitions/Calc"
+              "$ref": "#/definitions/Calculation"
             },
             {
               "type": "null"
@@ -213,12 +213,12 @@
           "format": "double"
         },
         "tc": {
-          "description": "The LTC label now, HH:MM:SS:FF.",
+          "description": "The LTC label now, `HH:MM:SS:FF`.",
           "type": "string"
         }
       }
     },
-    "ChanId": {
+    "ChannelName": {
       "description": "The name of a channel. Why: the API names the channels by letter.",
       "type": "string",
       "enum": [
@@ -226,8 +226,8 @@
         "B"
       ]
     },
-    "Fmt": {
-      "description": "The format of the screen: HH:MM:SS or MM:SS.FF. Why: SEC/FRM changes it.",
+    "ScreenFormat": {
+      "description": "The format of the screen: `HH:MM:SS` or `MM:SS.FF`. Why: `SEC/FRM` changes it.",
       "type": "string",
       "enum": [
         "hms",
@@ -242,7 +242,7 @@
         "recall"
       ]
     },
-    "Calc": {
+    "Calculation": {
       "description": "The operation of the calculator. Why: the face lights + or −.",
       "type": "string",
       "enum": [

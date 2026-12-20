@@ -8,8 +8,8 @@ fn main() {
     let change = parse(body.as_object().unwrap()).expect("a good change");
     assert_eq!(change.key.as_deref(), Some("startstop"));
     // In the Tap, `wbs_timer::post` pushes the key and `wbs_timer::plug` starts the timers.
-    for (chan, flow) in status()["chans"].as_array().unwrap().iter().zip(FLOWS) {
-        assert_eq!(chan["flow_id"], flow);
-        println!("{}: {} sent as {} on {flow}", chan["label"], chan["display"], chan["tc"]);
+    for (channel, flow) in status()["chans"].as_array().unwrap().iter().zip(FLOWS) {
+        assert_eq!(channel["flow_id"], flow);
+        println!("{}: {} sent as {} on {flow}", channel["label"], channel["display"], channel["tc"]);
     }
 }

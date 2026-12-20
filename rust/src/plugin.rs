@@ -19,7 +19,7 @@ impl Plugin for TimerPlugin {
         crate::devices()
     }
     fn start(&self) {
-        // Wait 3 s, so that the MXL engine starts first.
+        // Wait 3 seconds, so that the MXL (Media eXchange Layer) engine starts first.
         wbs_plugin::spawn_named("timer-start", || {
             std::thread::sleep(std::time::Duration::from_secs(3));
             crate::start();
@@ -29,7 +29,7 @@ impl Plugin for TimerPlugin {
         (path == "/api/timer").then(|| Ok(json_reply(&crate::status())))
     }
     fn post(&self, path: &str, body: &str) -> Option<RouteResult> {
-        (path == "/api/timer").then(|| loads_obj(body).and_then(|d| crate::post(&d)).map(|v| json_reply(&v)))
+        (path == "/api/timer").then(|| loads_obj(body).and_then(|request| crate::post(&request)).map(|reply| json_reply(&reply)))
     }
 }
 
@@ -50,24 +50,24 @@ fn hop(flow: &str) -> Option<wbs_plugin::path::Hop> {
             "M752U-AB: both UP/DOWN TIMERs as SMPTE 12M LTC, A left, B right, stereo 48 kHz (LISTEN on the UDT-5701)",
         ));
     }
-    let i = crate::FLOWS.iter().position(|f| *f == flow)?;
-    // The timer makes the signal itself, so it is an origin (the signal map, XTM #25).
-    Some(wbs_plugin::path::Hop::new().origin(format!("generator: {}", crate::LABELS[i])).step(format!(
+    let flow_index = crate::FLOWS.iter().position(|known| *known == flow)?;
+    // The timer makes the signal itself, so it is an origin (the signal map, XTM (Ward-Beck XTM console) #25).
+    Some(wbs_plugin::path::Hop::new().origin(format!("generator: {}", crate::LABELS[flow_index])).step(format!(
         "{}: the UP/DOWN TIMER's count as SMPTE 12M linear timecode at its own frame rate, mono 48 kHz",
-        crate::LABELS[i]
+        crate::LABELS[flow_index]
     )))
 }
 
 /// Gives the RUN parameter of each channel: timer/a/running, timer/b/running.
 ///
-/// Why: IS-07, IS-12, the API card and LOGIC start and stop the timers through these parameters.
+/// Why: IS-07, IS-12, the API (Application Programming Interface) card and LOGIC start and stop the timers through these parameters.
 pub fn params() -> Vec<wbs_plugin::params::Param> {
     use wbs_plugin::params::Param;
     (0..2)
-        .map(|i| {
-            let id = crate::engine::CHAN_IDS[i];
+        .map(|channel_index| {
+            let id = crate::engine::CHANNEL_NAMES[channel_index];
             Param::boolean("timer", format!("timer/{}/running", id.to_lowercase()), format!("TIMER {id} · RUN"))
-                .read("/api/timer", format!("/chans/{i}/running"))
+                .read("/api/timer", format!("/chans/{channel_index}/running"))
                 .write("/api/timer", format!(r#"{{"chan": "{id}", "run": $v}}"#))
         })
         .collect()
@@ -80,36 +80,36 @@ mod tests {
     /// Checks the two device ids and the flow of A.
     #[test]
     fn devices_are_the_two_timers() {
-        let d = super::TimerPlugin.devices();
-        let ids: Vec<&str> = d.iter().map(|d| d.id.as_str()).collect();
+        let devices = super::TimerPlugin.devices();
+        let ids: Vec<&str> = devices.iter().map(|device| device.id.as_str()).collect();
         assert_eq!(ids, ["timer-a", "timer-b"]);
-        assert_eq!(d[0].writes, ["wbs-ltc-timer-a"]);
+        assert_eq!(devices[0].writes, ["wbs-ltc-timer-a"]);
     }
 
-    /// Checks the normals of the inputs: A local, B UTC; SHIFT 2 swaps them.
+    /// Checks the normals of the inputs: A local, B UTC (Coordinated Universal Time); SHIFT 2 swaps them.
     #[test]
-    fn inputs_are_normalled_a_local_b_utc() {
-        let mut t = crate::engine::Timer::default();
-        assert!(!t.input_utc(0) && t.input_utc(1));
-        t.utc = true;
-        assert!(t.input_utc(0) && !t.input_utc(1));
+    fn the_first_input_is_local_time_and_the_second_utc() {
+        let mut timer = crate::engine::Timer::default();
+        assert!(!timer.input_utc(0) && timer.input_utc(1));
+        timer.utc = true;
+        assert!(timer.input_utc(0) && !timer.input_utc(1));
         assert!(super::hop(crate::PAIR_FLOW).is_some());
     }
 
     /// Checks that each parameter's read pointer finds a value in GET.
     #[test]
     fn every_parameter_reads_a_value() {
-        let st = crate::status();
-        for p in super::params() {
-            let (_, ptr) = p.get.as_ref().unwrap();
-            assert!(st.pointer(ptr).is_some(), "{} reads nothing at {ptr}", p.path);
+        let status = crate::status();
+        for parameter in super::params() {
+            let (_, pointer) = parameter.get.as_ref().unwrap();
+            assert!(status.pointer(pointer).is_some(), "{} reads nothing at {pointer}", parameter.path);
         }
     }
 }
 
 /// The M752U up / down timers, as they declare themselves (plugin/src/shape.rs): A, B and the pair as timecode.
 ///
-/// Why: each application that makes MXL flows declares its name, model and domain (the SDP contract).
+/// Why: each application that makes MXL flows declares its name, model and domain (the SDP (Session Description Protocol) contract).
 static APP: wbs_plugin::shape::App = wbs_plugin::shape::App {
     name: "TIMER",
     model: "M752U",
@@ -123,9 +123,9 @@ mod shape_tests {
     #[test]
     fn it_declares_itself() {
         wbs_plugin::shape::declare(&super::APP);
-        for f in crate::FLOWS.iter().chain([&crate::PAIR_FLOW]) {
-            let a = wbs_plugin::shape::app_of(f).expect("a timer's flow");
-            assert_eq!((a.name, a.domain), ("TIMER", wbs_plugin::shape::Domain::Timing), "{f}");
+        for flow in crate::FLOWS.iter().chain([&crate::PAIR_FLOW]) {
+            let application = wbs_plugin::shape::app_of(flow).expect("a timer's flow");
+            assert_eq!((application.name, application.domain), ("TIMER", wbs_plugin::shape::Domain::Timing), "{flow}");
         }
     }
 }

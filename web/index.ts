@@ -26,7 +26,7 @@
 import { registerApiHover, type ApiTarget } from '../../src/app/api-hover';
 import { shownFrames } from '../../src/modules/visible-loop';
 import { dotName, dotNameSvg } from '../../src/views/xtm/lib/dot-name';
-import { timer, type ChanId } from './timer';
+import { timer, type ChannelName } from './timer';
 import { listen, listening, stopListen, onListen } from '../../src/modules/flow-listen';
 
 /** The pair of the two LTCs, A left and B right (the Tap's rust/src/ltc.rs): what LISTEN plays. */
@@ -228,7 +228,7 @@ export class U57Face {
     if (b.dataset.udtKey === 'chan') { this.sel = 1 - this.sel; redraw(); return true; }
     if (b.dataset.udtKey === 'display') { this.dim = this.dim === 1 ? 0 : 1; redraw(); return true; }
     if (b.dataset.udtKey === 'listen') { toggleListen(); redraw(); return true; }
-    timer.key(b.dataset.udtChan as ChanId, b.dataset.udtKey!);
+    timer.key(b.dataset.udtChan as ChannelName, b.dataset.udtKey!);
     return true;
   }
   /** The host's redraw (from the last touch), for a CHAN from the keyboard. */
@@ -270,7 +270,7 @@ export class TimerView {
       if (b.dataset.udtKey === 'chan') { this.select(1 - this.sel); this.render(); return; }
       if (b.dataset.udtKey === 'display') { this.dim = this.dim === 1 ? 0 : 1; this.render(); return; }
       if (b.dataset.udtKey === 'listen') { toggleListen(); return; }
-      timer.key(b.dataset.udtChan as ChanId, b.dataset.udtKey!);
+      timer.key(b.dataset.udtChan as ChannelName, b.dataset.udtKey!);
     });
     window.addEventListener('keydown', (e) => this.keyboard(e));
     registerApiHover((el) => this.apiOf(el));

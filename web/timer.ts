@@ -17,13 +17,13 @@ const DAEMON = tapBase();
 /**
  * The types of GET and POST /api/timer come from the Rust structs of the Tap (rust/src/types.rs and body.rs →
  * tools/gen-types.mjs of the XTM → api-types.ts). A field renamed in Rust then fails the type check here (#22).
- * ChanId is the name of a channel (the API names the channels by letter).
+ * ChannelName is the name of a channel (the API names the channels by letter).
  */
-export type { ChanId, TimerChan, TimerState, PresetSlot, Dir, Fmt, Preset, Calc, TimerPost } from './api-types';
-import type { ChanId, TimerChan, TimerState, TimerPost } from './api-types';
+export type { ChannelName, TimerChannel, TimerState, PresetSlot, Direction, ScreenFormat, Preset, Calculation, TimerPost } from './api-types';
+import type { ChannelName, TimerChannel, TimerState, TimerPost } from './api-types';
 
 /** Gives a channel with no Tap: zero, status NO TAP. Why: the face draws the modules before the Tap answers. */
-const chan = (id: ChanId): TimerChan => ({
+const chan = (id: ChannelName): TimerChannel => ({
   id, flow_id: `wbs-ltc-timer-${id.toLowerCase()}`, label: `M752U-${id} TIMER`, display: '00:00:00', value_s: 0, running: false,
   dir: 'down', fmt: 'hms', overtime: false, blank: false, entering: false, show_input: false, rtn_input: false,
   shift: false, preset: null, calc: null, follow: 0, status: 'NO TAP', remaining_s: null, tc: '',
@@ -92,7 +92,7 @@ class TimerClient {
   }
 
   /** Sends a key of the keypad of channel `id` to the Tap. Why: the Tap does each key; the reply redraws the face. */
-  key(id: ChanId, key: string): void {
+  key(id: ChannelName, key: string): void {
     if (!this.online) return;
     void fetch(`${DAEMON}/api/timer`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chan: id, key } satisfies TimerPost) })
       .then(async (r) => { if (r.ok) this.take(await r.json()); })
