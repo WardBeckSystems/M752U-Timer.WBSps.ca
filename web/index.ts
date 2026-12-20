@@ -102,7 +102,8 @@ function moduleHtml(i: number): string {
  * module can be made into two modules", the Leitch UP/DOWN TIMER photo and its vertical drawing). Shown in the LEITCH
  * theme in place of the A / B pair (timer.css); the same keys and the same Tap timers.
  *
- *   the name     the LEITCH box, UP/DOWN TIMER, UDT-5701
+ *   (no name on the face: the module top already says LEITCH and UDT-5701; user, 2026-12-19: "remove the double logo
+ *   and double model and move this up")
  *   the screens  A over B, red dots
  *   DISPLAY      the screen of the other channel dims (A / B lamps)      CHAN    the channel the keys drive (A / B)
  *   INPUT        the input timecode on the driven channel (A / B lamps)  UP DN   its direction (UP / DN lamps)
@@ -131,7 +132,6 @@ function u57Html(sel: number, dim: number): string {
   ].join('');
   return `<section class="wbs-mod u57-mod${on ? '' : ' udt-off'}" data-rack-units="2" style="--rack-units:2" aria-label="M752U-L UDT-5701 Up / Down Timer" title="M752U-L: both timers on one face, its counts sent as LTC (wbs-ltc-timer-a, wbs-ltc-timer-b)">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="UDT-5701">M752U-L</span></div>
-    <div class="u57-name"><span class="u57-brand"><span class="u57-logo">LEITCH</span><small class="u57-ct">CLOCKS AND TECHNOLOGIES</small></span><span class="u57-model"><small>UP/DOWN TIMER</small>UDT-5701</span></div>
     <div class="u57-screen">${[0, 1].map((i) => `<div class="u57-row${dim === i ? ' u57-dim' : ''}"><span class="dm-name" data-u57-count="${i}" style="--dm-cols:${COLS}"></span><b>${'AB'[i]}</b></div>`).join('')}</div>
     <div class="u57-fn">${fn}</div>
     <div class="u57-num">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map(num).join('')}</div>
