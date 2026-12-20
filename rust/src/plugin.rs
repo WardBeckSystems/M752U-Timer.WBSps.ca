@@ -26,10 +26,19 @@ impl Plugin for TimerPlugin {
         });
     }
     fn get(&self, path: &str, _query: &str) -> Option<RouteResult> {
-        (path == "/api/timer").then(|| Ok(json_reply(&crate::status())))
+        match path {
+            "/api/timer" => Some(Ok(json_reply(&crate::status()))),
+            // the SCOREBOARD (scoreboard.rs): the game, each part's stream and what each part received
+            "/api/scoreboard" => Some(Ok(json_reply(&crate::scoreboard::status()))),
+            _ => None,
+        }
     }
     fn post(&self, path: &str, body: &str) -> Option<RouteResult> {
-        (path == "/api/timer").then(|| loads_obj(body).and_then(|request| crate::post(&request)).map(|reply| json_reply(&reply)))
+        match path {
+            "/api/timer" => Some(loads_obj(body).and_then(|request| crate::post(&request)).map(|reply| json_reply(&reply))),
+            "/api/scoreboard" => Some(loads_obj(body).and_then(|request| crate::scoreboard::post(&request)).map(|reply| json_reply(&reply))),
+            _ => None,
+        }
     }
 }
 

@@ -44,6 +44,9 @@ mod clock;
 mod engine;
 mod ltc;
 mod plugin;
+pub mod scoreboard;
+mod scoreboard_receive;
+mod scoreboard_send;
 mod store;
 pub mod types;
 pub use plugin::plug;
@@ -201,6 +204,9 @@ pub fn start() {
         std::thread::sleep(Duration::from_secs(1));
     }).ok();
     std::thread::Builder::new().name("timer-ltc".into()).spawn(ltc::write_loop).ok();
+    // the SCOREBOARD: each part of the game sent as its own ST 2110-40 stream, and what its parts receive
+    std::thread::Builder::new().name("scoreboard-send".into()).spawn(scoreboard_send::send_loop).ok();
+    std::thread::Builder::new().name("scoreboard-receive".into()).spawn(scoreboard_receive::receive_loop).ok();
 }
 
 /// Gives the two timers as the plugin's devices (GET /api/plugins).
