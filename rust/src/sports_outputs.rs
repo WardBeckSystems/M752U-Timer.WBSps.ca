@@ -265,7 +265,11 @@ pub(crate) fn status() -> Value {
         .iter()
         .map(|output| {
             let (group, port) = destination(output.slot);
-            json!({"id": output.game.id, "name": output.label(), "clock": output.clock_text(now),
+            json!({"id": output.game.id, "name": output.label(), "sport": output.game.name, "venue": output.game.venue,
+                   "icon": output.icon(), "clock": output.clock_text(now), "running": output.game.running,
+                   "home": output.game.home, "visitor": output.game.visitor, "period": output.game.period,
+                   "possession": output.game.possession, "goal_light": output.game.goal_light,
+                   "period_end_light": output.game.period_end_light,
                    "group": group.to_string(), "port": port, "sound": output.flow_id})
         })
         .collect();
