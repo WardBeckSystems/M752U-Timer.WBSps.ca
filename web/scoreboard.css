@@ -1,0 +1,108 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The arena SCOREBOARD (M752S) and its controllers (M752S-C, -G, -H, -V): scoreboard.ts. The board is a painted blue
+   enamel cabinet with red LED digits (their dark segments show), amber penalty times and black placards; a part with
+   no stream is dark. */
+
+.sb-bay { --sb-red: #ff2e2e; --sb-red-off: #3a1111; --sb-amber: #ff7b1a; --sb-amber-off: #3b1c0b; }
+.sb-mod { display: flex; flex-direction: column; gap: 4px; }
+
+/* ── the board ── */
+.sb-cabinet {
+  flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; gap: 8px; padding: 10px; border-radius: 6px;
+  background:
+    radial-gradient(ellipse at 25% 15%, rgba(110, 120, 220, 0.28), transparent 55%),
+    radial-gradient(ellipse at 80% 85%, rgba(15, 18, 55, 0.45), transparent 60%),
+    linear-gradient(155deg, #4750a8 0%, #363e8e 42%, #252b69 100%);
+  border: 2px solid #202559;
+  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.22), inset 0 -4px 8px rgba(0, 0, 0, 0.42), 0 4px 10px rgba(0, 0, 0, 0.45);
+}
+.sb-teams { flex: 1 1 auto; display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: start; }
+.sb-team, .sb-middle { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
+.sb-part { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; border-radius: 4px; outline-offset: 2px; }
+.sb-part:focus-visible { outline: 2px solid #38bdf8; }
+.sb-part:hover .sb-led { box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.88), 0 0 0 1px #9cc0e6; }
+.sb-placard {
+  background: #141313; border: 2px solid #26295c; border-radius: 3px; color: #e8e9e4; padding: 1px 8px;
+  font: 700 11px/1.1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); letter-spacing: 0.12em; box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85);
+}
+.sb-small-placard { font-size: 8px; padding: 1px 6px; }
+
+/* the LED rows: a recessed black bezel, every segment drawn, the lit ones bright. (svg.sb-digit: the rack's
+   `.meter-unit svg { width: 100% }` must not stretch a digit.) */
+.sb-led {
+  display: flex; align-items: center; gap: 3%; padding: 5px 6px; border-radius: 4px; background: #1e1515;
+  border: 3px solid #2a1e1e; box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.88);
+}
+.sb-clock .sb-led { padding: 7px 10px; }
+.sb-clock { align-self: center; width: 62%; }
+.sb-clock .sb-led { width: 100%; justify-content: center; }
+.sb-led svg.sb-digit { width: 34px; height: auto; flex: 0 1 34px; min-width: 0; }
+.sb-clock .sb-led svg.sb-digit { flex-basis: 52px; width: 52px; }
+.sb-small svg.sb-digit { flex-basis: 16px; width: 16px; }
+.sb-led svg.sb-colon { width: 12px; flex: 0 0 auto; height: auto; }
+.sb-small svg.sb-colon { width: 6px; }
+.sb-led polygon, .sb-led circle { fill: var(--sb-red-off); }
+.sb-led .sb-lit { fill: var(--sb-red); filter: drop-shadow(0 0 2px rgba(255, 46, 46, 0.85)); }
+.sb-amber polygon, .sb-amber circle { fill: var(--sb-amber-off); }
+.sb-amber .sb-lit { fill: var(--sb-amber); filter: drop-shadow(0 0 2px rgba(255, 123, 26, 0.85)); }
+.sb-penalty { flex-direction: row; gap: 4px; }
+.sb-quiet .sb-led { opacity: 0.55; }
+.sb-horn { gap: 3px; }
+.sb-horn-lamp {
+  display: block; width: 12px; height: 12px; border-radius: 50%; background: #3a1111; border: 2px solid #161616;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+.sb-horn-lamp.sb-lit { background: radial-gradient(circle at 40% 35%, #ffd2c8 0%, #ff2e2e 55%, #8d1204 100%); box-shadow: 0 0 8px 2px rgba(255, 46, 46, 0.85); }
+.sb-status { font: 600 8px/1.2 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); letter-spacing: 0.06em; opacity: 0.8; text-align: center; min-height: 10px; }
+
+/* ── the controllers ── */
+.sb-control.sb-off .sb-keys, .sb-control.sb-off .sb-rows { opacity: 0.55; }
+.sb-screen { display: flex; justify-content: center; }
+.sb-screen .sb-led { width: 100%; justify-content: center; }
+.sb-screen .sb-led svg.sb-digit { flex-basis: 30px; width: 30px; }
+.sb-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-content: start; }
+.sb-rows { display: flex; flex-direction: column; gap: 6px; }
+.sb-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.sb-row-name, .sb-heading { font: 700 9px/1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); letter-spacing: 0.08em; min-width: 46px; }
+.sb-heading { margin-bottom: 2px; }
+.sb-home .sb-heading { color: #9cc0e6; }
+.sb-visitor .sb-heading { color: #f3a0a0; }
+.sb-key {
+  min-height: 22px; padding: 2px 6px; border: 1px solid #000; border-radius: 2px; cursor: pointer; color: #f2f3f3;
+  font: 700 9px/1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); letter-spacing: 0.05em;
+  background: linear-gradient(180deg, #4a4e55 0%, #2f3237 100%); box-shadow: 0 1.5px 0 #000, 0 2.5px 3px rgba(0, 0, 0, 0.6);
+}
+.sb-key:active { transform: translateY(1px); box-shadow: 0 0.5px 0 #000, inset 0 1px 2px rgba(0, 0, 0, 0.7); }
+.sb-key:focus-visible { outline: 2px solid #38bdf8; outline-offset: 1px; }
+.sb-key.sb-go { background: linear-gradient(180deg, #11a36a 0%, #08714a 100%); }
+.sb-key.sb-go.sb-running { background: linear-gradient(180deg, #d23a2f 0%, #8f1f18 100%); }
+.sb-key.sb-on { background: linear-gradient(180deg, #11865a 0%, #075a3b 100%); }
+.sb-key.sb-on.sb-lit { box-shadow: 0 0 0 2px #36d399, 0 0 8px rgba(54, 211, 153, 0.7); }
+.sb-key.sb-clear { background: linear-gradient(180deg, #8f2a2a 0%, #5c1616 100%); }
+.sb-key.sb-horn-key { background: linear-gradient(180deg, #e2b247 0%, #a77a18 100%); color: #1b1407; min-width: 70px; }
+.sb-field { display: flex; align-items: center; gap: 4px; font: 700 9px/1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); }
+.sb-mod input {
+  width: 46px; min-width: 0; padding: 3px 4px; border-radius: 2px; border: 1px solid #000; background: #0d0f12; color: #f2f3f3;
+  font: 700 11px/1 ui-monospace, 'JetBrains Mono', monospace; text-align: center;
+}
+.sb-penalty-row input[data-sb-input$="-player"] { width: 28px; }
+.sb-left { font: 700 9px/1 ui-monospace, monospace; color: var(--sb-amber); min-width: 52px; }
+
+/* The timers' host (index.ts) takes no box of its own: its bay stands in the rack beside the scoreboard's bay. */
+.udt-host { display: contents; }
+
+/* ── M830S OBS GRAPHIC (obs-bridge.ts): its picks, then the graphic ── */
+.og-keys { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.og-channels { display: flex; gap: 4px; margin-left: auto; }
+.og-key.sb-lit { box-shadow: 0 0 0 2px #36d399, 0 0 8px rgba(54, 211, 153, 0.6); }
+.og-picture { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+.og-screen {
+  padding: 8px 6px; border-radius: 3px; background: #0d0302; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 0 1px #000;
+}
+.og-screen svg { display: block; width: 100%; height: auto; }
+.og-scoreboard .sb-cabinet { padding: 6px; gap: 5px; }
+.og-scoreboard .sb-clock .sb-led svg.sb-digit { flex-basis: 34px; width: 34px; }
+.og-scoreboard .sb-led svg.sb-digit { flex-basis: 22px; width: 22px; }
+.og-scoreboard .sb-small svg.sb-digit { flex-basis: 11px; width: 11px; }
+/* The host of the OBS bucket's own modules (Ward-Beck-OBS-Plugin/web/index.ts) takes no box either. */
+.obs-host { display: contents; }

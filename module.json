@@ -107,6 +107,145 @@
         "PUSH DISPLAY to dim the other screen.",
         "WATCH the count. It goes out as LTC."
       ]
+    },
+    {
+      "model": "M752S",
+      "name": "Arena Scoreboard",
+      "does": "SHOWS EACH PART OF THE GAME FROM ITS OWN ST 2110-40 STREAM",
+      "view": "timer",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "rust/src",
+        "crate": "wbs-timer"
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "data",
+        "out": "none"
+      },
+      "guide": [
+        "PICK a part to list its streams.",
+        "PICK the stream that part takes.",
+        "WATCH HOME, VISITOR and PERIOD light.",
+        "WATCH the HORN lamp at 0:00."
+      ]
+    },
+    {
+      "model": "M752S-C",
+      "name": "Scoreboard Game Clock",
+      "does": "RUNS THE GAME CLOCK, SENT AS ITS OWN STREAM",
+      "view": "timer",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "rust/src",
+        "crate": "wbs-timer"
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PUSH START to run the clock.",
+        "PUSH START again to hold it.",
+        "TYPE a time. PUSH SET.",
+        "PUSH RESET for a new period.",
+        "WATCH the penalties run with it."
+      ]
+    },
+    {
+      "model": "M752S-G",
+      "name": "Scoreboard Score",
+      "does": "THE SCORES, THE PERIOD AND THE HORN, EACH SENT AS ITS OWN STREAM",
+      "view": "timer",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "rust/src",
+        "crate": "wbs-timer"
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PUSH +1 when HOME scores.",
+        "PUSH +1 when VISITOR scores.",
+        "PUSH + for the next PERIOD.",
+        "PUSH HORN to sound it.",
+        "WATCH the scoreboard change."
+      ]
+    },
+    {
+      "model": "M752S-H",
+      "name": "Scoreboard Home Penalties",
+      "does": "TWO HOME PENALTIES THAT RUN WITH THE GAME CLOCK",
+      "view": "timer",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "rust/src",
+        "crate": "wbs-timer"
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "TYPE the player's number in PEN 1.",
+        "PUSH 2:00 or 5:00 for the time.",
+        "PUSH ON to put it up.",
+        "PUSH CLR to take it off.",
+        "WATCH it count down with the clock."
+      ]
+    },
+    {
+      "model": "M752S-V",
+      "name": "Scoreboard Visitor Penalties",
+      "does": "TWO VISITOR PENALTIES THAT RUN WITH THE GAME CLOCK",
+      "view": "timer",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "rust/src",
+        "crate": "wbs-timer"
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "TYPE the player's number in PEN 1.",
+        "PUSH 2:00 or 5:00 for the time.",
+        "PUSH ON to put it up.",
+        "PUSH CLR to take it off.",
+        "WATCH it count down with the clock."
+      ]
     }
   ]
 }

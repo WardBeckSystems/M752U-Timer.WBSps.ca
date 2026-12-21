@@ -27,6 +27,7 @@ import { registerApiHover, type ApiTarget } from '../../src/app/api-hover';
 import { shownFrames } from '../../src/modules/visible-loop';
 import { dotName, dotNameSvg } from '../../src/views/xtm/lib/dot-name';
 import { timer, type ChannelName } from './timer';
+import { scoreboardModulesHtml, wireScoreboard } from './scoreboard';
 import { listen, listening, stopListen, onListen } from '../../src/modules/flow-listen';
 
 /** The pair of the two LTCs, A left and B right (the Tap's rust/src/ltc.rs): what LISTEN plays. */
@@ -251,11 +252,18 @@ export class U57Face {
 /** The view of the TIMER rack. Why: the XTM (Ward-Beck XTM console) (src/app.ts) mounts it on TIMING ▸ TIMER. */
 export class TimerView {
   private shown = ['', ''];
+  /** Where the timers are drawn. Why: render() draws them again on each change; the scoreboard keeps its own bay. */
+  private timersHost!: HTMLElement;
   constructor(private element: HTMLElement) {}
 
   /** Draws the rack, connects the keys and the API hover, and starts the poll and the frame loop. Why: the XTM calls it once. */
   build(): this {
     this.element.dataset.rackAlign = 'centre';
+    // The timers, then the arena SCOREBOARD and its controllers in a bay of their own (user, 2026-12-20: "to the Timers,
+    // I would like to add a score board"): a redraw of the timers keeps what is typed in the scoreboard's controllers.
+    this.element.innerHTML = `<div class="udt-host"></div><div class="wbs-bay sb-bay">${scoreboardModulesHtml()}</div>`;
+    this.timersHost = this.element.querySelector<HTMLElement>('.udt-host')!;
+    wireScoreboard(this.element.querySelector<HTMLElement>('.sb-bay')!);
     timer.onChange(() => this.render());
     onListen(() => this.render());
     timer.watch(this.element);
@@ -310,7 +318,7 @@ export class TimerView {
   private render(): void {
     // Centred (user, 2026-12-12: "center these in the rack with a blank module between them"): a blank between A and
     // B. The rack (rack-ratio.ts, data-rack-align="centre") puts half of its blanks on each side.
-    this.element.innerHTML = `<div class="wbs-bay udt-bay">${moduleHtml(0)}${BLANK}${moduleHtml(1)}${dualTimerFaceHtml(this.selected, this.dim)}</div>`;
+    this.timersHost.innerHTML = `<div class="wbs-bay udt-bay">${moduleHtml(0)}${BLANK}${moduleHtml(1)}${dualTimerFaceHtml(this.selected, this.dim)}</div>`;
     this.shown = ['', ''];
     this.select(this.selected);
     this.paint();
