@@ -19,7 +19,7 @@
 //!
 //! API:
 //! - GET  /api/scoreboard: {parts: [{id, name, value, player, on, group, port}], game: {…}, heard: {id: {value,
-//!   player, on, from, source, age_s}}, sources: [{id, name}]}
+//!   player, on, from, source, age_seconds}}, sources: [{id, name}]}
 //! - POST /api/scoreboard: {"clock": "start" | "stop" | "toggle" | "reset"}, {"clock_set": "20:00"},
 //!   {"score": "home" | "visitor", "add": 1}, {"period": 1} | {"period_add": 1}, {"horn": 1.1} (seconds),
 //!   {"penalty": "home-penalty-1", "player": "12", "time": "2:00", "on": true} | {"penalty": "…", "clear": true},

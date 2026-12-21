@@ -159,7 +159,7 @@ fn read_datagram(datagram: &[u8]) -> Option<Record> {
     payload.packets.iter().filter(|decoded| decoded.pkt.did == RECORD_DID && decoded.pkt.sdid == RECORD_SDID).find_map(|decoded| decode_record(&decoded.pkt.udw))
 }
 
-/// Gives what each part heard, for GET /api/scoreboard: {id: {value, player, on, from, source, age_s, fresh, error}}.
+/// Gives what each part heard, for GET /api/scoreboard: {id: {value, player, on, from, source, age_seconds, fresh, error}}.
 pub(crate) fn heard_json() -> Value {
     let heard_now = heard().lock().unwrap_or_else(|poisoned| poisoned.into_inner()).clone();
     let mut parts = Map::new();
@@ -172,7 +172,7 @@ pub(crate) fn heard_json() -> Value {
             json!({"value": if fresh { entry.record.value.clone() } else { String::new() },
                    "player": if fresh { entry.record.player.clone() } else { String::new() },
                    "on": fresh && entry.record.on, "fresh": fresh, "from": entry.from, "source": entry.source,
-                   "age_s": age, "error": entry.error}),
+                   "age_seconds": age, "error": entry.error}),
         );
     }
     Value::Object(parts)
