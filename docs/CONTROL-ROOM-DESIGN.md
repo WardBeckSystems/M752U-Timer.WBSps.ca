@@ -11,6 +11,7 @@ place gets one control room.
 | Crew scope | Per place (the remote), not one shared crew | user: answer to "per place or shared" |
 | Monitoring | A cinema monitor for the speakers in the control room | user: "that control room needs a cinema monitor for speakers" |
 | Positions | 12 positions across three rows (four a row); named from the middle back | user: "and then 12 positions across three rows", "call them from middle back" |
+| Front row | FRONT is graphics and director / switcher | user: "the front is graphics, director switcher" |
 
 ## Open
 1. Where it lives: a rack tab per place, a window of its own, or a module group on the venue rack.
@@ -18,7 +19,7 @@ place gets one control room.
 3. Show only, or control (games, the OBS score source, the Tap's outputs).
 4. Cinema monitor: the speaker set (left, centre, right, surrounds, subwoofer) with its level and the room's calibration, or also a picture monitor. Fed from the Tap's mixes.
 
-5. Naming of the positions: "from middle back" is read as: rows MIDDLE, BACK and one more, each with four positions counted from the middle out. Which row is the third (FRONT?), and are the 12 the seats of the crew and production staff?
+5. Naming of the positions: rows FRONT (graphics, director, switcher), MIDDLE and BACK, four positions each, counted from the middle out. Open: who sits in MIDDLE and BACK (audio, producer, technical director, replay, the crew?), and whether the 4 of FRONT are graphics, director, switcher plus one more.
 
 ## Build order (once 1-4 are answered)
 1. Crew stored per place (the tape and names stores of COMS take the place's key).
