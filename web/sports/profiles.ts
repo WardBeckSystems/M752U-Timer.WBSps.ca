@@ -159,12 +159,21 @@ const ROWS: Row[] = [
     periodName: 'QUARTER', clockSeconds: 15 * 60, shotClockPresets: [40, 25], scoreKeys: [1, 2, 3, 6], penaltyPresets: [],
     sheet: teamSheet(['PLAYER', 'QUARTERBACK', 'KICKER', 'CAPTAIN', 'COACH'], 11, 46, ['ON FIELD', 'SIDELINE', 'OUT'], ['REFEREE', 'UMPIRE', 'LINE JUDGE', 'BACK JUDGE'], ['POINTS', 'TOUCHDOWNS', 'YARDS', 'TACKLES']),
     triggers: ['touchdown', 'field-goal', 'safety', 'turnover', 'timeout', 'period-end'] }],
+  // soccer: two halves counting up, shots and shots on goal, corner kicks, saves, cards (the clock desk)
+  ['soccer', 'SOCCER', 'FIELDS', 'clock', ['GOAL H', 'GOAL V', 'SHOT H', 'SHOT V', 'CORNER H', 'CORNER V', 'CARD', 'HALF +1'], [], {
+    periodName: 'HALF', periodCount: 2, clockSeconds: 45 * 60, clockDirection: 'up', scoreKeys: [1], penaltyPresets: [],
+    sheet: teamSheet(['PLAYER', 'GOALKEEPER', 'CAPTAIN', 'COACH'], 11, 18, ['ON FIELD', 'BENCH', 'OFF'], ['REFEREE', 'ASSISTANT REFEREE 1', 'ASSISTANT REFEREE 2', 'FOURTH OFFICIAL'], ['GOALS', 'ASSISTS', 'SHOTS', 'CARDS']),
+    triggers: ['goal', 'card', 'corner', 'half-end', 'game-end'] }],
   ['fieldhockey', 'FIELD HOCKEY', 'FIELDS', 'clock', ['PCORN', 'GREEN', 'YELLOW', 'RED CRD', 'QTR +1', 'SOG +1', 'T.O.', 'CLR PEN'], ['CLR PEN'], { periodName: 'QUARTER', clockSeconds: 15 * 60, penaltyPresets: [120, 300, 600], sheet: teamSheet(['PLAYER', 'GOALKEEPER', 'CAPTAIN', 'COACH'], 11, 18, ['ON FIELD', 'BENCH', 'SUSPENDED'], ['UMPIRE 1', 'UMPIRE 2'], ['GOALS', 'ASSISTS', 'CORNERS', 'CARDS']) }],
   ['rugby', 'RUGBY SEVENS', 'FIELDS', 'clock', ['TRY +5', 'CONV +2', 'PEN +3', 'DROP +3', 'SIN BIN', 'HALF +1', 'H-TIME', 'CLR'], ['CLR'], { periodName: 'HALF', periodCount: 2, clockSeconds: 7 * 60, scoreKeys: [5, 2, 3], penaltyPresets: [120], sheet: teamSheet(['PLAYER', 'CAPTAIN', 'COACH'], 7, 12, ['ON FIELD', 'BENCH', 'SIN BIN'], ['REFEREE', 'ASSISTANT REFEREE 1', 'ASSISTANT REFEREE 2'], ['POINTS', 'TRIES', 'TACKLES', 'CARDS']) }],
   ['lacrosse', 'LACROSSE', 'FIELDS', 'clock', ['PEN H', 'PEN V', 'ADD PEN', 'SHOT 30', 'FACEOFF', 'CLR PEN', 'QTR +1', 'TMR RST'], ['CLR PEN'], { periodName: 'QUARTER', clockSeconds: 15 * 60, shotClockPresets: [30, 80], penaltyPresets: [30, 60, 120] }],
   ['flagfootball', 'FLAG FOOTBALL', 'FIELDS', 'clock', ['1ST&DN', 'DN +1', 'LINE', 'TOL H', 'TOL V', '2MIN W', 'POSS<>', 'RST 0'], ['RST 0'], { periodName: 'HALF', periodCount: 2, clockSeconds: 20 * 60, scoreKeys: [1, 2, 6], penaltyPresets: [] }],
   ['baseball', 'BASEBALL', 'FIELDS', 'rally', ['BALL', 'STRIKE', 'OUT+1', 'CLR B/S', 'INN ^/v', 'PITCH+1', 'HIT/ERR', 'AT BAT'], ['CLR B/S'], {
     periodName: 'INNING', periodCount: 9, sheet: teamSheet(['PLAYER', 'PITCHER', 'CATCHER', 'MANAGER'], 9, 26, ['ON FIELD', 'DUGOUT', 'OUT'], ['HOME PLATE UMPIRE', 'FIRST BASE UMPIRE', 'SECOND BASE UMPIRE', 'THIRD BASE UMPIRE'], ['RUNS', 'HITS', 'RUNS BATTED IN', 'STRIKEOUTS']),
+    triggers: ['run', 'home-run', 'strikeout', 'inning-end', 'game-end'] }],
+  // softball: the baseball desk over seven innings (the reference catalog's softball boards count 7 or 8)
+  ['softball', 'SOFTBALL', 'FIELDS', 'rally', ['BALL', 'STRIKE', 'OUT+1', 'CLR B/S', 'INN ^/v', 'PITCH+1', 'HIT/ERR', 'AT BAT'], ['CLR B/S'], {
+    periodName: 'INNING', periodCount: 7, sheet: teamSheet(['PLAYER', 'PITCHER', 'CATCHER', 'MANAGER'], 9, 20, ['ON FIELD', 'DUGOUT', 'OUT'], ['HOME PLATE UMPIRE', 'FIRST BASE UMPIRE', 'THIRD BASE UMPIRE'], ['RUNS', 'HITS', 'RUNS BATTED IN', 'STRIKEOUTS']),
     triggers: ['run', 'home-run', 'strikeout', 'inning-end', 'game-end'] }],
   ['cricket', 'CRICKET', 'FIELDS', 'rally', ['RUN +1', 'FOUR', 'SIX', 'WICKET', 'OVER +1', 'NO BALL', 'WIDE', 'CLR INN'], ['CLR INN'], {
     periodName: 'INNINGS', periodCount: 2, scoreKeys: [1, 2, 3, 4, 6], sheet: teamSheet(['BATTER', 'BOWLER', 'WICKETKEEPER', 'CAPTAIN'], 11, 12, ['BATTING', 'PAVILION', 'OUT'], ['UMPIRE 1', 'UMPIRE 2', 'THIRD UMPIRE'], ['RUNS', 'BALLS', 'WICKETS', 'CATCHES']),

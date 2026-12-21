@@ -131,6 +131,8 @@ export interface Game {
   lockedOut?: string[];
   events: GameEvent[];
   triggers: Trigger[];
+  /** The goal light is on until this time (Date.now()); 0 or missing: off. */
+  goalUntil?: number;
 }
 
 /** The whole event: the sports assigned to each venue, their games, and the master keys. */
@@ -145,6 +147,8 @@ export interface SportsEvent {
   lock: boolean;
 }
 
+/** How long the goal light stays on after a goal. */
+const GOAL_LIGHT_MILLISECONDS = 5000;
 /** The key in localStorage. */
 const STORE_KEY = 'xtm.sports.v1';
 
@@ -405,6 +409,7 @@ export function score(game: Game, side: number, points: number, kind = 'goal'): 
   const byScorer = scorer && scorer.side === side ? scorer : undefined;
   if (byScorer && points > 0) tallyPerson(game, byScorer.id, profileOfGame(game).sheet.tallies[0]!, points);
   game.scorer = '';
+  if (points > 0 && kind === 'goal') game.goalUntil = Date.now() + GOAL_LIGHT_MILLISECONDS;
   record(game, points < 0 ? 'score-off' : kind, side, byScorer?.id ?? '', `${target.name} ${points > 0 ? '+' : ''}${points}${byScorer ? ` ${personLabel(byScorer)}` : ''} → ${target.score}`);
 }
 

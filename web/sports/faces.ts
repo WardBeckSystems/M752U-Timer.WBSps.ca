@@ -91,6 +91,8 @@ export function controllerHtml(): string {
 /** LED digits for `text`, `width` wide, a colon after `colonAfter` (−1 none). */
 const led = (text: string, width: number, colonAfter = -1, extraClass = ''): string =>
   `<div class="sb-led sp-led ${extraClass}">${ledText(text, width, colonAfter)}</div>`;
+/** A score on its LED: two digits, three from 100 (some sports score to 199). */
+const scoreLed = (score: number): string => led(String(score), score > 99 ? 3 : 2);
 /** The game clock as the board shows it, `MMSS` for the LED row. */
 const clockDigits = (game: Game): string => clockText(clockNow(game)).replace(':', '').padStart(4, ' ');
 
@@ -107,10 +109,10 @@ function boardBody(game: Game): string {
         <div class="sp-board-top">${profile.shotClockPresets.length ? `<div class="sp-shot"><span class="sb-placard sb-small-placard">SHOT</span>${led(String(Math.ceil(shotClockNow(game) / 1000)), 2, -1, 'sb-small')}</div>` : ''}
           <div class="sp-clock-digits" data-sp-clock>${led(clockDigits(game), 4, 2)}</div></div>
         <div class="sb-teams">
-          <div class="sb-team">${sideName(0)}${led(String(first?.score ?? 0), 2)}<span class="sp-possession${game.possession === 0 ? ' sp-lit' : ''}">◀</span>
+          <div class="sb-team">${sideName(0)}${scoreLed(first?.score ?? 0)}<span class="sp-possession${game.possession === 0 ? ' sp-lit' : ''}">◀</span>
             <span class="sp-small">FOULS ${first?.fouls ?? 0} · T.O. ${first?.timeouts ?? 0}</span>${penaltiesOf(0)}</div>
           <div class="sb-middle"><span class="sb-placard">${profile.periodName}</span>${led(String(game.period), 1)}</div>
-          <div class="sb-team">${sideName(1)}${led(String(second?.score ?? 0), 2)}<span class="sp-possession${game.possession === 1 ? ' sp-lit' : ''}">▶</span>
+          <div class="sb-team">${sideName(1)}${scoreLed(second?.score ?? 0)}<span class="sp-possession${game.possession === 1 ? ' sp-lit' : ''}">▶</span>
             <span class="sp-small">FOULS ${second?.fouls ?? 0} · T.O. ${second?.timeouts ?? 0}</span>${penaltiesOf(1)}</div>
         </div></div>`;
     }
@@ -119,7 +121,7 @@ function boardBody(game: Game): string {
       return `<div class="sb-cabinet sp-board-duel">
         <div class="sp-board-top"><span class="sb-placard">${profile.periodName} ${game.period}</span>${profile.clockSeconds ? `<div data-sp-clock>${led(clockDigits(game), 4, 2)}</div>` : ''}</div>
         <div class="sp-duel">${[0, 1].map((side) => `<div class="sp-duel-side${profile.architecture === 'rally' && game.serve === side ? ' sp-serving' : ''}">${sideName(side)}
-          <div class="sp-duel-score">${led(String(game.sides[side]?.score ?? 0), 2)}</div>
+          <div class="sp-duel-score">${scoreLed(game.sides[side]?.score ?? 0)}</div>
           <span class="sp-small">${profile.architecture === 'rally' ? `${profile.periodName}S ${game.sides[side]?.won ?? 0}${game.serve === side ? ' · SERVE' : ''}` : `WARNINGS ${game.sides[side]?.warnings ?? 0}`}</span></div>`).join('')}</div></div>`;
     case 'timing': {
       const now = clockNow(game);

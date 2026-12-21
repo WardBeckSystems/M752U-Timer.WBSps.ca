@@ -24,6 +24,9 @@ const told = (game: Game): object => {
     id: game.id, venue: game.venue, sport: game.sport, name: profile.name, ordinal: Object.keys(SPORTS).indexOf(game.sport),
     category: profile.category, home: game.sides[0]?.score ?? 0, visitor: game.sides[1]?.score ?? 0, period: game.period,
     clock_milliseconds: Math.round(clockNow(game)), running: game.running, count_up: profile.clockDirection === 'up',
+    possession: profile.architecture === 'clock' || profile.architecture === 'rally' ? (profile.architecture === 'rally' ? game.serve : game.possession) : -1,
+    goal_light: Date.now() < (game.goalUntil ?? 0),
+    period_end_light: profile.clockDirection === 'down' && profile.clockSeconds > 0 && !game.running && clockNow(game) <= 0,
   };
 };
 
