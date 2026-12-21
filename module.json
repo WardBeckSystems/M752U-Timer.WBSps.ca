@@ -439,6 +439,114 @@
       ]
     },
     {
+      "model": "S753",
+      "name": "Control Room",
+      "does": "THREE ROWS OF FOUR SEATS OF A PLACE: THE DIRECTOR, PRODUCERS AND GRAPHICS",
+      "view": "sportscontrol",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PICK a venue on the S750 SPORTS CONTROLLER.",
+        "TYPE a name at a seat.",
+        "PICK another venue and back.",
+        "WATCH the name stay at its seat."
+      ]
+    },
+    {
+      "model": "S754",
+      "name": "Replay Room",
+      "does": "THE REPLAY OPERATORS AND THE PLAYOUT SYSTEMS OF A PLACE",
+      "view": "sportscontrol",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PICK a venue on the S750 SPORTS CONTROLLER.",
+        "TYPE a name at a seat.",
+        "PICK another venue and back.",
+        "WATCH the name stay at its seat."
+      ]
+    },
+    {
+      "model": "S755",
+      "name": "Acquisitions Room",
+      "does": "THE INGEST AND FEEDS SEATS OF A PLACE",
+      "view": "sportscontrol",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PICK a venue on the S750 SPORTS CONTROLLER.",
+        "TYPE a name at a seat.",
+        "PICK another venue and back.",
+        "WATCH the name stay at its seat."
+      ]
+    },
+    {
+      "model": "S756",
+      "name": "Cinema Monitor",
+      "does": "THE CINEMA SPEAKERS OF THE CONTROL ROOM, WITH ITS LEVEL",
+      "view": "sportscontrol",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PUSH + to raise the level.",
+        "PUSH − to lower the level.",
+        "PUSH 0 for reference.",
+        "LISTEN for the monitor level change."
+      ]
+    },
+    {
       "model": "M752S",
       "name": "Arena Scoreboard",
       "does": "SHOWS EACH PART OF THE GAME FROM ITS OWN ST 2110-40 STREAM",

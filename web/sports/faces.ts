@@ -19,6 +19,7 @@
 
 import { ledText } from '../scoreboard';
 import { maskingTape } from '../../../src/modules/masking-tape';
+import { roomsOf } from './game';
 import { ARCHITECTURE_MODELS, ARCHITECTURE_NAMES, CATEGORIES, SPORTS, SPORT_ORDER, VENUES, type SportProfile, type Venue } from './profiles';
 import {
   clockNow, clockText, firedNow, gameId, penaltyNow, personLabel, preciseText, profileOfGame, quizOf, quizPhase, scoreLine, shotClockNow, sportsEvent,
@@ -83,7 +84,59 @@ export function controllerHtml(): string {
   const shown = sportsEvent.games[sportsEvent.shown];
   const log = `<div class="sp-log"><span class="sp-legend">EVENT LOG${shown ? ` · ${VENUE_NAMES[shown.venue]} ${escapeHtml(SPORTS[shown.sport]!.name)}` : ''}${sportsEvent.collection ? '' : ' · COLLECTION OFF: NOTHING KEPT'}</span>${
     (shown?.events ?? []).slice(0, 40).map((event) => `<div class="sp-log-row"><span>${new Date(event.at).toTimeString().slice(0, 8)}</span><span>${escapeHtml(event.clock)} P${event.period}</span><span>${escapeHtml(event.kind.toUpperCase())}</span><span>${escapeHtml(event.text)}</span></div>`).join('')}</div>`;
-  return moduleHtml('S750', 'Sports Controller', 6, 'SPORTS CONTROLLER', `${master}${venues}${gameList}${log}`, 'sp-controller') + categoryModules;
+  return moduleHtml('S750', 'Sports Controller', 6, 'SPORTS CONTROLLER', `${master}${venues}${gameList}${log}`, 'sp-controller') + categoryModules + controlRoomHtml(venue);
+}
+
+// ───────────────────────────────────────── the control rooms
+
+/** The rows of a control room, front to back (user, 2026-12-21: "12 positions across three rows", "call them from middle back"). */
+const ROOM_ROWS = ['front', 'middle', 'back'] as const;
+/** The standard title of each position, row by row, counted from the middle out (the fourth of each row is a spare seat). */
+const ROOM_TITLES: Record<string, Record<(typeof ROOM_ROWS)[number], string[]>> = {
+  main: {
+    front: ['DIRECTOR', 'SWITCHER', 'GRAPHICS', ''],
+    middle: ['PRODUCER', 'GRAPHICS', '', ''],
+    back: ['PRODUCER', 'EXECUTIVE', 'DIRECTOR', ''],
+  },
+  replay: {
+    // the replay operators, and the playout systems (user, 2026-12-21: "where they have the replay operators", "this is the playout systems")
+    front: ['REPLAY OPERATOR 1', 'REPLAY OPERATOR 2', 'REPLAY OPERATOR 3', 'REPLAY OPERATOR 4'],
+    middle: ['PLAYOUT 1', 'PLAYOUT 2', 'PLAYOUT 3', 'PLAYOUT 4'],
+    back: ['PRODUCER', 'DIRECTOR', '', ''],
+  },
+  // acquisitions (user, 2026-12-21: "another control room called acquisitions"): its seats are a first guess until given
+  acquisitions: {
+    front: ['INGEST 1', 'INGEST 2', 'INGEST 3', 'INGEST 4'],
+    middle: ['FEEDS 1', 'FEEDS 2', 'FEEDS 3', 'FEEDS 4'],
+    back: ['PRODUCER', 'ENGINEER', '', ''],
+  },
+};
+/** Where each position sits on the row, left to right: counted from the middle out, so 3 · 1 · 2 · 4. */
+const ROOM_ORDER = [3, 1, 2, 4];
+
+/** Gives one control room: its three rows of four positions, each a title and a name written over it. */
+function roomHtml(room: 'main' | 'replay' | 'acquisitions', venue: Venue): string {
+  const state = roomsOf(venue);
+  const rows = ROOM_ROWS.map((row) => `<div class="sp-room-row"><span class="sp-legend">${row.toUpperCase()}</span>${ROOM_ORDER.map((position) => {
+    const title = ROOM_TITLES[room]![row][position - 1]!;
+    const seat = `${room}.${row}.${position}`;
+    return `<label class="sp-seat" title="${escapeHtml(`${VENUE_NAMES[venue]} · ${room.toUpperCase()} · ${row.toUpperCase()} ${position}`)}"><span class="sp-seat-title">${escapeHtml(title || 'SPARE')}</span>
+      <input type="text" maxlength="20" data-sp-input="seat:${seat}" value="${escapeHtml(state.seats[seat] ?? '')}" placeholder="NAME" aria-label="${escapeHtml(`${title || 'Spare'} ${row} ${position}`)}"/></label>`;
+  }).join('')}</div>`).join('');
+  return rows;
+}
+
+/** The speakers of the cinema monitor: left, centre, right, two surrounds and the subwoofer. */
+const CINEMA_SPEAKERS = ['L', 'C', 'R', 'LS', 'RS', 'SUB'];
+
+/** Gives the control rooms of a place (S753 CONTROL ROOM, S754 REPLAY, S755 ACQUISITIONS) and the S756 CINEMA MONITOR for their speakers. */
+export function controlRoomHtml(venue: Venue): string {
+  const decibels = roomsOf(venue).monitorDecibels;
+  return moduleHtml('S753', 'Control Room', 4, `CONTROL ROOM · ${VENUE_NAMES[venue]}`, `<div class="sp-room">${roomHtml('main', venue)}</div>`, 'sp-room-mod')
+    + moduleHtml('S754', 'Replay Room', 4, `REPLAY · ${VENUE_NAMES[venue]}`, `<div class="sp-room">${roomHtml('replay', venue)}</div>`, 'sp-room-mod')
+    + moduleHtml('S755', 'Acquisitions Room', 4, `ACQUISITIONS · ${VENUE_NAMES[venue]}`, `<div class="sp-room">${roomHtml('acquisitions', venue)}</div>`, 'sp-room-mod')
+    + moduleHtml('S756', 'Cinema Monitor', 3, `CINEMA MONITOR · ${VENUE_NAMES[venue]}`, `<div class="sp-cinema"><div class="sp-cinema-speakers">${CINEMA_SPEAKERS.map((speaker) => `<span class="sp-speaker sp-speaker-${speaker.toLowerCase()}">${speaker}</span>`).join('')}</div>
+      <div class="sp-row">${key('monitor', '−', 'Monitor level down 1 dB', { value: '-1' })}<span class="sp-monitor-level">${decibels > 0 ? '+' : ''}${decibels} dB</span>${key('monitor', '+', 'Monitor level up 1 dB', { value: '1' })}${key('monitor', '0', 'Monitor level back to reference', { value: '0' })}</div></div>`, 'sp-cinema-mod');
 }
 
 // ───────────────────────────────────────── the board

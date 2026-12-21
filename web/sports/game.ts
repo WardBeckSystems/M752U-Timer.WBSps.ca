@@ -145,6 +145,22 @@ export interface SportsEvent {
   shown: string;
   collection: boolean;
   lock: boolean;
+  /** The control rooms, by place (the venue, the remote): who sits where, and the cinema monitor's level. Missing in an event saved before them. */
+  rooms?: Partial<Record<Venue, ControlRoomState>>;
+}
+
+/** What a place keeps of its control rooms (user, 2026-12-21: "the place is the REMOTE", "we need a CONTROL ROOM"). */
+export interface ControlRoomState {
+  /** The name written at a position, by `room.row.position` ("main.front.1"); missing: the position's standard title. */
+  seats: Record<string, string>;
+  /** The cinema monitor's level in decibels (0 is reference). */
+  monitorDecibels: number;
+}
+
+/** The rooms of a place, made when first asked for. */
+export function roomsOf(venue: Venue): ControlRoomState {
+  sportsEvent.rooms ??= {};
+  return (sportsEvent.rooms[venue] ??= { seats: {}, monitorDecibels: 0 });
 }
 
 /** How long the goal light stays on after a goal. */

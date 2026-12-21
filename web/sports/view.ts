@@ -14,7 +14,7 @@ import { ShownTimer } from '../../../src/modules/visible-loop';
 import { SPORTS, type Venue } from './profiles';
 import {
   assignSport, clockNow, gamesMade, onSportsChange, penalize, personOf, proposeTriggers, record, saveSports, score, setClock, setShotClock,
-  shownGame, sportsEvent, tallyPerson, tick, toggleClock, unassignSport, type Game, type Person,
+  roomsOf, shownGame, sportsEvent, tallyPerson, tick, toggleClock, unassignSport, type Game, type Person,
 } from './game';
 import { clockText } from './game';
 import { boardHtml, contestants, controllerHtml, CLICKS_TO_SHUT_OFF, controllerState, gameRackHtml, gameTabsHtml, judgesResult, penaltiesHtml, shutOffClicks } from './faces';
@@ -139,6 +139,7 @@ function press(button: HTMLElement): void {
     case 'lock': sportsEvent.lock = !sportsEvent.lock; return saveSports();
     case 'collection': sportsEvent.collection = !sportsEvent.collection; return saveSports();
     case 'venue': controllerState.venue = value as Venue; return saveSports();
+    case 'monitor': { const room = roomsOf(controllerState.venue); room.monitorDecibels = value === '0' ? 0 : Math.max(-40, Math.min(12, room.monitorDecibels + Number(value))); return saveSports(); }
     case 'assign': {
       const venue = controllerState.venue;
       if ((sportsEvent.assignments[venue] ?? []).includes(value)) {
@@ -388,6 +389,7 @@ function typed(field: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
   if (what === 'clue-answer' && open) { open.answer = field.value; return saveSports(); }
   if (what === 'category') { const column = game.clues?.[Number(id)]; if (column) column.category = field.value.toUpperCase(); return saveSports(); }
   if (what === 'cue-yellow' || what === 'cue-red') { game[what === 'cue-yellow' ? 'cueYellow' : 'cueRed'] = Math.max(0, Number(field.value) || 0); return saveSports(); }
+  if (what === 'seat' && id) { const room = roomsOf(controllerState.venue); const name = field.value.toUpperCase().trim(); if (name) room.seats[id] = name; else delete room.seats[id]; return saveSports(); }
   if (what === 'side') { const side = game.sides[Number(id)]; if (side) side.name = field.value.toUpperCase(); return saveSports(); }
   if (what === 'difficulty') { game.difficulty = Math.max(0.1, Number(field.value) || 1); return saveSports(); }
   if (what.startsWith('judge-')) { game.judges[Number(what.slice(6))] = Math.min(10, Math.max(0, Number(field.value) || 0)); return saveSports(); }
