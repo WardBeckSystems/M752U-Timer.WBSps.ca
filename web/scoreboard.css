@@ -92,14 +92,13 @@
 .udt-host { display: contents; }
 
 /* ── M830S OBS GRAPHIC (obs-bridge.ts): its picks, then the graphic ── */
-.og-keys { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-.og-channels { display: flex; gap: 4px; margin-left: auto; }
-.og-key.sb-lit { box-shadow: 0 0 0 2px #36d399, 0 0 8px rgba(54, 211, 153, 0.6); }
 .og-picture { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
 .og-screen {
   padding: 8px 6px; border-radius: 3px; background: #0d0302; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 0 1px #000;
 }
 .og-screen svg { display: block; width: 100%; height: auto; }
+.og-picture { gap: 6px; }
+.og-label { font: 700 0.62rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.14em; text-align: center; color: var(--wbs-legend, #e5e7eb); }
 .og-scoreboard .sb-cabinet { padding: 6px; gap: 5px; }
 .og-scoreboard .sb-clock .sb-led svg.sb-digit { flex-basis: 34px; width: 34px; }
 .og-scoreboard .sb-led svg.sb-digit { flex-basis: 22px; width: 22px; }
