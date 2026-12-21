@@ -28,6 +28,7 @@ import { shownFrames } from '../../src/modules/visible-loop';
 import { dotName, dotNameSvg } from '../../src/views/xtm/lib/dot-name';
 import { timer, type ChannelName } from './timer';
 import { scoreboardModulesHtml, wireScoreboard } from './scoreboard';
+import { wireSpeaker } from './speaker';
 import { listen, listening, stopListen, onListen } from '../../src/modules/flow-listen';
 
 /** The pair of the two LTCs, A left and B right (the Tap's rust/src/ltc.rs): what LISTEN plays. */
@@ -105,10 +106,12 @@ function moduleHtml(channelIndex: number): string {
  *
  *   (no name on the face: the module top already says LEITCH and UDT-5701; user, 2026-12-19: "remove the double logo
  *   and double model and move this up")
- *   the screens  A over B, red dots
- *   DISPLAY      the screen of the other channel dims (A / B lamps)      `CHAN`    the channel the keys drive (A / B)
- *   INPUT        the input timecode on the driven channel (A / B lamps)  UP DN   its direction (UP / DN lamps)
- *   SEC/FRM `GPI`  CLEAR CLR ALL  PRESET  SHIFT, then 1 2 3 / 4 5 6 / 7 8 9 / 0 under the 8, + `INC`, − `DEC`, START/STOP FOLLOW DUAL
+ *   laid out 1:1 as the drawing (gemini-svg 13; user, 2026-12-21: "needed 1:1"):
+ *   UP/DOWN TIMER                                  the title, on the right
+ *   A / B, the screens   DISPLAY over `CHAN`       one dark red window, A over B; the lamps above each key
+ *   SEC/FRM `GPI` · UP DN · INPUT · CLEAR `CLR ALL` in one well
+ *   7 8 9 PRESET / 4 5 6 + `INC` / 1 2 3 − `DEC` / SHIFT 0 START/STOP `FOLLOW DUAL`, inside the yellow L
+ *   below it: LISTEN and the inputs' normalling (not on the drawing; kept, as it was asked for on 2026-12-19)
  */
 function dualTimerFaceHtml(selected: number, dim: number): string {
   const on = timer.online, channelOf = (channelIndex: number) => timer.s.chans[channelIndex]!, current = channelOf(selected), id = current.id;
@@ -119,24 +122,39 @@ function dualTimerFaceHtml(selected: number, dim: number): string {
     const title = on ? `${keyFound ? `${keyFound.main}: ${keyFound.does}` : does} (channel ${id})` : 'Start the Ward-Beck Audio Tap: it runs the timers';
     return `<button type="button" class="udt-key u57-key${extraClass}${keyFound && lit(selected, key) ? ' active' : ''}" data-udt-key="${key}" data-udt-chan="${id}"${on || !keyFound ? '' : ' disabled'} aria-label="${escapeHtml(`UDT-5701 ${keyFound?.main ?? key.toUpperCase()}`)}" title="${escapeHtml(title)}">${body}</button>`;
   };
-  const digitKey = (digit: string) => keyButton(digit, `<b>${digit}</b>`, ' udt-digit');
+  // one key as the drawing has it (gemini-svg 13, user 2026-12-21: "needed 1:1"): its legend and lamps above the cap,
+  // the cap carrying its name only
+  const cell = (key: string, above: string, body: string, extraClass = '', does = '') =>
+    `<div class="u57-cell${extraClass}"><span class="u57-above">${above}</span>${keyButton(key, body, '', does)}</div>`;
+  const digitCell = (digit: string) => `<div class="u57-cell u57-digit-cell"><span class="u57-above"></span>${keyButton(digit, `<b>${digit}</b>`, ' udt-digit')}</div>`;
+  const sideKeys = [
+    cell('display', lampPair(dim !== 0, dim !== 1), '<b>DISPLAY</b>', '', 'the screen of this channel bright, the other dim'),
+    cell('chan', lampPair(selected === 0, selected === 1), '<b>CHAN</b>', '', 'the channel the keys drive'),
+  ].join('');
   const functionKeys = [
-    keyButton('display', `${lampPair(dim !== 0, dim !== 1)}<b>DISPLAY</b>`, '', 'the screen of this channel bright, the other dim'),
-    keyButton('chan', `${lampPair(selected === 0, selected === 1)}<b>CHAN</b>`, '', 'the channel the keys drive'),
+    cell('secfrm', '<small class="u57-blue">GPI</small>', '<b>SEC/FRM</b>'),
+    cell('updn', `<span class="u57-ab">${lamp(current.dir === 'up')}${lamp(current.dir !== 'up', true)}</span>`, '<b class="u57-pair"><span>UP</span><span>DN</span></b>'),
     // the inputs are normalled: A to the local time, B to UTC (Coordinated Universal Time); SHIFT 2 swaps them (user, 2026-12-19)
-    keyButton('input', `${lampPair(channelOf(0).show_input, channelOf(1).show_input)}<b>INPUT</b><small class="u57-norm">${timer.s.utc ? 'A UTC · B LOCAL' : 'A LOCAL · B UTC'}</small>`),
-    keyButton('updn', `<span class="u57-ab">${lamp(current.dir === 'up')}${lamp(current.dir !== 'up', true)}</span><b class="u57-pair"><span>UP</span><span>DN</span></b>`),
-    keyButton('secfrm', `<small>GPI</small><b>SEC/FRM</b>`),
-    keyButton('clear', `<small>CLR ALL</small><b>CLEAR</b>`),
-    keyButton('preset', `<span class="u57-ab">${lamp(!!current.preset, true)}</span><b class="u57-yellow">PRESET</b>`),
-    keyButton('shift', `<b class="u57-blue">SHIFT</b>`),
+    cell('input', lampPair(channelOf(0).show_input, channelOf(1).show_input), `<b>INPUT</b>`, ' u57-input-cell'),
+    cell('clear', '<small class="u57-blue">CLR ALL</small>', '<b>CLEAR</b>'),
+  ].join('');
+  const padKeys = [
+    ...['7', '8', '9'].map(digitCell), cell('preset', `<span class="u57-ab">${lamp(!!current.preset, true)}</span>`, '<b class="u57-yellow">PRESET</b>'),
+    ...['4', '5', '6'].map(digitCell), cell('plus', '<small class="u57-blue">INC</small>', '<b>+</b>'),
+    ...['1', '2', '3'].map(digitCell), cell('minus', '<small class="u57-blue">DEC</small>', '<b>−</b>'),
+    cell('shift', '', '<b class="u57-blue">SHIFT</b>'), digitCell('0'), cell('startstop', '<small class="u57-blue">FOLLOW DUAL</small>', '<b>START/STOP</b>', ' u57-wide-cell'),
   ].join('');
   return `<section class="wbs-mod u57-mod${on ? '' : ' udt-off'}" data-rack-units="2" style="--rack-units:2" aria-label="M752U-L UDT-5701 Up / Down Timer" title="M752U-L: both timers on one face, its counts sent as LTC (wbs-ltc-timer-a, wbs-ltc-timer-b)">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="UDT-5701">M752U-L</span></div>
-    <div class="u57-screen">${[0, 1].map((channelIndex) => `<div class="u57-row${dim === channelIndex ? ' u57-dim' : ''}"><span class="dm-name" data-u57-count="${channelIndex}" style="--dm-cols:${SCREEN_COLUMNS}"></span><b>${'AB'[channelIndex]}</b></div>`).join('')}</div>
+    <div class="u57-head"><b>UP/DOWN TIMER</b></div>
+    <div class="u57-upper">
+      <div class="u57-letters"><b>A</b><b>B</b></div>
+      <div class="u57-screen">${[0, 1].map((channelIndex) => `<div class="u57-row${dim === channelIndex ? ' u57-dim' : ''}"><span class="dm-name" data-u57-count="${channelIndex}" style="--dm-cols:${SCREEN_COLUMNS}"></span></div>`).join('')}</div>
+      <div class="u57-side">${sideKeys}</div>
+    </div>
     <div class="u57-fn">${functionKeys}</div>
-    <div class="u57-num">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map(digitKey).join('')}</div>
-    <div class="u57-run">${keyButton('plus', '<small>INC</small><b>+</b>')}${keyButton('minus', '<small>DEC</small><b>−</b>')}${keyButton('startstop', '<small>FOLLOW DUAL</small><b>START/STOP</b>', ' udt-wide')}${keyButton('listen', `<span class="u57-ab"><em>A</em>${lamp(listening() === PAIR)}${lamp(listening() === PAIR)}<em>B</em></span><b>LISTEN</b><small>L = A · R = B</small>`, ' udt-wide u57-listen', 'plays both LTCs on this computer\'s sound card, A left, B right')}</div>
+    <div class="u57-pad">${padKeys}</div>
+    <div class="u57-foot">${keyButton('listen', `<span class="u57-ab"><em>A</em>${lamp(listening() === PAIR)}${lamp(listening() === PAIR)}<em>B</em></span><b>LISTEN</b>`, ' u57-listen', 'plays both LTCs on this computer\'s sound card, A left, B right')}<small class="u57-norm">${timer.s.utc ? 'A UTC · B LOCAL' : 'A LOCAL · B UTC'}</small></div>
     <div class="wbs-mod-does">UP / DOWN TIMER · LTC</div>
   </section>`;
 }
@@ -261,7 +279,10 @@ export class TimerView {
     this.element.dataset.rackAlign = 'centre';
     // The timers, then the arena SCOREBOARD and its controllers in a bay of their own (user, 2026-12-20: "to the Timers,
     // I would like to add a score board"): a redraw of the timers keeps what is typed in the scoreboard's controllers.
-    this.element.innerHTML = `<div class="udt-host"></div><div class="wbs-bay sb-bay">${scoreboardModulesHtml()}</div>`;
+    // The SPEAKER COUNTDOWN in the rack with the M752U-B (user, 2026-12-21: "the rack with the [M752U-B] is where this
+    // speaker counter light module and controller shall live"): its timer, its rundown and its cue lights, a bay of its own.
+    this.element.innerHTML = `<div class="udt-host"></div><div class="wbs-bay spk-bay"></div><div class="wbs-bay sb-bay">${scoreboardModulesHtml()}</div>`;
+    wireSpeaker(this.element.querySelector<HTMLElement>('.spk-bay')!);
     this.timersHost = this.element.querySelector<HTMLElement>('.udt-host')!;
     wireScoreboard(this.element.querySelector<HTMLElement>('.sb-bay')!);
     timer.onChange(() => this.render());

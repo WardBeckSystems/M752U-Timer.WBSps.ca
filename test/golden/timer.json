@@ -28,6 +28,16 @@
         "[\"NO TAP - CLICK HERE TO DOWNLOAD THE LINUX TAP   NO TAP - CLICK HERE TO DOWNLOAD THE LINUX TAP\",0,0,1,\"#ff3b2f\",\"transparent\",1.25,0.3]",
         "[\" <time>\",0,0,1,\"#ff3b2f\",\"rgba(255, 255, 255, 0.055)\",1.25,0.3]"
       ]
+    },
+    {
+      "model": "M752U-S",
+      "keys": 19,
+      "lit": [],
+      "dm": [
+        "DN SPEAKER 1",
+        "[\"DN SPEAKER 1      \",0,0,1,\"#ff3b2f\",\"rgba(255, 255, 255, 0.055)\",1.25,0.3]",
+        "[\" 10:00\",0,0,1,\"#ff3b2f\",\"rgba(255, 255, 255, 0.055)\",1.25,0.3]"
+      ]
     }
   ]
 }

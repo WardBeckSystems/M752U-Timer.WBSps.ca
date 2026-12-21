@@ -9,8 +9,7 @@
  *                                 Picture and Television Engineers) ST 2110-40 stream (a touch on a part picks the stream)
  *   M752S-C   GAME CLOCK          START / STOP, RESET 20:00, SET minutes:seconds
  *   M752S-G   SCORE               HOME and VISITOR − 1, + 1, + 2, + 3; PERIOD − and +; HORN
- *   M752S-H   HOME PENALTIES      PEN 1, PEN 2: the player's number, the time, 2:00, 5:00, ON, CLR
- *   M752S-V   VISITOR PENALTIES   the same for the visitors
+ *   S751      PENALTIES           HOME and VISITOR in one module: PEN 1, PEN 2 each (number, time, 2:00, 5:00, ON, CLR), WAIT
  *
  * The Tap runs the game (this repository's rust/src/scoreboard.rs, /api/scoreboard) and sends each part as its own
  * stream (scoreboard_send.rs), so the graphical elements travel independently (user, 2026-12-20). The controllers
@@ -223,20 +222,37 @@ const penaltyRow = (id: string, row: number): string =>
     ${key(`${id}-2:00`, '2:00', 'A minor: 2:00')}${key(`${id}-5:00`, '5:00', 'A major: 5:00')}${key(`${id}-on`, 'ON', 'Put the penalty on the board: it runs with the game clock', 'sb-on')}${key(`${id}-clear`, 'CLR', 'Take the penalty off', 'sb-clear')}
     <span class="sb-left" data-sb-left="${id}"></span></div>`;
 
-/** Gives a PENALTIES controller: M752S-H for HOME, M752S-V for VISITOR. */
-function penaltiesControllerHtml(team: 'home' | 'visitor'): string {
-  const model = team === 'home' ? 'M752S-H' : 'M752S-V', name = team === 'home' ? 'HOME' : 'VISITOR';
-  return `<section class="wbs-mod sb-mod sb-control sb-penalties sb-${team}" data-rack-units="2" style="--rack-units:2" data-card="Scoreboard ${team === 'home' ? 'Home' : 'Visitor'} Penalties" aria-label="${model} ${name} penalties" title="${model}: ${name} penalties; they run with the game clock (each sent as its own stream)">
-    ${top(model)}
-    <div class="sb-rows"><span class="sb-heading">${name} PENALTIES</span>${penaltyRow(`${team}-penalty-1`, 1)}${penaltyRow(`${team}-penalty-2`, 2)}</div>
-    <div class="wbs-mod-does">${name} PENALTIES</div>
+/** Gives one team's half of the PENALTIES module: its two rows and its waiting line. */
+const penaltiesSideHtml = (team: 'home' | 'visitor'): string => {
+  const name = team === 'home' ? 'HOME' : 'VISITOR';
+  return `<div class="sb-rows sb-penalty-side sb-${team}" data-sb-side="${team}"><span class="sb-heading">${name}</span>
+    ${penaltyRow(`${team}-penalty-1`, 1)}${penaltyRow(`${team}-penalty-2`, 2)}
+    <div class="sb-row sb-wait-row">${key(`${team}-wait`, 'WAIT', `${name}: a third penalty waits here and goes on when PEN 1 or PEN 2 ends (it takes the number and time typed in PEN 1)`, 'sb-wait')}
+      <span class="sb-waiting" data-sb-waiting="${team}"></span></div></div>`;
+};
+
+/**
+ * Gives the S751 PENALTIES controller: HOME and VISITOR in one module, side by side (user, 2026-12-21: "i want to see
+ * the penalties reduced to one module"; it was M752S-H and M752S-V). Each side has PEN 1 and PEN 2 and a waiting line
+ * for stacked penalties: when a side's row ends, the first waiting penalty goes on in it.
+ */
+function penaltiesControllerHtml(): string {
+  return `<section class="wbs-mod sb-mod sb-control sb-penalties" data-rack-units="2" style="--rack-units:2" data-card="Scoreboard Penalties" aria-label="S751 Penalties" title="S751: the home and visitor penalties in one module; they run with the game clock (each sent as its own stream)">
+    ${top('S751')}
+    <div class="sb-penalty-sides">${penaltiesSideHtml('home')}${penaltiesSideHtml('visitor')}</div>
+    <div class="wbs-mod-does">PENALTIES</div>
   </section>`;
 }
 
 /** Gives every module of the scoreboard, in the rack's order: the board, then its controllers. */
 export function scoreboardModulesHtml(): string {
-  return `${boardHtml()}${clockControllerHtml()}${scoreControllerHtml()}${penaltiesControllerHtml('home')}${penaltiesControllerHtml('visitor')}`;
+  return `${boardHtml()}${clockControllerHtml()}${scoreControllerHtml()}${penaltiesControllerHtml()}`;
 }
+
+/** One penalty waiting for a free row: the player's number and the time. */
+interface WaitingPenalty { player: string; time: string }
+/** The waiting lines, a team each. Why: the Tap holds two rows a team; a third penalty waits in the page until one ends. */
+const waiting: Record<'home' | 'visitor', WaitingPenalty[]> = { home: [], visitor: [] };
 
 // ───────────────────────────────────────── drawing what came
 
@@ -290,6 +306,18 @@ function paintControllers(root: ParentNode): void {
     if (left && left.textContent !== text) left.textContent = text;
   }
   root.querySelectorAll<HTMLElement>('.sb-control').forEach((module) => module.classList.toggle('sb-off', !scoreboard.online));
+  for (const team of ['home', 'visitor'] as const) {
+    // a row of the team ended and a penalty waits: it goes on there
+    const free = game.penalties.find((penalty) => penalty.id.startsWith(`${team}-`) && !penalty.on);
+    const next = waiting[team][0];
+    if (scoreboard.online && free && next) {
+      waiting[team].shift();
+      scoreboard.send({ penalty: free.id, player: next.player, time: next.time, on: true });
+    }
+    const line = root.querySelector<HTMLElement>(`[data-sb-waiting="${team}"]`);
+    const text = waiting[team].map((penalty) => `#${penalty.player || '–'} ${penalty.time}`).join(' · ');
+    if (line && line.textContent !== text) line.textContent = text;
+  }
 }
 
 /** Gives the value typed in the field `name` of `root`. */
@@ -303,6 +331,12 @@ function press(root: ParentNode, action: string): void {
   if (action === 'horn') return scoreboard.send({ horn: 1.1 });
   const score = /^(home|visitor|period)-(-?\d)$/.exec(action);
   if (score) return scoreboard.send(score[1] === 'period' ? { period_add: Number(score[2]) } : { score: score[1], add: Number(score[2]) });
+  const wait = /^(home|visitor)-wait$/.exec(action);
+  if (wait) {
+    const team = wait[1] as 'home' | 'visitor';
+    waiting[team].push({ player: typed(root, `${team}-penalty-1-player`), time: typed(root, `${team}-penalty-1-time`) || '2:00' });
+    return paintControllers(root);
+  }
   const penalty = /^((?:home|visitor)-penalty-\d)-(.+)$/.exec(action);
   if (!penalty) return;
   const [, id, what] = penalty as unknown as [string, string, string];

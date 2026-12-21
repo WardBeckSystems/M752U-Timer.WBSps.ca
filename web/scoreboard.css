@@ -106,3 +106,12 @@
 .og-scoreboard .sb-small svg.sb-digit { flex-basis: 11px; width: 11px; }
 /* The host of the OBS bucket's own modules (Ward-Beck-OBS-Plugin/web/index.ts) takes no box either. */
 .obs-host { display: contents; }
+
+/* ── S751 PENALTIES (scoreboard.ts penaltiesControllerHtml): HOME and VISITOR side by side in one module, each with its
+   waiting line for stacked penalties ── */
+.sb-penalties { min-width: 0; }
+.sb-penalty-sides { display: flex; gap: 8px; flex: 1 1 auto; min-height: 0; }
+.sb-penalty-side { flex: 1 1 0; min-width: 0; }
+.sb-penalty-side.sb-visitor { border-left: 1px solid rgba(0, 0, 0, 0.55); padding-left: 8px; }
+.sb-key.sb-wait { background: linear-gradient(180deg, #b0781a 0%, #74500f 100%); }
+.sb-waiting { font: 700 9px/1 ui-monospace, monospace; color: var(--sb-amber); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

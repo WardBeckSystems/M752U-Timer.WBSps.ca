@@ -59,38 +59,49 @@
 /* the LEITCH theme shows it, in place of the A / B pair: css/themes/leitch.css. In the LEITCH CLOCKS bucket it shows
    in every theme (U57Face, after the analog clock). */
 .u57-mod.u57-alone { display: flex; flex-direction: column; gap: 6px; }
-.u57-mod .u57-screen { background: #190303; border-radius: 3px; padding: 5px 6px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 0 1px #000; display: flex; flex-direction: column; gap: 5px; }
-.u57-mod .u57-row { display: flex; align-items: center; gap: 6px; }
+/* The face as the drawing (gemini-svg 13, 420 × 560; user, 2026-12-21: "needed 1:1"): the title on the right; A / B
+   beside one dark red window of both screens, DISPLAY over CHAN to its right; SEC/FRM · UP DN · INPUT · CLEAR in one
+   well; the pad in its own well inside the yellow L: 7 8 9 PRESET / 4 5 6 + / 1 2 3 − / SHIFT 0 START/STOP. The
+   legends and lamps sit above the keys, the caps carry the names. */
+.u57-mod { --u57-well: linear-gradient(180deg, #17181a 0%, #222427 100%); --u57-yellow-line: #f2d100; }
+.u57-mod .u57-head { display: flex; justify-content: flex-end; padding: 0 4px; }
+.u57-mod .u57-head b { color: #f2f3f3; font: 700 8.5px/1 Arial, sans-serif; letter-spacing: 0.04em; }
+.u57-mod .u57-upper { display: grid; grid-template-columns: auto 1fr 26%; gap: 6px; align-items: center; }
+.u57-mod .u57-letters { display: flex; flex-direction: column; justify-content: space-around; align-self: stretch; padding: 0 2px; }
+.u57-mod .u57-letters b { color: #f2f3f3; font: 700 8px/1 Arial, sans-serif; }
+.u57-mod .u57-screen { background: linear-gradient(180deg, #3a1c20 0%, #2d1619 50%, #241215 100%); border-radius: 2px; padding: 9px 5px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 0 1px #000; display: flex; flex-direction: column; gap: 6px; }
+.u57-mod .u57-row { display: flex; align-items: center; }
 .u57-mod .u57-row .dm-name { flex: 1 1 auto; max-width: none; display: block; }
 .u57-mod .u57-row .dm-name svg { width: 100%; height: auto; display: block; }
-.u57-mod .u57-row > b { color: #e6e7e9; font: 700 12px/1 Arial, sans-serif; }
 .u57-mod .u57-dim .dm-name { opacity: 0.35; }
-.u57-mod .u57-fn { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; padding: 0 10%; }
-/* the digits as on the original: 1 2 3 / 4 5 6 / 7 8 9, then 0 under the 8 (user, 2026-12-17) */
-.u57-mod .u57-num { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px 8px; padding-left: 14%; padding-right: 14%; padding-top: 6px; border-top: 1px solid rgba(70, 73, 80, 0.65); }
-.u57-mod .u57-run { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px 12% 0; border-top: 1px solid rgba(70, 73, 80, 0.65); }
-.u57-mod .u57-key { min-height: 34px; }
-.u57-mod .u57-num [data-udt-key="0"] { grid-column: 2; }
-/* four rows of digits now: shorter caps so the face still fits the module's height */
-.u57-mod .u57-fn .u57-key, .u57-mod .u57-run .u57-key { min-height: 28px; }
-.u57-mod .u57-num .u57-key { min-height: 25px; }
-.u57-mod .u57-num .u57-key b { font-size: 14px; }
-.u57-mod .u57-key small { color: #9cc0e6; opacity: 1; font-weight: 700; font-size: 7px; }
-.u57-mod .u57-ab { display: flex; align-items: center; gap: 4px; margin-bottom: 2px; }
-.u57-mod .u57-ab em { font: 700 7px/1 Arial, sans-serif; font-style: normal; color: #e6e7e9; }
-.u57-mod .u57-pair { display: flex; gap: 12px; }
-.u57-mod .u57-yellow { color: #e5c348; }
-.u57-mod .u57-blue { color: #9cc0e6; }
-/* the lamps: dark red, lit red (amber for UP DN's DN and PRESET) */
-.u57-mod .u57-led { width: 6px; height: 6px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #5e1a1a, #2b0808); }
-.u57-mod .u57-led.lit { background: radial-gradient(circle at 40% 40%, #ffcccc 0%, #ff2222 30%, #880000 100%); box-shadow: 0 0 5px 1px rgba(255, 34, 34, 0.75); }
-.u57-mod .u57-amber.lit { background: radial-gradient(circle at 40% 40%, #ffffcc 0%, #ffaa00 35%, #883300 100%); box-shadow: 0 0 5px 1px rgba(255, 170, 0, 0.75); }
-/* the keys' own lamp (udt-led) is not on this face: its lamps are in the legends */
+.u57-mod .u57-side { display: flex; flex-direction: column; gap: 4px; padding: 3px; background: var(--u57-well); border-radius: 2px; }
+.u57-mod .u57-fn { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 3px 4px 4px; margin: 2px 8%; background: var(--u57-well); border-radius: 2px; }
+/* the pad: its well, and the yellow line up its left and along its top (the drawing's L, its corner rounded) */
+.u57-mod .u57-pad { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px 5px; padding: 5px; margin: 12px 3% 0 12%; background: var(--u57-well); border-radius: 2px; }
+.u57-mod .u57-pad::before { content: ''; position: absolute; pointer-events: none; left: -7px; top: -7px; right: -4px; bottom: -6px; border-left: 3px solid var(--u57-yellow-line); border-top: 3px solid var(--u57-yellow-line); border-top-left-radius: 5px; }
+.u57-mod .u57-cell { display: flex; flex-direction: column; align-items: stretch; gap: 1px; min-width: 0; }
+.u57-mod .u57-cell.u57-wide-cell { grid-column: span 2; }
+.u57-mod .u57-above { display: flex; justify-content: center; align-items: center; gap: 4px; min-height: 8px; }
+.u57-mod .u57-above small { font: 700 6.5px/1 Arial, sans-serif; letter-spacing: 0.04em; }
+.u57-mod .u57-key { min-height: 27px; }
+.u57-mod .u57-pad .u57-key { min-height: 30px; }
+.u57-mod .u57-key b { font-size: 7px; }
+.u57-mod .u57-pad .udt-digit b, .u57-mod .u57-pad [data-udt-key="plus"] b, .u57-mod .u57-pad [data-udt-key="minus"] b { font-size: 12px; transform: none; }
+.u57-mod .u57-ab { display: flex; align-items: center; gap: 4px; }
+.u57-mod .u57-ab em { font: 700 6.5px/1 Arial, sans-serif; font-style: normal; color: #e6e7e9; }
+.u57-mod .u57-pair { display: flex; gap: 8px; }
+.u57-mod .u57-yellow { color: #f2d100; }
+.u57-mod .u57-blue { color: #8fb5e8; }
+/* the lamps: dark, lit red (amber for UP DN's DN and PRESET) */
+.u57-mod .u57-led { width: 5px; height: 5px; border-radius: 50%; background: radial-gradient(circle at 45% 35%, #4e4f52, #1f2022); }
+.u57-mod .u57-led.lit { background: radial-gradient(circle at 50% 40%, #ff5a52 0%, #c91f1a 55%, #6b0d0a 100%); box-shadow: 0 0 4px 1px rgba(255, 60, 50, 0.7); }
+.u57-mod .u57-amber.lit { background: radial-gradient(circle at 50% 40%, #ffe27a 0%, #e0a800 55%, #6b4a00 100%); box-shadow: 0 0 4px 1px rgba(255, 190, 0, 0.7); }
+/* the keys' own lamp (udt-led) is not on this face: its lamps are above the keys */
 .u57-mod .udt-key.active { transform: none; filter: none; }
-/* LISTEN: the two LTCs on this computer's sound card, A left, B right; its lamps lit while it plays */
-.u57-mod .u57-run .u57-listen { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; padding: 0 10px; }
-.u57-mod .u57-run .u57-listen small { white-space: nowrap; }
-.u57-mod .u57-norm { font-size: 8px; letter-spacing: 0.04em; opacity: 0.8; }
+/* below the drawing: LISTEN (the two LTCs on this computer's sound card, A left, B right) and the inputs' normalling */
+.u57-mod .u57-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 3% 0 12%; }
+.u57-mod .u57-foot .u57-listen { min-height: 16px; padding: 0 8px; display: flex; gap: 6px; align-items: center; }
+.u57-mod .u57-norm { font: 700 6.5px/1 Arial, sans-serif; letter-spacing: 0.04em; color: #8fb5e8; opacity: 0.85; white-space: nowrap; }
 /* a key held on the computer's keyboard: held on the face too, a new, deeper shade of black, its legend lit (index.ts
    lightKeys; user, 2026-12-19: "if the user holds shift key it should light up", "and turn a new shade of black") */
 :is(.u57-mod, .udt-mod) .udt-key.kb-down { --k-top: #0e0f10; --k-hi: #1a1b1d; --k-side: #08090a; --k-low: #030304; transform: translateY(1px); }

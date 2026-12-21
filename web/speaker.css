@@ -1,0 +1,40 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The SPEAKER COUNTDOWN (speaker.ts): M752U-S takes the M752U-B's look (udt-mod in timer.css); the rundown M752U-R and
+   the cue lights M752U-Q are drawn here. */
+
+.spk-bay { flex-wrap: wrap; align-items: stretch; }
+.spk-rundown { color: #eef1f4; }
+.spk-body { zoom: 1.15; flex: 1 1 auto; display: flex; flex-direction: column; gap: 5px; padding: 2px 4px; min-height: 0; overflow: auto; }
+.spk-billboard { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 3px 8px; padding: 6px 8px; border-radius: 3px; background: #0b0e13; box-shadow: inset 0 0 0 1px #000; }
+.spk-billboard .spk-tape { grid-column: 2; font-size: 14px; }
+.spk-billboard .spk-organization, .spk-billboard .spk-title { grid-column: 2; font: 700 11px/1.2 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); color: #cbd5e1; letter-spacing: 0.04em; }
+.spk-billboard .spk-title { color: #8a929c; font-style: italic; }
+.spk-label { font: 700 9px/1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); letter-spacing: 0.1em; color: #2ee66b; }
+.spk-next-label { grid-column: 1 / -1; color: #ffb020; }
+.spk-head, .spk-row { display: grid; grid-template-columns: 50px 1.2fr 1.2fr 1.6fr 50px 50px 50px 30px 24px 24px; gap: 3px; align-items: center; }
+.spk-head { font: 700 8px/1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); color: #8a929c; letter-spacing: 0.08em; }
+.spk-rows { display: flex; flex-direction: column; gap: 2px; }
+.spk-row { padding: 1px 2px; border-radius: 2px; }
+.spk-row.spk-now { background: rgba(46, 230, 107, 0.14); box-shadow: inset 3px 0 0 #2ee66b; }
+.spk-row.spk-next { background: rgba(255, 176, 32, 0.1); box-shadow: inset 3px 0 0 #ffb020; }
+.spk-order { font: 700 8.5px/1 ui-monospace, monospace; color: #8a929c; text-align: center; }
+.spk-now .spk-order { color: #2ee66b; }
+.spk-next .spk-order { color: #ffb020; }
+.spk-row input { min-width: 0; padding: 3px 4px; border-radius: 2px; border: 1px solid #000; background: #0d0f12; color: #eef1f4; font: 700 10px/1 ui-monospace, 'JetBrains Mono', monospace; }
+.spk-row .spk-time { text-align: center; }
+.spk-row .spk-yellow { color: #facc15; }
+.spk-row .spk-red { color: #ff6b61; }
+.spk-small-key { min-height: 20px; padding: 2px 4px; border: 1px solid #000; border-radius: 3px; cursor: pointer; color: #eef1f4; background: linear-gradient(180deg, #4a4e55 0%, #2f3237 100%); font: 700 8.5px/1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); }
+.spk-add { align-self: flex-start; padding: 4px 10px; }
+
+/* the cue lights: one lamp a module */
+.spk-lamp-well { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px 4px; }
+.spk-lamp { --lamp: #2ee66b; width: 64%; max-width: 92px; aspect-ratio: 1; border-radius: 50%; border: 4px solid #0b0d10;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--lamp) 30%, #222) 0%, color-mix(in srgb, var(--lamp) 14%, #0c0c0c) 70%);
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.8); transition: background 0.12s, box-shadow 0.12s; }
+.spk-cue-yellow .spk-lamp { --lamp: #facc15; }
+.spk-cue-red .spk-lamp { --lamp: #ff3b30; }
+.spk-lamp.spk-on { background: radial-gradient(circle at 35% 30%, #fff 0%, var(--lamp) 38%, color-mix(in srgb, var(--lamp) 60%, #000) 100%);
+  box-shadow: 0 0 22px var(--lamp), 0 0 48px color-mix(in srgb, var(--lamp) 50%, transparent), inset 0 -3px 8px rgba(0, 0, 0, 0.35); }
+.spk-lamp-well b { font: 800 11px/1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); letter-spacing: 0.14em; color: #cbd5e1; }
+.spk-lamp-well small { font: 700 7.5px/1.2 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); color: #8a929c; text-align: center; }

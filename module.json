@@ -109,33 +109,6 @@
       ]
     },
     {
-      "model": "M752S",
-      "name": "Arena Scoreboard",
-      "does": "SHOWS EACH PART OF THE GAME FROM ITS OWN ST 2110-40 STREAM",
-      "view": "timer",
-      "archive": null,
-      "from": "M752",
-      "core": {
-        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
-        "path": "rust/src",
-        "crate": "wbs-timer"
-      },
-      "engine": {
-        "plugin": "timer",
-        "device": null
-      },
-      "io": {
-        "in": "data",
-        "out": "none"
-      },
-      "guide": [
-        "PICK a part to list its streams.",
-        "PICK the stream that part takes.",
-        "WATCH HOME, VISITOR and PERIOD light.",
-        "WATCH the HORN lamp at 0:00."
-      ]
-    },
-    {
       "model": "M752S-C",
       "name": "Scoreboard Game Clock",
       "does": "RUNS THE GAME CLOCK, SENT AS ITS OWN STREAM",
@@ -192,9 +165,9 @@
       ]
     },
     {
-      "model": "M752S-H",
-      "name": "Scoreboard Home Penalties",
-      "does": "TWO HOME PENALTIES THAT RUN WITH THE GAME CLOCK",
+      "model": "S751",
+      "name": "Scoreboard Penalties",
+      "does": "HOME AND VISITOR PENALTIES IN ONE MODULE, RUN WITH THE GAME CLOCK",
       "view": "timer",
       "archive": null,
       "from": "M752",
@@ -215,21 +188,22 @@
         "TYPE the player's number in PEN 1.",
         "PUSH 2:00 or 5:00 for the time.",
         "PUSH ON to put it up.",
+        "PUSH WAIT when both rows are full.",
         "PUSH CLR to take it off.",
         "WATCH it count down with the clock."
       ]
     },
     {
-      "model": "M752S-V",
-      "name": "Scoreboard Visitor Penalties",
-      "does": "TWO VISITOR PENALTIES THAT RUN WITH THE GAME CLOCK",
-      "view": "timer",
+      "model": "S750",
+      "name": "Sports Controller",
+      "does": "THE EVENT'S SPORTS: VENUES, THE SPORTS ASSIGNED TO THEM, PGM LOCK, COLLECTION ON",
+      "view": "sportscontrol",
       "archive": null,
       "from": "M752",
       "core": {
         "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
-        "path": "rust/src",
-        "crate": "wbs-timer"
+        "path": "web/sports",
+        "crate": null
       },
       "engine": {
         "plugin": "timer",
@@ -240,11 +214,472 @@
         "out": "data"
       },
       "guide": [
-        "TYPE the player's number in PEN 1.",
-        "PUSH 2:00 or 5:00 for the time.",
-        "PUSH ON to put it up.",
-        "PUSH CLR to take it off.",
-        "WATCH it count down with the clock."
+        "PICK a venue.",
+        "PUSH a sport: its game is made.",
+        "PUSH COLLECTION ON to keep every event.",
+        "PUSH PGM LOCK to guard the resets.",
+        "PUSH ON AIR on a game.",
+        "WATCH the event log."
+      ]
+    },
+    {
+      "model": "M752S",
+      "name": "Sports Scoreboard",
+      "does": "THE GAME'S BOARD: CLOCK, RALLY, BOUT, TIMING, JUDGED OR ENDS",
+      "view": "sportsgame",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "data",
+        "out": "data"
+      },
+      "guide": [
+        "PUSH a sport on the S750 SPORTS CONTROLLER.",
+        "PUSH the keys of its desk.",
+        "WATCH its board: clock, score, period."
+      ]
+    },
+    {
+      "model": "S752",
+      "name": "Game Desk",
+      "does": "CLOCK SPORTS: CLOCK, SCORES, PERIOD, SHOT CLOCK, FOULS, TIME-OUTS",
+      "view": "sportsgame",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PUSH START / STOP for the clock.",
+        "PICK a player on the sheet.",
+        "PUSH +1, +2 or +3.",
+        "PUSH SHOT for the shot clock.",
+        "WATCH the board."
+      ]
+    },
+    {
+      "model": "S753",
+      "name": "Rally Desk",
+      "does": "RALLY SPORTS: POINTS, SETS, SERVE, THE UMPIRE'S CALLS",
+      "view": "sportsgame",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PUSH +1 for the point.",
+        "PUSH SERVE to swap the serve.",
+        "PUSH SET TO when a set is won.",
+        "WATCH the board."
+      ]
+    },
+    {
+      "model": "S754",
+      "name": "Bout Desk",
+      "does": "COMBAT SPORTS: ROUND CLOCK, POINTS, WARNINGS, INJURY AND REST CLOCKS",
+      "view": "sportsgame",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PUSH START for the round.",
+        "PUSH the points for each corner.",
+        "PUSH WARN for a warning.",
+        "PUSH INJURY, BLOOD or REST.",
+        "WATCH the board."
+      ]
+    },
+    {
+      "model": "S755",
+      "name": "Timing Gate",
+      "does": "TIMED SPORTS: GATE, LAPS AND SPLITS, TIME PENALTIES, RACE FLAGS",
+      "view": "sportsgame",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "data",
+        "out": "data"
+      },
+      "guide": [
+        "PUSH ARM GATE.",
+        "PUSH START, or the gate does.",
+        "PUSH LAP / SPLIT each lap.",
+        "PUSH a flag: RED is guarded.",
+        "WATCH the time and the laps."
+      ]
+    },
+    {
+      "model": "S756",
+      "name": "Judges",
+      "does": "JUDGED SPORTS: FIVE JUDGES, HIGH AND LOW DROPPED, DIFFICULTY, LIGHTS",
+      "view": "sportsgame",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "TYPE each judge's mark and the difficulty.",
+        "PICK the athlete on the sheet.",
+        "PUSH COMMIT.",
+        "WATCH the final: high and low dropped."
+      ]
+    },
+    {
+      "model": "S757",
+      "name": "End Card",
+      "does": "END SPORTS: ENDS OR HOLES, HAMMER, PAR AND STROKES",
+      "view": "sportsgame",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PUSH +1 to +8 for the end.",
+        "PUSH BLANK END when nobody scores.",
+        "PICK the golfer, PUSH BIRDIE, PAR, BOGEY.",
+        "WATCH the card."
+      ]
+    },
+    {
+      "model": "S758",
+      "name": "8-Key Bank",
+      "does": "THE SPORT'S EIGHT KEYS; THE DESTRUCTIVE ONES GUARDED BY PGM LOCK",
+      "view": "sportsgame",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PUSH a key: it is kept.",
+        "TURN PGM LOCK on to guard keys.",
+        "WATCH a LOCK key refuse while locked."
+      ]
+    },
+    {
+      "model": "S760",
+      "name": "Team Sheet",
+      "does": "THE SIDES AND THEIR PEOPLE: NUMBER, NAME, ROLE, PLACE, MICROPHONE",
+      "view": "sportsgame",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "TYPE each person's number and name.",
+        "PICK their role.",
+        "PUSH their place: in play, waiting, out.",
+        "PUSH + PERSON for another microphone.",
+        "WATCH the strips follow."
+      ]
+    },
+    {
+      "model": "S761",
+      "name": "Player Strips",
+      "does": "ONE STRIP A PERSON: TAPE, MICROPHONE, THEIR SCORE ON THE SCRIBBLE STRIP",
+      "view": "sportsgame",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "data",
+        "out": "data"
+      },
+      "guide": [
+        "TYPE their name on the tape.",
+        "PUSH their key to score for them.",
+        "WATCH their score on the scribble strip."
+      ]
+    },
+    {
+      "model": "S770",
+      "name": "Triggers",
+      "does": "GAME EVENT TO OBS SCENE AND GRAPHIC: OFF, PROPOSED, ARMED",
+      "view": "sportsgame",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "data",
+        "out": "data"
+      },
+      "guide": [
+        "PUSH PROPOSE: a trigger for each event.",
+        "TYPE the OBS scene and the graphic.",
+        "PUSH its state to ARMED.",
+        "WATCH FIRED count up."
+      ]
+    },
+    {
+      "model": "S771",
+      "name": "Video Writer",
+      "does": "THE GAME'S GRAPHIC AS AN MXL VIDEO FLOW FOR OBS",
+      "view": "sportsgame",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "data",
+        "out": "data"
+      },
+      "guide": [
+        "PUSH ARM on a trigger (S770).",
+        "SET a WBS VIDEO source in OBS.",
+        "WATCH the score bug and lower third."
+      ]
+    },
+    {
+      "model": "M752U-S",
+      "name": "Speaker Timer",
+      "does": "THE SPEAKER COUNTDOWN, ON THE M752U-B'S KEYS",
+      "view": "timer",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PUSH PRESET for the speaker's own length.",
+        "PUSH START/STOP to run it.",
+        "PUSH SHIFT then + for the next speaker.",
+        "TYPE a time, SHIFT SEC/FRM: the yellow point.",
+        "WATCH the count and the cue lights."
+      ]
+    },
+    {
+      "model": "M752U-R",
+      "name": "Speaker Rundown",
+      "does": "THE RUNNING ORDER: NAME, ORGANIZATION, TITLE, LENGTH, YELLOW, RED",
+      "view": "timer",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "TYPE each speaker's name and organization.",
+        "TYPE the length and the yellow, red points.",
+        "PUSH GO to load a speaker.",
+        "WATCH ON NOW and NEXT."
+      ]
+    },
+    {
+      "model": "M752U-Q",
+      "name": "Cue Light",
+      "does": "A CUE LAMP A MODULE: GREEN, YELLOW, RED; RED FLASHES OVER TIME",
+      "view": "timer",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PUSH START/STOP on the M752U-S.",
+        "WATCH green, then yellow, then red.",
+        "WATCH red flash when over time."
+      ]
+    },
+    {
+      "model": "S759",
+      "name": "Quiz Desk",
+      "does": "THE GAME SHOW: ROUND CLOCK, CUE LAMPS, EIGHT BUZZERS, RIGHT AND WRONG",
+      "view": "sportsgame",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PUSH a value on a clue column.",
+        "PUSH ARM: the buzzers open, the clock runs.",
+        "PUSH a podium's key, or 1 to 8.",
+        "PUSH CORRECT or WRONG.",
+        "WATCH the podiums' points and the cue lamps."
+      ]
+    },
+    {
+      "model": "S762",
+      "name": "Clue Column",
+      "does": "ONE CATEGORY OF THE CLUE BOARD: ITS NAME AND FIVE VALUES",
+      "view": "sportsgame",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "TYPE the category's name.",
+        "PUSH a value to open its clue.",
+        "TYPE the question and answer on the desk.",
+        "WATCH a played value go dark."
       ]
     }
   ]

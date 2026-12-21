@@ -1,0 +1,213 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The SPORTS modules (faces.ts): the S750 controller, the boards, the desks, the sheet and strips, the outputs. The
+   board's red LED digits and blue cabinet come from ../scoreboard.css (sb-cabinet, sb-led, sb-placard). No brand from
+   the prototypes is drawn. */
+
+.sp-stage { overflow: auto; }
+.sp-bay { flex-wrap: wrap; align-items: stretch; }
+/* the LED colours of ../scoreboard.css (it sets them on its own bay, .sb-bay) */
+.sp-mod { --sb-red: #ff2e2e; --sb-red-off: #3a1111; --sb-amber: #ff7b1a; --sb-amber-off: #3b1c0b; --sp-ink: #f2f3f3; --sp-dim: #8a929c; --sp-amber: #ffb020; --sp-green: #2ee66b; --sp-red: #ff3b30; min-width: 0; color: var(--sp-ink); }
+/* the faces are drawn at the size of a module's (575 px high at zoom 1), so their keys read at the rack's zoom */
+.sp-mod .sp-body { zoom: 1.6; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 5px; overflow: auto; padding: 2px 4px; }
+.sp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.sp-rows { display: flex; flex-direction: column; gap: 5px; }
+.sp-row-name, .sp-legend { font: 700 9px/1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); letter-spacing: 0.08em; color: var(--sp-dim); text-transform: uppercase; }
+.sp-row-name { min-width: 70px; color: var(--sp-ink); }
+.sp-legend { width: 100%; }
+.sp-small { font: 700 8.5px/1.2 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); letter-spacing: 0.05em; color: var(--sp-dim); }
+.sp-empty { font: 700 9px/1.3 ui-monospace, monospace; color: var(--sp-dim); }
+
+/* the keys: membrane caps, as the scoreboard's */
+.sp-key {
+  position: relative; min-height: 22px; padding: 3px 7px; border: 1px solid #000; border-radius: 3px; cursor: pointer; color: var(--sp-ink);
+  font: 700 9px/1.05 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); letter-spacing: 0.05em; text-transform: uppercase;
+  background: linear-gradient(180deg, #4a4e55 0%, #2f3237 100%); box-shadow: 0 1.5px 0 #000, 0 2.5px 3px rgba(0, 0, 0, 0.6);
+}
+.sp-key:active { transform: translateY(1px); box-shadow: 0 0.5px 0 #000, inset 0 1px 2px rgba(0, 0, 0, 0.7); }
+.sp-key:focus-visible { outline: 2px solid #38bdf8; outline-offset: 1px; }
+.sp-key.sp-lit { box-shadow: 0 0 0 2px #36d399, 0 0 8px rgba(54, 211, 153, 0.6); }
+.sp-key em { font-style: normal; color: var(--sp-amber); }
+.sp-key.sp-go { background: linear-gradient(180deg, #11a36a 0%, #08714a 100%); }
+.sp-key.sp-stop { background: linear-gradient(180deg, #d23a2f 0%, #8f1f18 100%); }
+.sp-key.sp-amber { background: linear-gradient(180deg, #e2b247 0%, #a77a18 100%); color: #1b1407; }
+.sp-key.sp-red { background: linear-gradient(180deg, #7a1d22 0%, #4a0f13 100%); }
+.sp-key.sp-red.sp-lit { box-shadow: 0 0 0 2px var(--sp-red), 0 0 10px rgba(255, 59, 48, 0.6); }
+.sp-key.sp-green { background: linear-gradient(180deg, #175a36 0%, #0d331f 100%); }
+.sp-key.sp-white-key { background: linear-gradient(180deg, #f5f7fa 0%, #c9d0da 100%); color: #10141a; }
+.sp-key .sp-lock { position: absolute; top: -5px; right: -3px; padding: 0 2px; border-radius: 2px; background: #000; color: #ff94a0; font: 700 6px/1.4 ui-monospace, monospace; font-style: normal; }
+.sp-key.sp-refused { animation: sp-shake 0.25s steps(4) 1; box-shadow: 0 0 0 2px var(--sp-red); }
+@keyframes sp-shake { 0%, 100% { translate: 0; } 25% { translate: -3px; } 75% { translate: 3px; } }
+.sp-field { display: inline-flex; align-items: center; gap: 3px; font: 700 8.5px/1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); color: var(--sp-dim); }
+.sp-mod input, .sp-mod select {
+  min-width: 0; padding: 3px 4px; border-radius: 2px; border: 1px solid #000; background: #0d0f12; color: var(--sp-ink);
+  font: 700 10px/1 ui-monospace, 'JetBrains Mono', monospace;
+}
+.sp-field input { width: 52px; text-align: center; }
+
+/* ── S750 SPORTS CONTROLLER ── */
+.sp-master .sp-key { min-height: 30px; padding: 4px 12px; font-size: 10px; }
+.sp-venues .sp-legend, .sp-games .sp-legend { width: auto; margin-right: 4px; }
+.sp-matrix { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+.sp-column { display: flex; flex-direction: column; gap: 2px; padding: 4px; border-radius: 3px; background: rgba(0, 0, 0, 0.28); max-height: 220px; overflow: auto; }
+.sp-column .sp-legend { color: var(--sp-amber); border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 3px; }
+.sp-key.sp-chip { min-height: 16px; padding: 2px 4px; font-size: 8px; text-align: left; box-shadow: none; background: transparent; border-color: transparent; color: #a9b5c7; }
+.sp-key.sp-chip.sp-lit { background: #142a3a; border-color: #22d3ee; color: #fff; box-shadow: 0 0 6px rgba(34, 211, 238, 0.3); }
+.sp-game { display: inline-flex; gap: 2px; }
+.sp-log { display: flex; flex-direction: column; gap: 1px; max-height: 150px; overflow: auto; padding: 4px; border-radius: 3px; background: #0b0e13; }
+.sp-log-row { display: grid; grid-template-columns: 64px 70px 110px 1fr; gap: 6px; font: 600 9px/1.3 ui-monospace, monospace; color: #b8c5d9; }
+.sp-log-row > span:nth-child(3) { color: #22d3ee; }
+
+/* ── the boards ── */
+.sp-board .sb-cabinet { flex: 1 1 auto; display: flex; flex-direction: column; gap: 6px; }
+.sp-board .sp-board-top { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.sp-board .sp-led { display: flex; justify-content: center; }
+.sp-board .sp-led svg.sb-digit { width: 26px; flex: 0 0 26px; }
+.sp-board .sp-led.sb-small svg.sb-digit { width: 13px; flex: 0 0 13px; }
+.sp-board .sp-clock-digits svg.sb-digit, .sp-board [data-sp-clock] svg.sb-digit { width: 34px; flex: 0 0 34px; }
+.sp-board .sp-shot { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.sp-possession { color: #3a1111; font-size: 18px; line-height: 1; }
+.sp-possession.sp-lit { color: var(--sp-red); text-shadow: 0 0 10px rgba(255, 59, 48, 0.9); }
+.sp-board .sp-small { color: #d0d6e6; }
+.sp-penalty-line { display: flex; gap: 6px; justify-content: center; }
+.sp-duel { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sp-duel-side { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px; border-radius: 3px; }
+.sp-duel-side.sp-serving { box-shadow: inset 0 0 0 2px var(--sp-amber); }
+.sp-precise { text-align: center; font: 700 34px/1 ui-monospace, 'JetBrains Mono', monospace; color: var(--sp-amber); text-shadow: 0 0 10px rgba(255, 176, 32, 0.6); font-variant-numeric: tabular-nums; }
+.sp-laps { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; font: 700 10px/1.2 ui-monospace, monospace; color: #d0d6e6; }
+.sp-board-timing { border-top: 6px solid var(--sp-green); }
+.sp-board-timing.sp-flag-yellow { border-top-color: #facc15; }
+.sp-board-timing.sp-flag-safety-car { border-top-color: #f59e0b; }
+.sp-board-timing.sp-flag-red { border-top-color: var(--sp-red); }
+.sp-board-timing.sp-flag-chequered { border-top: 6px solid transparent; border-image: repeating-linear-gradient(90deg, #111 0 8px, #eee 8px 16px) 6; }
+.sp-judges { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.sp-judge { display: flex; flex-direction: column; align-items: center; gap: 2px; font: 700 9px/1 ui-monospace, monospace; color: #d0d6e6; }
+.sp-judge.sp-dropped { opacity: 0.4; }
+.sp-final { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.sp-lights { display: flex; gap: 6px; }
+.sp-lights i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #10141b; }
+.sp-lights .sp-white { background: #f8fafc; box-shadow: 0 0 10px rgba(255, 255, 255, 0.9); }
+.sp-lights .sp-red-light { background: var(--sp-red); box-shadow: 0 0 10px rgba(255, 59, 48, 0.9); }
+.sp-ends-wrap { overflow-x: auto; }
+.sp-ends { width: 100%; border-collapse: collapse; font: 700 10px/1 ui-monospace, monospace; text-align: center; color: #e6ecf5; }
+.sp-ends :is(th, td) { border: 1px solid #1f3352; padding: 4px 3px; min-width: 18px; }
+.sp-ends th { background: #0e1d35; color: #93b0d9; font-size: 9px; }
+.sp-ends .sp-current { background: rgba(245, 166, 35, 0.2); color: var(--sp-amber); }
+.sp-ends .sp-row-name { text-align: left; min-width: 80px; white-space: nowrap; }
+.sp-ends .sp-total { color: #fff; background: #050b14; font-size: 12px; }
+.sp-hammer { font-style: normal; padding: 0 3px; border-radius: 2px; background: var(--sp-amber); color: #111; }
+/* golf: the green card, its notation (circles under par, squares over) */
+.sp-golf { background: linear-gradient(180deg, #0f4e2f 0%, #0b3d24 100%); }
+.sp-golf .sp-ends { background: #f5f2e6; color: #14261c; }
+.sp-golf .sp-ends th { background: #0d3b23; color: #f5f2e6; }
+.sp-golf .sp-ends .sp-par td { background: #e9e4d0; font-size: 9px; }
+.sp-golf .sp-ends .sp-row-name { color: #14261c; }
+.sp-golf .sp-ends .sp-total { background: #e5dfc9; color: #14261c; }
+.sp-ends .sp-birdie, .sp-ends .sp-eagle, .sp-ends .sp-bogey, .sp-ends .sp-double { display: inline-flex; width: 16px; height: 16px; align-items: center; justify-content: center; }
+.sp-ends .sp-birdie { border-radius: 50%; border: 1.5px solid #15803d; }
+.sp-ends .sp-eagle { border-radius: 50%; border: 1.5px solid #b45309; box-shadow: inset 0 0 0 1.5px #fde047; }
+.sp-ends .sp-bogey { border: 1.5px solid #334155; }
+.sp-ends .sp-double { border: 1.5px solid #991b1b; box-shadow: inset 0 0 0 1px #ef4444; }
+
+/* ── the desks, the penalties, the bank ── */
+.sp-flags .sp-flag-green { background: #15803d; }
+.sp-flags .sp-flag-yellow { background: #a16207; }
+.sp-flags .sp-flag-safety-car { background: #b45309; }
+.sp-flags .sp-flag-red { background: #991b1b; }
+.sp-flags .sp-flag-chequered { background: repeating-linear-gradient(45deg, #111 0 6px, #eee 6px 12px); color: var(--sp-amber); text-shadow: 0 1px 2px #000; }
+.sp-judge-inputs input { width: 44px; }
+.sp-penalties .sp-penalty-sides { display: flex; gap: 8px; }
+.sp-penalties .sp-penalty-side { flex: 1 1 0; }
+.sp-penalty-running { font: 700 11px/1 ui-monospace, monospace; color: var(--sp-amber); gap: 10px; }
+.sp-bank { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.sp-bank .sp-key { min-width: 0; padding: 3px 2px; white-space: normal; overflow-wrap: anywhere; }
+.sp-bank .sp-key { min-height: 34px; }
+.sp-bank .sp-key.sp-guarded { background: linear-gradient(180deg, #4a1d23 0%, #2a1015 100%); color: #ffc2c9; }
+
+/* ── S760 TEAM SHEET ── */
+.sp-sheet { display: flex; gap: 8px; align-items: flex-start; }
+.sp-sheet-side { flex: 1 1 0; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sp-side-name { font-size: 12px !important; color: var(--sp-amber) !important; }
+.sp-sheet-row { display: flex; align-items: center; gap: 3px; padding: 1px 2px; border-radius: 2px; }
+.sp-sheet-row.sp-picked { background: rgba(34, 211, 238, 0.15); }
+.sp-sheet-row .sp-number { flex: 0 0 26px; width: 26px; padding: 3px 1px; text-align: center; }
+.sp-sheet-row .sp-name { flex: 1 1 60px; width: 60px; min-width: 40px; }
+.sp-sheet-row .sp-organization { flex: 0 1 70px; width: 70px; min-width: 30px; }
+.sp-officials { flex: 0.8 1 0; }
+.sp-sheet-row .sp-microphone { flex: 0 0 auto; }
+.sp-sheet-row select { flex: 0 0 58px; width: 58px; color: var(--sp-ink); font-size: 8px; }
+.sp-sheet-row .sp-key { min-height: 18px; padding: 2px 4px; font-size: 7.5px; }
+.sp-key.sp-place-0 { background: linear-gradient(180deg, #11865a 0%, #075a3b 100%); }
+.sp-key.sp-place-2 { background: linear-gradient(180deg, #a3271f 0%, #6b1510 100%); }
+.sp-role { font: 700 8px/1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); color: var(--sp-dim); flex: 0 1 62px; }
+.sp-microphone { font: 700 8px/1 ui-monospace, monospace; color: #22d3ee; white-space: nowrap; }
+
+/* ── S761 PLAYER STRIPS: a channel strip each ── */
+.sp-strips { display: flex; gap: 3px; overflow-x: auto; padding-bottom: 3px; }
+.sp-strip { flex: 0 0 74px; display: flex; flex-direction: column; align-items: stretch; gap: 3px; padding: 4px 3px; border-radius: 3px; background: linear-gradient(180deg, #2c3038 0%, #1c1f25 100%); box-shadow: inset 0 0 0 1px #000; }
+.sp-strip.sp-strip-place-1 { opacity: 0.55; }
+.sp-strip.sp-strip-place-2 { box-shadow: inset 0 0 0 2px var(--sp-red); }
+.sp-strip.sp-strip-official { background: linear-gradient(180deg, #23303d 0%, #161e27 100%); }
+.sp-strip.sp-picked { box-shadow: inset 0 0 0 2px #22d3ee; }
+.sp-strip-channel { font: 700 8px/1 ui-monospace, monospace; color: #22d3ee; text-align: center; }
+.sp-strip .sp-tape { width: 100%; font-size: 8px; }
+.sp-scribble { min-height: 26px; padding: 3px; border-radius: 2px; background: #e9e6da; color: #1d2a6b; font: 700 9px/1.2 'Comic Sans MS', 'Marker Felt', cursive; text-align: center; word-break: break-word; }
+.sp-strip-place { font: 700 7.5px/1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); color: var(--sp-dim); text-align: center; }
+.sp-strip-key { min-height: 18px !important; padding: 2px !important; font-size: 7.5px !important; }
+
+/* ── S770 TRIGGERS, S771 VIDEO WRITER ── */
+.sp-trigger-head, .sp-trigger { display: grid; grid-template-columns: 120px 1fr 1fr 48px 82px 30px; gap: 4px; align-items: center; }
+.sp-trigger-head { font: 700 8px/1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); color: var(--sp-dim); letter-spacing: 0.08em; }
+.sp-triggers { display: flex; flex-direction: column; gap: 3px; }
+.sp-trigger-kind { font: 700 9px/1 ui-monospace, monospace; color: #22d3ee; overflow: hidden; text-overflow: ellipsis; }
+.sp-trigger.sp-trigger-off { opacity: 0.6; }
+.sp-trigger.sp-trigger-proposed .sp-trigger-kind { color: var(--sp-amber); }
+.sp-fired { font: 700 10px/1 ui-monospace, monospace; text-align: right; }
+.sp-video { display: flex; flex-direction: column; gap: 5px; }
+.sp-picture { position: relative; aspect-ratio: 16 / 9; border-radius: 3px; overflow: hidden;
+  background: repeating-conic-gradient(#2a2e35 0 25%, #1f2228 0 50%) 0 0 / 16px 16px; box-shadow: inset 0 0 0 1px #000; }
+.sp-bug { position: absolute; left: 6%; top: 7%; display: flex; gap: 2px; font: 800 11px/1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); }
+.sp-bug span { padding: 4px 7px; background: rgba(10, 14, 22, 0.88); color: #fff; }
+.sp-bug span:last-child { background: var(--sp-amber); color: #111; font-variant-numeric: tabular-nums; }
+.sp-lower-third { position: absolute; left: 6%; right: 30%; bottom: 10%; display: flex; flex-direction: column; gap: 2px; padding: 6px 10px; background: rgba(10, 14, 22, 0.9); border-left: 4px solid var(--sp-amber); }
+.sp-lower-third b { font: 800 9px/1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); color: var(--sp-amber); letter-spacing: 0.08em; }
+.sp-lower-third span { font: 800 14px/1.1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); color: #fff; }
+.sp-honest { color: var(--sp-amber); }
+
+/* ── the GAME rack's tabs ── */
+.sp-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 8px; }
+
+/* the sheet holds two sides and the officials in six modules' width: drawn smaller than the other faces */
+.sp-sheet-mod .sp-body { zoom: 1.2; }
+.sp-mod select { font: 700 8.5px/1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); color: var(--sp-ink); }
+
+/* ── the quiz (S759, S762): the round clock and its cue lamps, the podiums, the clue board ── */
+.sp-board-quiz { gap: 8px; }
+.sp-cue-lamps { display: flex; gap: 6px; }
+.sp-cue-lamp { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #0b0d10; background: #2a2f36; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7); }
+.sp-cue-lamp.sp-cue-green.sp-on { background: #2ee66b; box-shadow: 0 0 12px #2ee66b; }
+.sp-cue-lamp.sp-cue-yellow.sp-on { background: #facc15; box-shadow: 0 0 12px #facc15; }
+.sp-cue-lamp.sp-cue-red.sp-on { background: #ff3b30; box-shadow: 0 0 12px #ff3b30; }
+.sp-phase-expired .sp-cue-lamp.sp-cue-red { animation: sp-blink 0.5s steps(2) infinite; }
+@keyframes sp-blink { 50% { opacity: 0.25; } }
+.sp-quiz-clock { display: flex; justify-content: center; }
+.sp-quiz-clock svg.sb-digit { width: 40px !important; flex: 0 0 40px !important; }
+.sp-quiz-status { text-align: center; font: 800 11px/1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); letter-spacing: 0.12em; color: #e6ecf5; }
+.sp-phase-expired .sp-quiz-status { color: #ff6b61; }
+.sp-podiums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.sp-podium { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center; gap: 2px 5px; padding: 4px 6px; border-radius: 3px;
+  background: rgba(5, 10, 20, 0.6); border-top: 3px solid var(--podium); }
+.sp-podium-key { grid-row: span 2; font: 800 13px/1 ui-monospace, monospace; color: var(--podium); }
+.sp-podium-name { font: 700 8.5px/1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); color: #cbd5e1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-podium-points { font: 800 13px/1 ui-monospace, monospace; color: #fff; font-variant-numeric: tabular-nums; }
+.sp-podium.sp-buzzed { background: var(--podium); box-shadow: 0 0 14px var(--podium); }
+.sp-podium.sp-buzzed :is(.sp-podium-key, .sp-podium-name, .sp-podium-points) { color: #0b0d10; }
+.sp-podium.sp-locked-out { opacity: 0.35; }
+.sp-clue { display: flex; flex-direction: column; gap: 4px; padding: 5px; border-radius: 3px; background: #0b1530; }
+.sp-clue textarea { resize: none; min-height: 34px; padding: 4px; border: 1px solid #000; border-radius: 2px; background: #0d0f12; color: #fff; font: 700 10px/1.25 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); }
+.sp-clue .sp-answer input { flex: 1 1 auto; width: auto; text-align: left; color: #475569; }
+.sp-clue .sp-answer.sp-revealed input { color: #facc15; }
+.sp-key.sp-buzz-key { min-width: 26px; }
+.sp-clue-column { display: flex; flex-direction: column; gap: 4px; height: 100%; }
+.sp-clue-column .sp-category { width: 100%; text-align: center; font: 800 9px/1.1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); color: #facc15; background: #0b1530; }
+.sp-key.sp-tile { flex: 1 1 0; min-height: 30px; font: 800 14px/1 ui-monospace, monospace; color: #facc15; background: linear-gradient(180deg, #16307a 0%, #0c1d52 100%); }
+.sp-key.sp-tile.sp-used { background: #0b1022; color: transparent; }
