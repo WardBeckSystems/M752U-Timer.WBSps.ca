@@ -17,9 +17,14 @@ import {
   shownGame, sportsEvent, tallyPerson, tick, toggleClock, unassignSport, type Game, type Person,
 } from './game';
 import { clockText } from './game';
-import { boardHtml, contestants, controllerHtml, controllerState, gameRackHtml, gameTabsHtml, judgesResult, penaltiesHtml } from './faces';
-import { addPoints, quizOf } from './game';
+import { boardHtml, contestants, controllerHtml, CLICKS_TO_SHUT_OFF, controllerState, gameRackHtml, gameTabsHtml, judgesResult, penaltiesHtml, shutOffClicks } from './faces';
+import { addPoints, gameId, quizOf } from './game';
 import { publishSports, publishSound } from './outputs';
+
+/** How long the clicks that shut a show off count, in seconds. Why: a click long ago is no part of this one. */
+const SHUT_OFF_SECONDS = 4;
+/** The timer that lets the clicks of each show lapse. */
+const shutOffTimers = new Map<string, number>();
 
 /** Plays the horn (two oscillators, as the arena horn of the prototypes). Why: HORN on the controller and the desks. */
 let audioContext: AudioContext | null = null;
@@ -138,7 +143,16 @@ function press(button: HTMLElement): void {
       const venue = controllerState.venue;
       if ((sportsEvent.assignments[venue] ?? []).includes(value)) {
         if (sportsEvent.lock) return refuse(button, undefined, 'UNASSIGN');
-        return unassignSport(venue, value);
+        // the sport has its show now: it takes several clicks, close together, to shut it off (user, 2026-12-21)
+        const showKey = `${venue}:${value}`;
+        const clicks = (shutOffClicks.get(showKey) ?? 0) + 1;
+        window.clearTimeout(shutOffTimers.get(showKey));
+        if (clicks >= CLICKS_TO_SHUT_OFF) { shutOffClicks.delete(showKey); return unassignSport(venue, value); }
+        shutOffClicks.set(showKey, clicks);
+        shutOffTimers.set(showKey, window.setTimeout(() => { shutOffClicks.delete(showKey); saveSports(); }, SHUT_OFF_SECONDS * 1000));
+        // the first look at a show brings it up: its game is the one shown
+        sportsEvent.shown = gameId(venue, value as string);
+        return saveSports();
       }
       sportsEvent.shown = assignSport(venue, value).id;
       return saveSports();

@@ -50,6 +50,10 @@ const VENUE_ICONS: Record<Venue, string> = {
 };
 /** The venue whose sports the controller's matrix shows (the one last picked). */
 export const controllerState: { venue: Venue } = { venue: 'arena' };
+/** How many clicks it takes to shut a show off: a sport assigned has a show (its game, its outputs), and one click must not end it. */
+export const CLICKS_TO_SHUT_OFF = 3;
+/** The clicks given so far to shut off each show (`venue:sport`); each count lapses after a few seconds. */
+export const shutOffClicks = new Map<string, number>();
 
 // ───────────────────────────────────────── S750 SPORTS CONTROLLER
 
@@ -70,7 +74,7 @@ export function controllerHtml(): string {
   const categoryModules = CATEGORIES.map((category, position) => moduleHtml(`S750-${position + 1}`, `${category} Sports`, 2, category,
     `<div class="sp-column">${SPORT_ORDER
       .filter((sport) => SPORTS[sport]!.category === category)
-      .map((sport) => key('assign', escapeHtml(SPORTS[sport]!.name), assigned.has(sport) ? `Take ${SPORTS[sport]!.name} off the ${VENUE_NAMES[venue]} (its game goes)` : `Assign ${SPORTS[sport]!.name} to the ${VENUE_NAMES[venue]}: its game is made`, { value: sport, lit: assigned.has(sport), extraClass: 'sp-chip' }))
+      .map((sport) => key('assign', `${escapeHtml(SPORTS[sport]!.name)}${shutOffClicks.has(`${venue}:${sport}`) ? ` <em>${CLICKS_TO_SHUT_OFF - shutOffClicks.get(`${venue}:${sport}`)!} MORE</em>` : ''}`, assigned.has(sport) ? `Shut off the show of ${SPORTS[sport]!.name} in the ${VENUE_NAMES[venue]}: ${CLICKS_TO_SHUT_OFF} clicks (its game and its outputs go)` : `Assign ${SPORTS[sport]!.name} to the ${VENUE_NAMES[venue]}: its game is made`, { value: sport, lit: assigned.has(sport), extraClass: 'sp-chip' }))
       .join('')}</div>`, 'sp-category')).join('');
   const games = Object.values(sportsEvent.games);
   const gameList = `<div class="sp-row sp-games"><span class="sp-legend">GAMES</span>${games.length ? games.map((game) =>
