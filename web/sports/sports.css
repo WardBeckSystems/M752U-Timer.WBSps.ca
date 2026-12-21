@@ -47,8 +47,8 @@
 /* ── S750 SPORTS CONTROLLER ── */
 .sp-master .sp-key { min-height: 30px; padding: 4px 12px; font-size: 10px; }
 .sp-venues .sp-legend, .sp-games .sp-legend { width: auto; margin-right: 4px; }
-.sp-matrix { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
-.sp-column { display: flex; flex-direction: column; gap: 2px; padding: 4px; border-radius: 3px; background: rgba(0, 0, 0, 0.28); max-height: 220px; overflow: auto; }
+.sp-column { display: flex; flex-direction: column; gap: 2px; padding: 4px; border-radius: 3px; background: rgba(0, 0, 0, 0.28); flex: 1 1 auto; min-height: 0; overflow: auto; }
+.sp-category .sp-body { min-height: 0; }
 .sp-column .sp-legend { color: var(--sp-amber); border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 3px; }
 .sp-key.sp-chip { min-height: 16px; padding: 2px 4px; font-size: 8px; text-align: left; box-shadow: none; background: transparent; border-color: transparent; color: #a9b5c7; }
 .sp-key.sp-chip.sp-lit { background: #142a3a; border-color: #22d3ee; color: #fff; box-shadow: 0 0 6px rgba(34, 211, 238, 0.3); }
@@ -211,3 +211,4 @@
 .sp-clue-column .sp-category { width: 100%; text-align: center; font: 800 9px/1.1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); color: #facc15; background: #0b1530; }
 .sp-key.sp-tile { flex: 1 1 0; min-height: 30px; font: 800 14px/1 ui-monospace, monospace; color: #facc15; background: linear-gradient(180deg, #16307a 0%, #0c1d52 100%); }
 .sp-key.sp-tile.sp-used { background: #0b1022; color: transparent; }
+.sp-icon { font-size: 1.15em; line-height: 1; vertical-align: -0.08em; }

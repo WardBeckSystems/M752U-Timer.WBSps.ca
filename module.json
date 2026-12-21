@@ -223,6 +223,214 @@
       ]
     },
     {
+      "model": "S750-1",
+      "name": "Indoor Sports",
+      "does": "THE INDOOR SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED",
+      "view": "sportscontrol",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PICK a venue on the S750 SPORTS CONTROLLER.",
+        "PUSH a indoor sport: its game is made.",
+        "PUSH it again to take it off."
+      ]
+    },
+    {
+      "model": "S750-2",
+      "name": "Fields Sports",
+      "does": "THE FIELDS SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED",
+      "view": "sportscontrol",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PICK a venue on the S750 SPORTS CONTROLLER.",
+        "PUSH a fields sport: its game is made.",
+        "PUSH it again to take it off."
+      ]
+    },
+    {
+      "model": "S750-3",
+      "name": "Water Sports",
+      "does": "THE WATER SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED",
+      "view": "sportscontrol",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PICK a venue on the S750 SPORTS CONTROLLER.",
+        "PUSH a water sport: its game is made.",
+        "PUSH it again to take it off."
+      ]
+    },
+    {
+      "model": "S750-4",
+      "name": "Street Sports",
+      "does": "THE STREET SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED",
+      "view": "sportscontrol",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PICK a venue on the S750 SPORTS CONTROLLER.",
+        "PUSH a street sport: its game is made.",
+        "PUSH it again to take it off."
+      ]
+    },
+    {
+      "model": "S750-5",
+      "name": "Mountain Sports",
+      "does": "THE MOUNTAIN SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED",
+      "view": "sportscontrol",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PICK a venue on the S750 SPORTS CONTROLLER.",
+        "PUSH a mountain sport: its game is made.",
+        "PUSH it again to take it off."
+      ]
+    },
+    {
+      "model": "S750-6",
+      "name": "Motorsport Sports",
+      "does": "THE MOTORSPORT SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED",
+      "view": "sportscontrol",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PICK a venue on the S750 SPORTS CONTROLLER.",
+        "PUSH a motorsport sport: its game is made.",
+        "PUSH it again to take it off."
+      ]
+    },
+    {
+      "model": "S750-7",
+      "name": "Historic Sports",
+      "does": "THE HISTORIC SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED",
+      "view": "sportscontrol",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PICK a venue on the S750 SPORTS CONTROLLER.",
+        "PUSH a historic sport: its game is made.",
+        "PUSH it again to take it off."
+      ]
+    },
+    {
+      "model": "S750-8",
+      "name": "Shows Sports",
+      "does": "THE SHOWS SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED",
+      "view": "sportscontrol",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PICK a venue on the S750 SPORTS CONTROLLER.",
+        "PUSH a shows sport: its game is made.",
+        "PUSH it again to take it off."
+      ]
+    },
+    {
       "model": "M752S",
       "name": "Arena Scoreboard",
       "does": "SHOWS EACH PART OF THE GAME FROM ITS OWN ST 2110-40 STREAM",

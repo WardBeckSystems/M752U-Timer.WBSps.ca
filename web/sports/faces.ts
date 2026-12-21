@@ -44,6 +44,10 @@ export const key = (action: string, label: string, title: string, options: { val
 const VENUE_NAMES: Record<Venue, string> = {
   stage: 'STAGE', arena: 'ARENA', stadium: 'STADIUM', studio: 'STUDIO', gathering: 'GATHERING', audience: 'AUDIENCE', concerthall: 'CONCERT HALL', openfield: 'OPEN FIELD',
 };
+/** The emoji on each venue's key (user, 2026-12-21: "these can be emojis or groupings"). */
+const VENUE_ICONS: Record<Venue, string> = {
+  stage: '🎭', arena: '🏒', stadium: '🏟️', studio: '🎙️', gathering: '👥', audience: '👏', concerthall: '🎻', openfield: '🌾',
+};
 /** The venue whose sports the controller's matrix shows (the one last picked). */
 export const controllerState: { venue: Venue } = { venue: 'arena' };
 
@@ -61,11 +65,13 @@ export function controllerHtml(): string {
       ${key('collection', sportsEvent.collection ? 'COLLECTION ON' : 'COLLECTION OFF', 'COLLECTION: while on, every event is stamped and kept, and each person\'s scores build up on the sheet', { lit: sportsEvent.collection, extraClass: 'sp-green' })}
     </div>`;
   const venues = `<div class="sp-row sp-venues"><span class="sp-legend">VENUE</span>${VENUES.map((each) =>
-    key('venue', `${VENUE_NAMES[each]}${(sportsEvent.assignments[each]?.length ?? 0) ? ` <em>${sportsEvent.assignments[each]!.length}</em>` : ''}`, `Show the sports of the ${VENUE_NAMES[each]}`, { value: each, lit: each === venue })).join('')}</div>`;
-  const matrix = `<div class="sp-matrix">${CATEGORIES.map((category) => `<div class="sp-column"><span class="sp-legend">${category}</span>${SPORT_ORDER
-    .filter((sport) => SPORTS[sport]!.category === category)
-    .map((sport) => key('assign', escapeHtml(SPORTS[sport]!.name), assigned.has(sport) ? `Take ${SPORTS[sport]!.name} off the ${VENUE_NAMES[venue]} (its game goes)` : `Assign ${SPORTS[sport]!.name} to the ${VENUE_NAMES[venue]}: its game is made`, { value: sport, lit: assigned.has(sport), extraClass: 'sp-chip' }))
-    .join('')}</div>`).join('')}</div>`;
+    key('venue', `<span class="sp-icon" aria-hidden="true">${VENUE_ICONS[each]}</span> ${VENUE_NAMES[each]}${(sportsEvent.assignments[each]?.length ?? 0) ? ` <em>${sportsEvent.assignments[each]!.length}</em>` : ''}`, `Show the sports of the ${VENUE_NAMES[each]}`, { value: each, lit: each === venue })).join('')}</div>`;
+  // each category of sports is a module of its own (user, 2026-12-21: "each should be a module")
+  const categoryModules = CATEGORIES.map((category, position) => moduleHtml(`S750-${position + 1}`, `${category} Sports`, 2, category,
+    `<div class="sp-column">${SPORT_ORDER
+      .filter((sport) => SPORTS[sport]!.category === category)
+      .map((sport) => key('assign', escapeHtml(SPORTS[sport]!.name), assigned.has(sport) ? `Take ${SPORTS[sport]!.name} off the ${VENUE_NAMES[venue]} (its game goes)` : `Assign ${SPORTS[sport]!.name} to the ${VENUE_NAMES[venue]}: its game is made`, { value: sport, lit: assigned.has(sport), extraClass: 'sp-chip' }))
+      .join('')}</div>`, 'sp-category')).join('');
   const games = Object.values(sportsEvent.games);
   const gameList = `<div class="sp-row sp-games"><span class="sp-legend">GAMES</span>${games.length ? games.map((game) =>
     `<span class="sp-game${game.id === sportsEvent.shown ? ' sp-shown' : ''}">${key('show', `${VENUE_NAMES[game.venue]} · ${escapeHtml(SPORTS[game.sport]!.name)}`, 'Show this game\'s rack', { value: game.id, lit: game.id === sportsEvent.shown })}${key('air', 'ON AIR', 'Put this game on the air: the master keys drive it', { value: game.id, lit: game.id === sportsEvent.onAir, extraClass: 'sp-red' })}</span>`).join('')
@@ -73,7 +79,7 @@ export function controllerHtml(): string {
   const shown = sportsEvent.games[sportsEvent.shown];
   const log = `<div class="sp-log"><span class="sp-legend">EVENT LOG${shown ? ` · ${VENUE_NAMES[shown.venue]} ${escapeHtml(SPORTS[shown.sport]!.name)}` : ''}${sportsEvent.collection ? '' : ' · COLLECTION OFF: NOTHING KEPT'}</span>${
     (shown?.events ?? []).slice(0, 40).map((event) => `<div class="sp-log-row"><span>${new Date(event.at).toTimeString().slice(0, 8)}</span><span>${escapeHtml(event.clock)} P${event.period}</span><span>${escapeHtml(event.kind.toUpperCase())}</span><span>${escapeHtml(event.text)}</span></div>`).join('')}</div>`;
-  return moduleHtml('S750', 'Sports Controller', 6, 'SPORTS CONTROLLER', `${master}${venues}${matrix}${gameList}${log}`, 'sp-controller');
+  return moduleHtml('S750', 'Sports Controller', 6, 'SPORTS CONTROLLER', `${master}${venues}${gameList}${log}`, 'sp-controller') + categoryModules;
 }
 
 // ───────────────────────────────────────── the board
