@@ -19,10 +19,12 @@ import {
 import { clockText } from './game';
 import { boardHtml, contestants, controllerHtml, controllerState, gameRackHtml, gameTabsHtml, judgesResult, penaltiesHtml } from './faces';
 import { addPoints, quizOf } from './game';
+import { publishSports, publishSound } from './outputs';
 
 /** Plays the horn (two oscillators, as the arena horn of the prototypes). Why: HORN on the controller and the desks. */
 let audioContext: AudioContext | null = null;
-function soundHorn(seconds = 1.1): void {
+function soundHorn(seconds = 1.1, game: Game | undefined = masterGame()): void {
+  if (game) publishSound(game, seconds < 1.1 ? 'buzzer' : 'horn', seconds);
   try {
     audioContext ??= new AudioContext();
     void audioContext.resume();
@@ -45,6 +47,8 @@ function soundHorn(seconds = 1.1): void {
 
 /** A contestant's buzz chime: a rising pair, higher for each podium. */
 function chime(podium: number): void {
+  const buzzed = shownGame();
+  if (buzzed) publishSound(buzzed, 'chime', 0.58, podium);
   try {
     audioContext ??= new AudioContext();
     void audioContext.resume();
@@ -429,6 +433,7 @@ export class SportsControllerView {
   constructor(private readonly stage: HTMLElement) {}
   build(): this {
     this.stage.classList.add('sp-stage');
+    publishSports();
     wire(this.stage, () => `<div class="wbs-bay sp-bay">${controllerHtml()}</div>`);
     return this;
   }
@@ -442,6 +447,7 @@ export class SportsGameView {
   }
   build(): this {
     this.stage.classList.add('sp-stage');
+    publishSports();
     wire(this.stage, () => { const game = shownGame(); return `${gameTabsHtml()}${game ? gameRackHtml(game) : ''}`; });
     this.ticker.watch(this.stage);
     window.addEventListener('keydown', (keyEvent) => this.keyboard(keyEvent));
@@ -470,7 +476,7 @@ export class SportsGameView {
       const quizRunning = game.running && SPORTS[game.sport]!.architecture === 'quiz';
       changed = tick(game) || changed;
       // the quiz's time ran out: the buzzer (the prototype's game-show horn)
-      if (quizRunning && !game.running && clockNow(game) <= 0) soundHorn(0.8);
+      if (quizRunning && !game.running && clockNow(game) <= 0) soundHorn(0.8, game);
     }
     if (changed) return saveSports();
     const game = shownGame();
