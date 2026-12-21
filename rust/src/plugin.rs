@@ -16,7 +16,9 @@ impl Plugin for TimerPlugin {
         "timer"
     }
     fn devices(&self) -> Vec<wbs_plugin::Device> {
-        crate::devices()
+        let mut devices = crate::devices();
+        devices.extend(crate::sports_outputs::devices());
+        devices
     }
     fn start(&self) {
         // Wait 3 seconds, so that the MXL (Media eXchange Layer) engine starts first.
@@ -30,6 +32,7 @@ impl Plugin for TimerPlugin {
             "/api/timer" => Some(Ok(json_reply(&crate::status()))),
             // the SCOREBOARD (scoreboard.rs): the game, each part's stream and what each part received
             "/api/scoreboard" => Some(Ok(json_reply(&crate::scoreboard::status()))),
+            "/api/sports/outputs" => Some(Ok(json_reply(&crate::sports_outputs::status()))),
             _ => None,
         }
     }
@@ -37,6 +40,7 @@ impl Plugin for TimerPlugin {
         match path {
             "/api/timer" => Some(loads_obj(body).and_then(|request| crate::post(&request)).map(|reply| json_reply(&reply))),
             "/api/scoreboard" => Some(loads_obj(body).and_then(|request| crate::scoreboard::post(&request)).map(|reply| json_reply(&reply))),
+            "/api/sports/outputs" => Some(loads_obj(body).and_then(|request| crate::sports_outputs::post(&request)).map(|reply| json_reply(&reply))),
             _ => None,
         }
     }
@@ -48,6 +52,7 @@ impl Plugin for TimerPlugin {
 pub fn plug() {
     wbs_plugin::register(&TimerPlugin);
     wbs_plugin::path::provide(hop);
+    wbs_plugin::path::provide(crate::sports_outputs::hop);
     wbs_plugin::shape::declare(&APP);
     wbs_plugin::params::declare(params());
 }

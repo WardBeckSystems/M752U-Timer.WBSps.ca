@@ -12,7 +12,7 @@
 //! The parts (their ids, which are also the end of each stream's Discovery key, scoreboard-<id>):
 //!
 //!   clock               GAME CLOCK          minutes:seconds; it runs down, and sounds the horn at 0:00
-//!   home, visitor       HOME, VISITOR       the score, 0 to 99
+//!   home, visitor       HOME, VISITOR       the score, 0 to 199
 //!   period              PERIOD              1 to 9
 //!   home-penalty-1 …    PENALTY             the player's number and minutes:seconds; it runs only while the game clock runs
 //!   horn                HORN                ON while it sounds
@@ -33,8 +33,8 @@ use std::time::Instant;
 pub(crate) const PERIOD_LENGTH_MILLISECONDS: u64 = 20 * 60 * 1000;
 /// The longest time the game clock or a penalty can be set to (99:59), in milliseconds. Why: the screen has 4 digits.
 const LONGEST_MILLISECONDS: u64 = (99 * 60 + 59) * 1000;
-/// The highest score. Why: each score has two digits on the board.
-const HIGHEST_SCORE: i64 = 99;
+/// The highest score (issue 6: some sports score to 199). Why: each score has three digits on the board.
+const HIGHEST_SCORE: i64 = 199;
 /// How long the horn sounds at the end of the game clock, in seconds.
 const END_HORN_SECONDS: f64 = 1.1;
 
