@@ -4,7 +4,7 @@
  *
  *   S750  SPORTS CONTROLLER  the event's master: HORN, START, STOP, `PGM LOCK`, COLLECTION ON; the venues and the sports
  *                            assigned to them (a game made for each); the games made; the event log
- *   M752S the board face of the game's architecture (clock, rally, bout, timing, judged, ends)
+ *   S763  the board face of the game's architecture (clock, rally, bout, timing, judged, ends)
  *   S752-S757  the architecture's desk: GAME DESK, RALLY DESK, BOUT DESK, TIMING GATE, JUDGES, END CARD
  *   S751  PENALTIES (the game's own, when its sport has timed penalties)
  *   S758  8-KEY BANK         the sport's eight keys, the destructive ones guarded by `PGM LOCK`
@@ -176,10 +176,10 @@ export function judgesResult(game: Game): { dropped: number[]; final: number } {
   return { dropped, final: average * game.difficulty };
 }
 
-/** Gives the game's board (M752S). */
+/** Gives the game's board (S763). */
 export function boardHtml(game: Game): string {
   const profile = profileOfGame(game);
-  return moduleHtml('M752S', `${profile.name} Scoreboard`, 4, `SCOREBOARD · ${profile.name}`, boardBody(game), `sp-board sp-architecture-${profile.architecture}`);
+  return moduleHtml('S763', `${profile.name} Scoreboard`, 4, `SCOREBOARD · ${profile.name}`, boardBody(game), `sp-board sp-architecture-${profile.architecture}`);
 }
 
 // ───────────────────────────────────────── the desks

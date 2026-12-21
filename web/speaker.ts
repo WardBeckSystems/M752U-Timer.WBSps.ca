@@ -199,12 +199,14 @@ const parseTime = (text: string): number | null => {
 /** Wires the speaker countdown's keys and fields in `bay`, and paints it each frame while shown. */
 export function wireSpeaker(bay: HTMLElement): void {
   const redraw = () => {
-    if (bay.contains(document.activeElement) && document.activeElement?.matches('input')) return;
+    // held back while a field is typed in: drawn when the focus leaves it
+    held = !!(bay.contains(document.activeElement) && document.activeElement?.matches('input'));
+    if (held) return;
     bay.innerHTML = speakerModulesHtml();
     shown = '';
     paint();
   };
-  let shown = '';
+  let shown = '', held = false;
   const paint = () => {
     const left = remainingNow(), lamp = lampNow();
     const count = state.up ? timeText(state.length - left) : timeText(left);
@@ -257,7 +259,8 @@ export function wireSpeaker(bay: HTMLElement): void {
     if (index === state.current && name === 'seconds' && !state.running) loadSpeaker(index);
     save();
   });
-  bay.addEventListener('focusout', () => setTimeout(() => { if (!bay.contains(document.activeElement)) redraw(); }, 0));
+  // only a held redraw: a redraw at each focusout would replace a module under its open circuit board
+  bay.addEventListener('focusout', () => setTimeout(() => { if (held) redraw(); }, 0));
   redraw();
   shownFrames(bay, paint);
 }

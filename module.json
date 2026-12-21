@@ -218,12 +218,39 @@
         "PUSH a sport: its game is made.",
         "PUSH COLLECTION ON to keep every event.",
         "PUSH PGM LOCK to guard the resets.",
-        "PUSH ON AIR on a game.",
+        "PUSH a game to put it live.",
         "WATCH the event log."
       ]
     },
     {
       "model": "M752S",
+      "name": "Arena Scoreboard",
+      "does": "SHOWS EACH PART OF THE GAME FROM ITS OWN ST 2110-40 STREAM",
+      "view": "timer",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "rust/src",
+        "crate": "wbs-timer"
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "data",
+        "out": "none"
+      },
+      "guide": [
+        "PICK a part to list its streams.",
+        "PICK the stream that part takes.",
+        "WATCH HOME, VISITOR and PERIOD light.",
+        "WATCH the HORN lamp at 0:00."
+      ]
+    },
+    {
+      "model": "S763",
       "name": "Sports Scoreboard",
       "does": "THE GAME'S BOARD: CLOCK, RALLY, BOUT, TIMING, JUDGED OR ENDS",
       "view": "sportsgame",
