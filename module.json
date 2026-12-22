@@ -901,7 +901,7 @@
       "model": "M752U-S",
       "name": "Speaker Timer",
       "does": "THE SPEAKER COUNTDOWN, ON THE M752U-B'S KEYS",
-      "view": "timer",
+      "view": "speaker",
       "archive": null,
       "from": "M752",
       "core": {
@@ -929,7 +929,7 @@
       "model": "M752U-R",
       "name": "Speaker Rundown",
       "does": "THE RUNNING ORDER: NAME, ORGANIZATION, TITLE, LENGTH, YELLOW, RED",
-      "view": "timer",
+      "view": "speaker",
       "archive": null,
       "from": "M752",
       "core": {
@@ -956,7 +956,7 @@
       "model": "M752U-Q",
       "name": "Cue Light",
       "does": "A CUE LAMP A MODULE: GREEN, YELLOW, RED; RED FLASHES OVER TIME",
-      "view": "timer",
+      "view": "speaker",
       "archive": null,
       "from": "M752",
       "core": {
@@ -976,6 +976,33 @@
         "PUSH START/STOP on the M752U-S.",
         "WATCH green, then yellow, then red.",
         "WATCH red flash when over time."
+      ]
+    },
+    {
+      "model": "M752U-T",
+      "name": "Cue Timer",
+      "does": "ALL THREE CUE LIGHTS AND THE COUNTDOWN IN ONE MODULE; THE LIGHTS CAN SUBSCRIBE TO A TALLY",
+      "view": "speaker",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PUSH START/STOP on the M752U-S.",
+        "WATCH the count and the three lights.",
+        "TYPE a tally path under a cue light.",
+        "WATCH the light follow the tally."
       ]
     },
     {

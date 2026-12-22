@@ -106,3 +106,9 @@
    lightKeys; user, 2026-12-19: "if the user holds shift key it should light up", "and turn a new shade of black") */
 :is(.u57-mod, .udt-mod) .udt-key.kb-down { --k-top: #0e0f10; --k-hi: #1a1b1d; --k-side: #08090a; --k-low: #030304; transform: translateY(1px); }
 :is(.u57-mod, .udt-mod) .udt-key.kb-down :is(b, small) { color: #fff; text-shadow: 0 0 6px #9cc0e6, 0 0 2px #fff; }
+
+/* the pad's keys fill the module's height (user, 2026-12-22: "the buttons can be taller to fill the space"): the pad takes what
+   the module has left, its four rows share it, each cap fills its row */
+.u57-mod .u57-pad { flex: 1 1 auto; grid-auto-rows: 1fr; margin-bottom: 4px; }
+.u57-mod .u57-pad .u57-cell { min-height: 0; }
+.u57-mod .u57-pad .u57-cell > .u57-key { flex: 1 1 auto; min-height: 30px; }

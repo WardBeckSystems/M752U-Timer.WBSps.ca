@@ -28,7 +28,6 @@ import { shownFrames } from '../../src/modules/visible-loop';
 import { dotName, dotNameSvg } from '../../src/views/xtm/lib/dot-name';
 import { timer, type ChannelName } from './timer';
 import { scoreboardModulesHtml, wireScoreboard } from './scoreboard';
-import { wireSpeaker } from './speaker';
 import { listen, listening, stopListen, onListen } from '../../src/modules/flow-listen';
 
 /** The pair of the two LTCs, A left and B right (the Tap's rust/src/ltc.rs): what LISTEN plays. */
@@ -281,8 +280,7 @@ export class TimerView {
     // I would like to add a score board"): a redraw of the timers keeps what is typed in the scoreboard's controllers.
     // The SPEAKER COUNTDOWN in the rack with the M752U-B (user, 2026-12-21: "the rack with the [M752U-B] is where this
     // speaker counter light module and controller shall live"): its timer, its rundown and its cue lights, a bay of its own.
-    this.element.innerHTML = `<div class="udt-host"></div><div class="wbs-bay spk-bay"></div><div class="wbs-bay sb-bay">${scoreboardModulesHtml()}</div>`;
-    wireSpeaker(this.element.querySelector<HTMLElement>('.spk-bay')!);
+    this.element.innerHTML = `<div class="udt-host"></div><div class="wbs-bay sb-bay">${scoreboardModulesHtml()}</div>`;
     this.timersHost = this.element.querySelector<HTMLElement>('.udt-host')!;
     wireScoreboard(this.element.querySelector<HTMLElement>('.sb-bay')!);
     timer.onChange(() => this.render());

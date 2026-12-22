@@ -38,3 +38,9 @@
   box-shadow: 0 0 22px var(--lamp), 0 0 48px color-mix(in srgb, var(--lamp) 50%, transparent), inset 0 -3px 8px rgba(0, 0, 0, 0.35); }
 .spk-lamp-well b { font: 800 11px/1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); letter-spacing: 0.14em; color: #cbd5e1; }
 .spk-lamp-well small { font: 700 7.5px/1.2 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); color: #8a929c; text-align: center; }
+
+/* the M752U-T cue timer: the count over the three lamps; a cue light's tally path under its lamp */
+.spk-cue-timer .spk-lamps { display: flex; justify-content: space-around; gap: 6px; padding: 8px 4px; }
+.spk-cue-timer .spk-lamp-well { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.spk-cue-timer .spk-lamp { width: 34px; height: 34px; }
+.spk-tally { width: 90%; margin: 4px auto 0; font: 700 8px/1.2 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); color: #94a3b8; background: #060709; border: 1px solid #1e293b; border-radius: 3px; padding: 2px 3px; }

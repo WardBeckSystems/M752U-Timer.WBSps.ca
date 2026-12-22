@@ -21,6 +21,7 @@
  */
 
 import { shownFrames } from '../../src/modules/visible-loop';
+import { tapBase } from '../../src/core/tap-base';
 import { dotName, dotNameSvg } from '../../src/views/xtm/lib/dot-name';
 import { maskingTape } from '../../src/modules/masking-tape';
 import './speaker.css';
@@ -42,6 +43,8 @@ interface SpeakerState {
   showNext: boolean;
   typed: string;
   status: string;
+  /** The tally (an IS-07 path, like faders/1/CH ON) each cue light subscribes to: it lights while the tally is on. */
+  tallies?: Record<'green' | 'yellow' | 'red', string>;
 }
 
 const STORAGE_KEY = 'xtm.speaker.v1';
@@ -56,6 +59,28 @@ function load(): SpeakerState {
   return { rundown, current: 0, remaining: 600_000, length: 600_000, startedAt: 0, running: false, up: false, shift: false, showNext: false, typed: '', status: 'READY' };
 }
 const state = load();
+state.tallies ??= { green: '', yellow: '', red: '' };
+
+/** The cue lights' tallies as the Tap last said: colour → on. */
+const tallyOn: Record<'green' | 'yellow' | 'red', boolean> = { green: false, yellow: false, red: false };
+/** The newest revision of the tally list read, so each next read is only what changed. */
+let tallyRevision = 0;
+const tallyValues = new Map<string, unknown>();
+/** Reads the tallies the lights subscribe to (GET /api/is07?since=revision), a few times a second while a light has one. */
+async function readTallies(): Promise<void> {
+  const paths = Object.values(state.tallies!).filter(Boolean);
+  if (!paths.length) { tallyOn.green = tallyOn.yellow = tallyOn.red = false; return; }
+  try {
+    const answer = await (await fetch(`${tapBase()}/api/is07${tallyRevision ? `?since=${tallyRevision}` : ''}`)).json();
+    const list = Array.isArray(answer.tallies) ? answer.tallies : Object.values(answer.tallies ?? {});
+    for (const tally of list as { path?: string; value?: unknown }[]) if (tally?.path) tallyValues.set(tally.path, tally.value);
+    tallyRevision = Number(answer.rev) || tallyRevision;
+  } catch { /* no Tap: the lights keep their last */ }
+  for (const colour of ['green', 'yellow', 'red'] as const) {
+    const path = state.tallies![colour], value = tallyValues.get(path);
+    tallyOn[colour] = !!path && (typeof value === 'boolean' ? value : typeof value === 'number' ? value !== 0 : value === 'on' || value === 'true');
+  }
+}
 const save = (): void => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { /* private window */ } };
 
 /** Milliseconds left now (below zero when over time). */
@@ -183,11 +208,26 @@ function cueHtml(colour: 'green' | 'yellow' | 'red'): string {
   return `<section class="wbs-mod spk-cue spk-cue-${colour}" data-rack-units="1" style="--rack-units:1" data-card="Cue Light" aria-label="M752U-Q Cue Light ${colour.toUpperCase()}" title="M752U-Q: the ${colour} cue light">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M752U-Q</span></div>
     <div class="spk-lamp-well"><i class="spk-lamp" data-speaker-lamp="${colour}"></i><b>${colour.toUpperCase()}</b>${colour === 'red' ? '<small>FLASHES OVER TIME</small>' : ''}</div>
+    <input class="spk-tally" data-speaker-tally="${colour}" value="${escapeHtml(state.tallies?.[colour] ?? '')}" maxlength="64" placeholder="TALLY PATH" aria-label="${colour} cue light subscribes to this tally" title="The tally this light subscribes to (an IS-07 path, like faders/1/CH ON): it lights while the tally is on"/>
     <div class="wbs-mod-does">CUE LIGHT</div></section>`;
 }
 
+/**
+ * The M752U-T CUE TIMER: all three lights and the countdown in one module (user, 2026-12-22: "I need a module that has
+ * all three lights and a count down timer"). The lights are the same lamps as the three M752U-Q modules, the count the
+ * same as the M752U-S screen.
+ */
+function cueTimerHtml(): string {
+  const lamps = (['green', 'yellow', 'red'] as const).map((colour) => `<div class="spk-lamp-well spk-cue-${colour}"><i class="spk-lamp" data-speaker-lamp="${colour}"></i><b>${colour.toUpperCase()}</b></div>`).join('');
+  return `<section class="wbs-mod spk-cue-timer" data-rack-units="2" style="--rack-units:2" data-card="Cue Timer" aria-label="M752U-T Cue Timer" title="M752U-T: the green, yellow and red cue lights with the countdown">
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M752U-T</span></div>
+    <div class="udt-screen"><div class="udt-count" data-speaker-count><span class="dm-name" style="--dm-cols:6"></span></div></div>
+    <div class="spk-lamps">${lamps}</div>
+    <div class="wbs-mod-does">CUE TIMER</div></section>`;
+}
+
 /** The modules of the speaker countdown. */
-export const speakerModulesHtml = (): string => `${timerHtml()}${rundownHtml()}${cueHtml('green')}${cueHtml('yellow')}${cueHtml('red')}`;
+export const speakerModulesHtml = (): string => `${timerHtml()}${cueTimerHtml()}${rundownHtml()}${cueHtml('green')}${cueHtml('yellow')}${cueHtml('red')}`;
 
 /** Parses minutes:seconds (or seconds) to seconds; null when it is not a time. */
 const parseTime = (text: string): number | null => {
@@ -211,17 +251,16 @@ export function wireSpeaker(bay: HTMLElement): void {
     const left = remainingNow(), lamp = lampNow();
     const count = state.up ? timeText(state.length - left) : timeText(left);
     const flash = Math.floor(performance.now() / 400) % 2 === 0;
-    const text = `${count}|${lamp}|${flash}|${state.showNext}|${state.status}|${state.typed}`;
+    const text = `${count}|${lamp}|${flash}|${state.showNext}|${state.status}|${state.typed}|${tallyOn.green}${tallyOn.yellow}${tallyOn.red}`;
     if (text === shown) return;
     shown = text;
-    const screen = bay.querySelector('[data-speaker-count] .dm-name');
-    if (screen) screen.innerHTML = dotNameSvg(state.typed ? state.typed.padStart(4, ' ').replace(/(..)$/, ':$1') : count.trim(), 6, lamp === 'over' ? 'red' : lamp === 'yellow' ? 'yellow' : lamp === 'green' ? 'green' : 'red', 'right');
+    bay.querySelectorAll('[data-speaker-count] .dm-name').forEach((screen) => { screen.innerHTML = dotNameSvg(state.typed ? state.typed.padStart(4, ' ').replace(/(..)$/, ':$1') : count.trim(), 6, lamp === 'over' ? 'red' : lamp === 'yellow' ? 'yellow' : lamp === 'green' ? 'green' : 'red', 'right'); });
     const line = bay.querySelector('[data-speaker-line]');
     const next = state.rundown[state.current + 1];
     if (line) line.innerHTML = dotName(state.showNext ? `NEXT ${next?.name ?? 'NONE'}` : `${state.up ? 'UP' : 'DN'} ${state.status === 'RUN' || state.status === 'READY' ? speakerNow().name : state.status}`, 18, '', 'red');
     bay.querySelectorAll<HTMLElement>('[data-speaker-lamp]').forEach((element) => {
       const colour = element.dataset.speakerLamp;
-      const on = colour === lamp || (colour === 'red' && lamp === 'over' && flash);
+      const on = colour === lamp || (colour === 'red' && lamp === 'over' && flash) || tallyOn[colour as 'green' | 'yellow' | 'red'];
       element.classList.toggle('spk-on', on);
     });
   };
@@ -249,6 +288,8 @@ export function wireSpeaker(bay: HTMLElement): void {
     redraw();
   });
   bay.addEventListener('change', (changeEvent) => {
+    const tallyField = (changeEvent.target as HTMLElement).closest<HTMLInputElement>('[data-speaker-tally]');
+    if (tallyField) { state.tallies![tallyField.dataset.speakerTally as 'green' | 'yellow' | 'red'] = tallyField.value.trim(); save(); void readTallies(); return; }
     const field = (changeEvent.target as HTMLElement).closest<HTMLInputElement>('[data-speaker-field]');
     const index = Number(field?.closest<HTMLElement>('[data-speaker-row]')?.dataset.speakerRow ?? -1);
     const speaker = state.rundown[index];
@@ -263,4 +304,17 @@ export function wireSpeaker(bay: HTMLElement): void {
   bay.addEventListener('focusout', () => setTimeout(() => { if (held) redraw(); }, 0));
   redraw();
   shownFrames(bay, paint);
+  // the lights' tallies: read while the bay shows (a read each half second, only while a light has a tally)
+  window.setInterval(() => { if (bay.offsetParent) void readTallies(); }, 500);
+}
+
+/** The view of the SPEAKER TIMING bucket: its timer, its cue timer, its rundown and its cue lights. The XTM (Ward-Beck XTM console, src/app.ts) mounts it. */
+export class SpeakerView {
+  constructor(private element: HTMLElement) {}
+  build(): this {
+    this.element.dataset.rackAlign = 'centre';
+    this.element.innerHTML = '<div class="wbs-bay spk-bay"></div>';
+    wireSpeaker(this.element.querySelector<HTMLElement>('.spk-bay')!);
+    return this;
+  }
 }
