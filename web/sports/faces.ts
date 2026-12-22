@@ -94,7 +94,8 @@ const ROOM_ROWS = ['front', 'middle', 'back'] as const;
 /** The standard title of each position, row by row, counted from the middle out (the fourth of each row is a spare seat). */
 const ROOM_TITLES: Record<string, Record<(typeof ROOM_ROWS)[number], string[]>> = {
   main: {
-    front: ['DIRECTOR', 'SWITCHER', 'GRAPHICS', ''],
+    // (user, 2026-12-21: "camera position shading": read as a camera shading seat; placed on the spare seat of FRONT)
+    front: ['DIRECTOR', 'SWITCHER', 'GRAPHICS', 'CAMERA SHADING'],
     middle: ['PRODUCER', 'GRAPHICS', '', ''],
     back: ['PRODUCER', 'EXECUTIVE', 'DIRECTOR', ''],
   },
