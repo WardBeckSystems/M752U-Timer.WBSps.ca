@@ -225,6 +225,7 @@
     {
       "model": "S750-1",
       "name": "Indoor Sports",
+      "foot": "INDOOR",
       "does": "THE INDOOR SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED",
       "view": "sportscontrol",
       "archive": null,
@@ -252,6 +253,7 @@
     {
       "model": "S750-2",
       "name": "Fields Sports",
+      "foot": "FIELDS",
       "does": "THE FIELDS SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED",
       "view": "sportscontrol",
       "archive": null,
@@ -279,6 +281,7 @@
     {
       "model": "S750-3",
       "name": "Water Sports",
+      "foot": "WATER",
       "does": "THE WATER SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED",
       "view": "sportscontrol",
       "archive": null,
@@ -306,6 +309,7 @@
     {
       "model": "S750-4",
       "name": "Street Sports",
+      "foot": "STREET",
       "does": "THE STREET SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED",
       "view": "sportscontrol",
       "archive": null,
@@ -333,6 +337,7 @@
     {
       "model": "S750-5",
       "name": "Mountain Sports",
+      "foot": "MOUNTAIN",
       "does": "THE MOUNTAIN SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED",
       "view": "sportscontrol",
       "archive": null,
@@ -360,6 +365,7 @@
     {
       "model": "S750-6",
       "name": "Motorsport Sports",
+      "foot": "MOTORSPORT",
       "does": "THE MOTORSPORT SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED",
       "view": "sportscontrol",
       "archive": null,
@@ -387,6 +393,7 @@
     {
       "model": "S750-7",
       "name": "Historic Sports",
+      "foot": "HISTORIC",
       "does": "THE HISTORIC SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED",
       "view": "sportscontrol",
       "archive": null,
@@ -414,6 +421,7 @@
     {
       "model": "S750-8",
       "name": "Shows Sports",
+      "foot": "SHOWS",
       "does": "THE SHOWS SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED",
       "view": "sportscontrol",
       "archive": null,
