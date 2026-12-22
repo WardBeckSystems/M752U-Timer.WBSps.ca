@@ -104,10 +104,10 @@ const ROOM_TITLES: Record<string, Record<(typeof ROOM_ROWS)[number], string[]>> 
     middle: ['PLAYOUT 1', 'PLAYOUT 2', 'PLAYOUT 3', 'PLAYOUT 4'],
     back: ['PRODUCER', 'DIRECTOR', '', ''],
   },
-  // acquisitions (user, 2026-12-21: "another control room called acquisitions"): its seats are a first guess until given
+  // acquisitions (user, 2026-12-21: "another control room called acquisitions", "ingest, feeds from remote and sats")
   acquisitions: {
     front: ['INGEST 1', 'INGEST 2', 'INGEST 3', 'INGEST 4'],
-    middle: ['FEEDS 1', 'FEEDS 2', 'FEEDS 3', 'FEEDS 4'],
+    middle: ['REMOTE FEED 1', 'REMOTE FEED 2', 'SATELLITE FEED 1', 'SATELLITE FEED 2'],
     back: ['PRODUCER', 'ENGINEER', '', ''],
   },
 };
@@ -132,10 +132,11 @@ const CINEMA_SPEAKERS = ['L', 'C', 'R', 'LS', 'RS', 'SUB'];
 /** Gives the control rooms of a place (S753 CONTROL ROOM, S754 REPLAY, S755 ACQUISITIONS) and the S756 CINEMA MONITOR for their speakers. */
 export function controlRoomHtml(venue: Venue): string {
   const decibels = roomsOf(venue).monitorDecibels;
+  const shownNow = sportsEvent.games[sportsEvent.onAir] ?? sportsEvent.games[sportsEvent.shown];
   return moduleHtml('S753', 'Control Room', 4, `CONTROL ROOM · ${VENUE_NAMES[venue]}`, `<div class="sp-room">${roomHtml('main', venue)}</div>`, 'sp-room-mod')
     + moduleHtml('S754', 'Replay Room', 4, `REPLAY · ${VENUE_NAMES[venue]}`, `<div class="sp-room">${roomHtml('replay', venue)}</div>`, 'sp-room-mod')
     + moduleHtml('S755', 'Acquisitions Room', 4, `ACQUISITIONS · ${VENUE_NAMES[venue]}`, `<div class="sp-room">${roomHtml('acquisitions', venue)}</div>`, 'sp-room-mod')
-    + moduleHtml('S756', 'Cinema Monitor', 3, `CINEMA MONITOR · ${VENUE_NAMES[venue]}`, `<div class="sp-cinema"><div class="sp-cinema-speakers">${CINEMA_SPEAKERS.map((speaker) => `<span class="sp-speaker sp-speaker-${speaker.toLowerCase()}">${speaker}</span>`).join('')}</div>
+    + moduleHtml('S756', 'Cinema Monitor', 3, `CINEMA MONITOR · ${VENUE_NAMES[venue]}`, `<div class="sp-cinema"><div class="sp-cinema-picture" title="The picture monitor: the programme"><span>PROGRAMME</span><b>${shownNow ? escapeHtml(SPORTS[shownNow.sport]!.name) : 'NO GAME'}</b></div><div class="sp-cinema-speakers">${CINEMA_SPEAKERS.map((speaker) => `<span class="sp-speaker sp-speaker-${speaker.toLowerCase()}">${speaker}</span>`).join('')}</div>
       <div class="sp-row">${key('monitor', '−', 'Monitor level down 1 dB', { value: '-1' })}<span class="sp-monitor-level">${decibels > 0 ? '+' : ''}${decibels} dB</span>${key('monitor', '+', 'Monitor level up 1 dB', { value: '1' })}${key('monitor', '0', 'Monitor level back to reference', { value: '0' })}</div></div>`, 'sp-cinema-mod');
 }
 

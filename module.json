@@ -495,7 +495,7 @@
     {
       "model": "S755",
       "name": "Acquisitions Room",
-      "does": "THE INGEST AND FEEDS SEATS OF A PLACE",
+      "does": "THE INGEST SEATS AND THE FEEDS FROM REMOTES AND SATELLITES OF A PLACE",
       "view": "sportscontrol",
       "archive": null,
       "from": "M752",
@@ -522,7 +522,7 @@
     {
       "model": "S756",
       "name": "Cinema Monitor",
-      "does": "THE CINEMA SPEAKERS OF THE CONTROL ROOM, WITH ITS LEVEL",
+      "does": "THE CINEMA SPEAKERS AND PICTURE MONITOR OF THE CONTROL ROOM, WITH ITS LEVEL",
       "view": "sportscontrol",
       "archive": null,
       "from": "M752",
@@ -685,7 +685,7 @@
     {
       "model": "S755",
       "name": "Timing Gate",
-      "does": "TIMED SPORTS: GATE, LAPS AND SPLITS, TIME PENALTIES, RACE FLAGS",
+      "does": "THE INGEST SEATS AND THE FEEDS FROM REMOTES AND SATELLITES OF A PLACE",
       "view": "sportsgame",
       "archive": null,
       "from": "M752",
@@ -713,7 +713,7 @@
     {
       "model": "S756",
       "name": "Judges",
-      "does": "JUDGED SPORTS: FIVE JUDGES, HIGH AND LOW DROPPED, DIFFICULTY, LIGHTS",
+      "does": "THE CINEMA SPEAKERS AND PICTURE MONITOR OF THE CONTROL ROOM, WITH ITS LEVEL",
       "view": "sportsgame",
       "archive": null,
       "from": "M752",
