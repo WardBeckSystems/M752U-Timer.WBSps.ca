@@ -72,7 +72,7 @@ export function controllerHtml(): string {
   const venues = `<div class="sp-row sp-venues"><span class="sp-legend">VENUE</span>${VENUES.map((each) =>
     key('venue', `<span class="sp-icon" aria-hidden="true">${VENUE_ICONS[each]}</span> ${VENUE_NAMES[each]}${(sportsEvent.assignments[each]?.length ?? 0) ? ` <em>${sportsEvent.assignments[each]!.length}</em>` : ''}`, `Show the sports of the ${VENUE_NAMES[each]}`, { value: each, lit: each === venue })).join('')}</div>`;
   // each category of sports is a module of its own (user, 2026-12-21: "each should be a module")
-  const categoryModules = CATEGORIES.map((category, position) => moduleHtml(`S750-${position + 1}`, `${category} Sports`, 2, category,
+  const categoryModules = CATEGORIES.map((category, position) => moduleHtml(`S750-${position + 1}`, `${category.charAt(0)}${category.slice(1).toLowerCase()} Sports`, 2, category,
     `<div class="sp-column">${SPORT_ORDER
       .filter((sport) => SPORTS[sport]!.category === category)
       .map((sport) => key('assign', `${escapeHtml(SPORTS[sport]!.name)}${shutOffClicks.has(`${venue}:${sport}`) ? ` <em>${CLICKS_TO_SHUT_OFF - shutOffClicks.get(`${venue}:${sport}`)!} MORE</em>` : ''}`, assigned.has(sport) ? `Shut off the show of ${SPORTS[sport]!.name} in the ${VENUE_NAMES[venue]}: ${CLICKS_TO_SHUT_OFF} clicks (its game and its outputs go)` : `Assign ${SPORTS[sport]!.name} to the ${VENUE_NAMES[venue]}: its game is made`, { value: sport, lit: assigned.has(sport), extraClass: 'sp-chip' }))
