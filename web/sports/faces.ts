@@ -126,14 +126,18 @@ function roomHtml(room: 'main' | 'replay' | 'acquisitions', venue: Venue): strin
 /** The speakers of the cinema monitor: left, centre, right, two surrounds and the subwoofer. */
 const CINEMA_SPEAKERS = ['L', 'C', 'R', 'LS', 'RS', 'SUB'];
 
-/** Gives the control rooms of a place (S753 CONTROL ROOM, S754 REPLAY, S755 ACQUISITIONS) and the S756 CINEMA MONITOR for their speakers. */
+/** Gives the three crew rooms of a place (S753 CONTROL ROOM, S754 REPLAY, S755 ACQUISITIONS): the CREW view of INTERCOM (user, 2026-12-23: "this should be in the intercom tab under a bucket called CREW"). */
+export function crewRoomsHtml(venue: Venue): string {
+  return moduleHtml('S753', 'Control Room', 4, `CONTROL ROOM · ${VENUE_NAMES[venue]}`, `<div class="sp-room">${roomHtml('main', venue)}</div>`, 'sp-room-mod')
+    + moduleHtml('S754', 'Replay Room', 4, `REPLAY · ${VENUE_NAMES[venue]}`, `<div class="sp-room">${roomHtml('replay', venue)}</div>`, 'sp-room-mod')
+    + moduleHtml('S755', 'Acquisitions Room', 4, `ACQUISITIONS · ${VENUE_NAMES[venue]}`, `<div class="sp-room">${roomHtml('acquisitions', venue)}</div>`, 'sp-room-mod');
+}
+
+/** Gives the S756 CINEMA MONITOR for the speakers of a place. */
 export function controlRoomHtml(venue: Venue): string {
   const decibels = roomsOf(venue).monitorDecibels;
   const shownNow = sportsEvent.games[sportsEvent.onAir] ?? sportsEvent.games[sportsEvent.shown];
-  return moduleHtml('S753', 'Control Room', 4, `CONTROL ROOM · ${VENUE_NAMES[venue]}`, `<div class="sp-room">${roomHtml('main', venue)}</div>`, 'sp-room-mod')
-    + moduleHtml('S754', 'Replay Room', 4, `REPLAY · ${VENUE_NAMES[venue]}`, `<div class="sp-room">${roomHtml('replay', venue)}</div>`, 'sp-room-mod')
-    + moduleHtml('S755', 'Acquisitions Room', 4, `ACQUISITIONS · ${VENUE_NAMES[venue]}`, `<div class="sp-room">${roomHtml('acquisitions', venue)}</div>`, 'sp-room-mod')
-    + moduleHtml('S756', 'Cinema Monitor', 3, `CINEMA MONITOR · ${VENUE_NAMES[venue]}`, `<div class="sp-cinema"><div class="sp-cinema-picture" title="The picture monitor: the programme"><span>PROGRAMME</span><b>${shownNow ? escapeHtml(SPORTS[shownNow.sport]!.name) : 'NO GAME'}</b></div><div class="sp-cinema-speakers">${CINEMA_SPEAKERS.map((speaker) => `<span class="sp-speaker sp-speaker-${speaker.toLowerCase()}">${speaker}</span>`).join('')}</div>
+  return moduleHtml('S756', 'Cinema Monitor', 3, `CINEMA MONITOR · ${VENUE_NAMES[venue]}`, `<div class="sp-cinema"><div class="sp-cinema-picture" title="The picture monitor: the programme"><span>PROGRAMME</span><b>${shownNow ? escapeHtml(SPORTS[shownNow.sport]!.name) : 'NO GAME'}</b></div><div class="sp-cinema-speakers">${CINEMA_SPEAKERS.map((speaker) => `<span class="sp-speaker sp-speaker-${speaker.toLowerCase()}">${speaker}</span>`).join('')}</div>
       <div class="sp-row">${key('monitor', '−', 'Monitor level down 1 dB', { value: '-1' })}<span class="sp-monitor-level">${decibels > 0 ? '+' : ''}${decibels} dB</span>${key('monitor', '+', 'Monitor level up 1 dB', { value: '1' })}${key('monitor', '0', 'Monitor level back to reference', { value: '0' })}</div></div>`, 'sp-cinema-mod');
 }
 

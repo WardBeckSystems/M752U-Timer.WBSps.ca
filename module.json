@@ -450,7 +450,7 @@
       "model": "S753",
       "name": "Control Room",
       "does": "THREE ROWS OF FOUR SEATS OF A PLACE: THE DIRECTOR, PRODUCERS AND GRAPHICS",
-      "view": "sportscontrol",
+      "view": "crew",
       "archive": null,
       "from": "M752",
       "core": {
@@ -477,7 +477,7 @@
       "model": "S754",
       "name": "Replay Room",
       "does": "THE REPLAY OPERATORS AND THE PLAYOUT SYSTEMS OF A PLACE",
-      "view": "sportscontrol",
+      "view": "crew",
       "archive": null,
       "from": "M752",
       "core": {
@@ -504,7 +504,7 @@
       "model": "S755",
       "name": "Acquisitions Room",
       "does": "THE INGEST SEATS AND THE FEEDS FROM REMOTES AND SATELLITES OF A PLACE",
-      "view": "sportscontrol",
+      "view": "crew",
       "archive": null,
       "from": "M752",
       "core": {

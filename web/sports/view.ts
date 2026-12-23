@@ -17,7 +17,7 @@ import {
   roomsOf, shownGame, sportsEvent, tallyPerson, tick, toggleClock, unassignSport, type Game, type Person,
 } from './game';
 import { clockText } from './game';
-import { boardHtml, contestants, controllerHtml, controllerState, gameRackHtml, gameTabsHtml, judgesResult, penaltiesHtml } from './faces';
+import { boardHtml, contestants, controllerHtml, controllerState, crewRoomsHtml, gameRackHtml, gameTabsHtml, judgesResult, penaltiesHtml } from './faces';
 import { addPoints, countShutOffClick, gameId, quizOf, shutOffClicks } from './game';
 import { publishSports, publishSound } from './outputs';
 
@@ -380,6 +380,8 @@ function fakeKey(action: string, value = ''): HTMLElement {
 function typed(field: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement): void {
   const game = shownGame();
   const [what, id] = (field.dataset.spInput ?? '').split(':') as [string, string | undefined];
+  // a seat of the crew rooms belongs to the place, not to a game
+  if (what === 'seat' && id) { const room = roomsOf(controllerState.venue); const name = field.value.toUpperCase().trim(); if (name) room.seats[id] = name; else delete room.seats[id]; return saveSports(); }
   if (!game || what === 'clock-set') return;
   // the quiz: the clue open, the categories, the cue points
   const open = game.clue ? game.clues?.[game.clue[0]]?.rows[game.clue[1]] : undefined;
@@ -387,7 +389,6 @@ function typed(field: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
   if (what === 'clue-answer' && open) { open.answer = field.value; return saveSports(); }
   if (what === 'category') { const column = game.clues?.[Number(id)]; if (column) column.category = field.value.toUpperCase(); return saveSports(); }
   if (what === 'cue-yellow' || what === 'cue-red') { game[what === 'cue-yellow' ? 'cueYellow' : 'cueRed'] = Math.max(0, Number(field.value) || 0); return saveSports(); }
-  if (what === 'seat' && id) { const room = roomsOf(controllerState.venue); const name = field.value.toUpperCase().trim(); if (name) room.seats[id] = name; else delete room.seats[id]; return saveSports(); }
   if (what === 'side') { const side = game.sides[Number(id)]; if (side) side.name = field.value.toUpperCase(); return saveSports(); }
   if (what === 'difficulty') { game.difficulty = Math.max(0.1, Number(field.value) || 1); return saveSports(); }
   if (what.startsWith('judge-')) { game.judges[Number(what.slice(6))] = Math.min(10, Math.max(0, Number(field.value) || 0)); return saveSports(); }
@@ -449,6 +450,16 @@ export class SportsControllerView {
     this.stage.classList.add('sp-stage');
     publishSports();
     wire(this.stage, () => `<div class="wbs-bay sp-bay">${controllerHtml()}</div>`);
+    return this;
+  }
+}
+
+/** The CREW rack (INTERCOM): who sits where in the control, replay and acquisitions rooms of the place. */
+export class CrewView {
+  constructor(private readonly stage: HTMLElement) {}
+  build(): this {
+    this.stage.classList.add('sp-stage');
+    wire(this.stage, () => `<div class="wbs-bay sp-bay">${crewRoomsHtml(controllerState.venue)}</div>`);
     return this;
   }
 }
