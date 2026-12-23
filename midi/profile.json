@@ -1,0 +1,117 @@
+{
+  "midi_ci_version": 2,
+  "status": "draft",
+  "profile_messages": {
+    "20": "Profile Inquiry",
+    "21": "Reply to Profile Inquiry",
+    "22": "Set Profile On",
+    "23": "Set Profile Off",
+    "24": "Profile Enabled Report",
+    "25": "Profile Disabled Report"
+  },
+  "models": [
+    "M752S",
+    "M752S-C",
+    "M752S-G",
+    "M752U-A",
+    "M752U-B",
+    "M752U-L",
+    "M752U-Q",
+    "M752U-R",
+    "M752U-S",
+    "M752U-T",
+    "S750",
+    "S750-1",
+    "S750-2",
+    "S750-3",
+    "S750-4",
+    "S750-5",
+    "S750-6",
+    "S750-7",
+    "S750-8",
+    "S751",
+    "S752",
+    "S753",
+    "S754",
+    "S755",
+    "S756",
+    "S757",
+    "S758",
+    "S759",
+    "S760",
+    "S761",
+    "S762",
+    "S763",
+    "S770",
+    "S771"
+  ],
+  "names": [
+    "Up/Down Timer",
+    "Up/Down Timer",
+    "UDT-5701 Up / Down Timer",
+    "Scoreboard Game Clock",
+    "Scoreboard Score",
+    "Scoreboard Penalties",
+    "Sports Controller",
+    "Indoor Sports",
+    "Fields Sports",
+    "Water Sports",
+    "Street Sports",
+    "Mountain Sports",
+    "Motorsport Sports",
+    "Historic Sports",
+    "Shows Sports",
+    "Control Room",
+    "Replay Room",
+    "Acquisitions Room",
+    "Cinema Monitor",
+    "Arena Scoreboard",
+    "Sports Scoreboard",
+    "Game Desk",
+    "Rally Desk",
+    "Bout Desk",
+    "Timing Gate",
+    "Judges",
+    "End Card",
+    "8-Key Bank",
+    "Team Sheet",
+    "Player Strips",
+    "Triggers",
+    "Video Writer",
+    "Speaker Timer",
+    "Speaker Rundown",
+    "Cue Light",
+    "Cue Timer",
+    "Quiz Desk",
+    "Clue Column"
+  ],
+  "devices": [
+    {
+      "plugin": "timer",
+      "bucket": "TIMING",
+      "bucket_identifier": 13,
+      "profile_identifier": [
+        "7D",
+        "00",
+        "00",
+        "0D",
+        "01"
+      ],
+      "resources": [
+        "ResourceList",
+        "DeviceInfo",
+        "State"
+      ],
+      "parameters": [
+        {
+          "path": "timer/a/running",
+          "kind": "bool"
+        },
+        {
+          "path": "timer/b/running",
+          "kind": "bool"
+        }
+      ]
+    }
+  ]
+}
