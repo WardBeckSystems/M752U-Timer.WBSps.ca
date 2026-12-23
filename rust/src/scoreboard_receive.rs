@@ -156,7 +156,7 @@ pub(crate) fn receive_loop() {
 fn read_datagram(datagram: &[u8]) -> Option<Record> {
     let (_marker, _payload_type, _sequence, _timestamp, _synchronisation_source, rtp_payload) = st2110_40::parse_rtp(datagram)?;
     let payload = st2110_40::parse_payload(rtp_payload)?;
-    payload.packets.iter().filter(|decoded| decoded.pkt.did == RECORD_DID && decoded.pkt.sdid == RECORD_SDID).find_map(|decoded| decode_record(&decoded.pkt.udw))
+    payload.packets.iter().filter(|decoded| decoded.packet.did == RECORD_DID && decoded.packet.sdid == RECORD_SDID).find_map(|decoded| decode_record(&decoded.packet.udw))
 }
 
 /// Gives what each part heard, for GET /api/scoreboard: {id: {value, player, on, from, source, age_seconds, fresh, error}}.

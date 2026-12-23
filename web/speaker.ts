@@ -24,6 +24,7 @@ import { shownFrames } from '../../src/modules/visible-loop';
 import { tapBase } from '../../src/core/tap-base';
 import { dotName, dotNameSvg } from '../../src/views/xtm/lib/dot-name';
 import { maskingTape } from '../../src/modules/masking-tape';
+import { openDotMenu, type DotChoice } from '../../src/views/xtm/lib/dot-select';
 import './speaker.css';
 
 /** One speaker of the rundown. `seconds`: the talk's length; `yellow`, `red`: seconds left when each lamp comes on. */
@@ -80,6 +81,52 @@ async function readTallies(): Promise<void> {
     const path = state.tallies![colour], value = tallyValues.get(path);
     tallyOn[colour] = !!path && (typeof value === 'boolean' ? value : typeof value === 'number' ? value !== 0 : value === 'on' || value === 'true');
   }
+}
+/** The label of each tally the Tap listed when a menu was last opened: path → label. Why: the button shows the label, not the path. */
+const tallyLabels = new Map<string, string>();
+/** The name of a tally path for the button: its label when known, else the path. */
+const tallyName = (path: string): string => (path ? tallyLabels.get(path) ?? path : '');
+/**
+ * Lists the tallies of the Tap and opens the pick menu on `anchor` (user, 2026-12-22: "these need to be subscribers to tally events").
+ * Why: a cue light subscribes by picking, not by typing a path. The timers' tallies (timer/a/zero, speaker/over …) come first.
+ */
+async function pickTally(anchor: HTMLElement, colour: 'green' | 'yellow' | 'red'): Promise<void> {
+  let list: { path?: string; label?: string; group?: string; value?: unknown }[] = [];
+  try {
+    const answer = await (await fetch(`${tapBase()}/api/is07?limit=500`, { cache: 'no-store' })).json();
+    list = Array.isArray(answer.tallies) ? answer.tallies : Object.values(answer.tallies ?? {});
+  } catch { /* no Tap: only NONE and the current pick */ }
+  const own = (group?: string) => group === 'TIMER' || group === 'SPEAKER TIMING' || group === 'CUE';
+  const choices: DotChoice[] = [{ value: '', label: 'NONE' }];
+  const sorted = list.filter((tally) => tally.path).sort((first, second) => Number(own(second.group)) - Number(own(first.group)) || String(first.path).localeCompare(String(second.path)));
+  for (const tally of sorted) {
+    tallyLabels.set(tally.path!, tally.label || tally.path!);
+    choices.push({ value: tally.path!, label: (tally.label || tally.path!).toUpperCase(), group: tally.group || 'TALLIES', title: `${tally.path} = ${String(tally.value)}` });
+  }
+  const current = state.tallies![colour];
+  if (current && !choices.some((choice) => choice.value === current)) choices.push({ value: current, label: current.toUpperCase(), group: 'PICKED' });
+  openDotMenu(anchor, choices, current, (value) => { state.tallies![colour] = value; save(); anchor.textContent = tallyName(value) || 'SUBSCRIBE TO A TALLY'; void readTallies(); }, undefined, `M752U-Q ${colour} cue light`);
+}
+
+/** What this face last told the Tap about its own timer: path → value. Why: only a change is posted. */
+const published = new Map<string, unknown>();
+/** Publishes the speaker timer's events as IS-07 tallies (POST /api/is07 lamps): running, over, the lamp colours and the whole seconds left. */
+function publishTallies(lamp: Lamp, left: number): void {
+  const values: Record<string, [string, unknown]> = {
+    'speaker/running': ['RUNNING', state.running],
+    'speaker/green': ['GREEN LAMP', lamp === 'green'],
+    'speaker/yellow': ['YELLOW LAMP', lamp === 'yellow'],
+    'speaker/red': ['RED LAMP', lamp === 'red' || lamp === 'over'],
+    'speaker/over': ['OVER TIME', lamp === 'over'],
+    'speaker/seconds': ['SECONDS LEFT', Math.max(0, Math.ceil(left / 1000))],
+  };
+  const lamps: Record<string, unknown> = {};
+  for (const [path, [label, value]] of Object.entries(values)) {
+    if (published.get(path) === value) continue;
+    published.set(path, value);
+    lamps[path] = { label: `SPEAKER TIMER · ${label}`, group: 'SPEAKER TIMING', value };
+  }
+  if (Object.keys(lamps).length) void fetch(`${tapBase()}/api/is07`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lamps }) }).catch(() => published.clear());
 }
 const save = (): void => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { /* private window */ } };
 
@@ -208,7 +255,7 @@ function cueHtml(colour: 'green' | 'yellow' | 'red'): string {
   return `<section class="wbs-mod spk-cue spk-cue-${colour}" data-rack-units="1" style="--rack-units:1" data-card="Cue Light" aria-label="M752U-Q Cue Light ${colour.toUpperCase()}" title="M752U-Q: the ${colour} cue light">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M752U-Q</span></div>
     <div class="spk-lamp-well"><i class="spk-lamp" data-speaker-lamp="${colour}"></i><b>${colour.toUpperCase()}</b>${colour === 'red' ? '<small>FLASHES OVER TIME</small>' : ''}</div>
-    <input class="spk-tally" data-speaker-tally="${colour}" value="${escapeHtml(state.tallies?.[colour] ?? '')}" maxlength="64" placeholder="TALLY PATH" aria-label="${colour} cue light subscribes to this tally" title="The tally this light subscribes to (an IS-07 path, like faders/1/CH ON): it lights while the tally is on"/>
+    <button type="button" class="spk-tally" data-speaker-tally="${colour}" aria-label="${colour} cue light subscribes to a tally" title="The tally this light subscribes to: click to pick one (a timer's event, a fader's CH ON, any IS-07 source). The light is on while the tally is on.">${escapeHtml(tallyName(state.tallies?.[colour] ?? '') || 'SUBSCRIBE TO A TALLY')}</button>
     <div class="wbs-mod-does">CUE LIGHT</div></section>`;
 }
 
@@ -251,6 +298,7 @@ export function wireSpeaker(bay: HTMLElement): void {
     const left = remainingNow(), lamp = lampNow();
     const count = state.up ? timeText(state.length - left) : timeText(left);
     const flash = Math.floor(performance.now() / 400) % 2 === 0;
+    publishTallies(lamp, left);
     const text = `${count}|${lamp}|${flash}|${state.showNext}|${state.status}|${state.typed}|${tallyOn.green}${tallyOn.yellow}${tallyOn.red}`;
     if (text === shown) return;
     shown = text;
@@ -266,6 +314,8 @@ export function wireSpeaker(bay: HTMLElement): void {
   };
   bay.addEventListener('click', (clickEvent) => {
     const target = clickEvent.target as HTMLElement;
+    const tallyButton = target.closest<HTMLElement>('[data-speaker-tally]');
+    if (tallyButton) { void pickTally(tallyButton, tallyButton.dataset.speakerTally as 'green' | 'yellow' | 'red'); return; }
     const keyButton = target.closest<HTMLElement>('[data-speaker-key]');
     if (keyButton) { key(keyButton.dataset.speakerKey!); save(); redraw(); return; }
     const action = target.closest<HTMLElement>('[data-speaker-action]');
@@ -288,8 +338,6 @@ export function wireSpeaker(bay: HTMLElement): void {
     redraw();
   });
   bay.addEventListener('change', (changeEvent) => {
-    const tallyField = (changeEvent.target as HTMLElement).closest<HTMLInputElement>('[data-speaker-tally]');
-    if (tallyField) { state.tallies![tallyField.dataset.speakerTally as 'green' | 'yellow' | 'red'] = tallyField.value.trim(); save(); void readTallies(); return; }
     const field = (changeEvent.target as HTMLElement).closest<HTMLInputElement>('[data-speaker-field]');
     const index = Number(field?.closest<HTMLElement>('[data-speaker-row]')?.dataset.speakerRow ?? -1);
     const speaker = state.rundown[index];
