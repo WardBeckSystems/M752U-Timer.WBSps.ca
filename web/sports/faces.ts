@@ -19,7 +19,7 @@
 
 import { ledText } from '../scoreboard';
 import { maskingTape } from '../../../src/modules/masking-tape';
-import { roomsOf } from './game';
+import { CLICKS_TO_SHUT_OFF, roomsOf, shutOffClicks } from './game';
 import { ARCHITECTURE_MODELS, ARCHITECTURE_NAMES, CATEGORIES, SPORTS, SPORT_ORDER, VENUES, type SportProfile, type Venue } from './profiles';
 import {
   clockNow, clockText, firedNow, gameId, penaltyNow, personLabel, preciseText, profileOfGame, quizOf, quizPhase, scoreLine, shotClockNow, sportsEvent,
@@ -51,10 +51,6 @@ const VENUE_ICONS: Record<Venue, string> = {
 };
 /** The venue whose sports the controller's matrix shows (the one last picked). */
 export const controllerState: { venue: Venue } = { venue: 'arena' };
-/** How many clicks it takes to shut a show off: a sport assigned has a show (its game, its outputs), and one click must not end it. */
-export const CLICKS_TO_SHUT_OFF = 3;
-/** The clicks given so far to shut off each show (`venue:sport`); each count lapses after a few seconds. */
-export const shutOffClicks = new Map<string, number>();
 
 // ───────────────────────────────────────── S750 SPORTS CONTROLLER
 

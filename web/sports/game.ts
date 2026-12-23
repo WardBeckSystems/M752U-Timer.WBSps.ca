@@ -163,6 +163,19 @@ export function roomsOf(venue: Venue): ControlRoomState {
   return (sportsEvent.rooms[venue] ??= { seats: {}, monitorDecibels: 0 });
 }
 
+/** The highest score: each score has three digits on the board (the Tap's scoreboard.rs has the same). */
+const HIGHEST_SCORE = 199;
+/** How many clicks it takes to shut a show off: a sport assigned has a show (its game, its outputs), and one click must not end it. */
+export const CLICKS_TO_SHUT_OFF = 3;
+/** The clicks given so far to shut off each show (`venue:sport`); each count lapses after a few seconds. */
+export const shutOffClicks = new Map<string, number>();
+/** Counts one click toward shutting a show off; true on the last one, when the count starts again. */
+export function countShutOffClick(showKey: string): boolean {
+  const clicks = (shutOffClicks.get(showKey) ?? 0) + 1;
+  if (clicks >= CLICKS_TO_SHUT_OFF) { shutOffClicks.delete(showKey); return true; }
+  shutOffClicks.set(showKey, clicks);
+  return false;
+}
 /** How long the goal light stays on after a goal. */
 const GOAL_LIGHT_MILLISECONDS = 5000;
 /** The key in localStorage. */
@@ -420,7 +433,7 @@ export function tallyPerson(game: Game, personId: string, tally: string, amount:
 export function score(game: Game, side: number, points: number, kind = 'goal'): void {
   const target = game.sides[side];
   if (!target) return;
-  target.score = Math.max(0, target.score + points);
+  target.score = Math.min(HIGHEST_SCORE, Math.max(0, target.score + points));
   const scorer = personOf(game, game.scorer);
   const byScorer = scorer && scorer.side === side ? scorer : undefined;
   if (byScorer && points > 0) tallyPerson(game, byScorer.id, profileOfGame(game).sheet.tallies[0]!, points);
