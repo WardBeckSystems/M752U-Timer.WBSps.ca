@@ -38,6 +38,9 @@ const MOST_GAMES: usize = 64;
 const PAYLOAD_TYPE: u8 = 100;
 /// The port of the first game's stream; the game in slot n sends on this port + n.
 const FIRST_PORT: u16 = 5060;
+/// A game not told for this long is gone: its page is closed. Why: an open page tells its games every 5 seconds
+/// (web/sports/outputs.ts AGAIN_MILLISECONDS), and nothing else says that a page was closed (Tap #100).
+const GAME_LIFE: Duration = Duration::from_secs(30);
 /// Who owns the announcements in Discovery.
 const OWNER: &str = "sports";
 /// The ANC (ancillary data) line of the packets, as the scoreboard's.
@@ -87,7 +90,7 @@ struct PostedSound {
 /// One game with outputs.
 struct Output {
     game: PostedGame,
-    /// When the page told it: the running clock counts from here.
+    /// When the page last told it: the running clock counts from here, and the game is gone GAME_LIFE after it.
     told: Instant,
     slot: usize,
     flow_id: &'static str,
@@ -323,13 +326,23 @@ fn take(games: Vec<PostedGame>) -> bool {
     changed
 }
 
+/// Removes the games not told since GAME_LIFE before `now`; each gives its slot back, and `write_loop` takes its sound
+/// flow away. True when a game was removed: the announcements are then made again, without it.
+fn expire(now: Instant) -> bool {
+    let mut all = outputs();
+    let before = all.len();
+    all.retain(|output| now.saturating_duration_since(output.told) < GAME_LIFE);
+    all.len() != before
+}
+
 /// Sends every game's score, ten times a second, while the Tap runs.
 pub(crate) fn send_loop() {
     let mut socket = None;
     let mut last_announce = Instant::now();
     loop {
         std::thread::sleep(Duration::from_millis(1000 / FRAMES_PER_SECOND));
-        if last_announce.elapsed() > Duration::from_secs(60) {
+        // also while no transmitter is allowed: the sound flows of a closed page go all the same
+        if expire(Instant::now()) || last_announce.elapsed() > Duration::from_secs(60) {
             announce();
             last_announce = Instant::now();
         }
@@ -486,5 +499,13 @@ mod tests {
         assert!(outputs()[0].ran_out(Instant::now()));
         post(json!({"games": []}).as_object().unwrap()).unwrap();
         assert!(outputs().is_empty());
+        // a page that stops telling its games: they stay for 29 seconds and are gone after 31 (Tap #100)
+        post(json!({"games": [game("arena:hockey", 4)]}).as_object().unwrap()).unwrap();
+        let told = outputs()[0].told;
+        assert!(!expire(told + Duration::from_secs(29)));
+        assert_eq!(outputs().len(), 1);
+        assert!(expire(told + Duration::from_secs(31)));
+        assert!(outputs().is_empty());
+        assert_eq!(status(), json!({"games": []}));
     }
 }
