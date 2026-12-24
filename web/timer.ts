@@ -54,7 +54,7 @@ export function formatCount(seconds: number, screenFormat: 'hms' | 'msf', frames
 
 /** The client of /api/timer. Why: one poll and one state serve both modules. */
 class TimerClient {
-  s: TimerState = fresh();
+  reply: TimerState = fresh();
   online = false;
   /** performance.now() when `s` came. */
   private replyTime = performance.now();
@@ -72,7 +72,7 @@ class TimerClient {
 
   /** Keeps a new reply, and tells the listeners when the keys' state changed. Why: a moving count alone needs no redraw. */
   private take(reply: TimerState): void {
-    this.s = reply;
+    this.reply = reply;
     this.replyTime = performance.now();
     this.online = true;
     // The keys' state decides a redraw. The moving count does not.
@@ -87,7 +87,7 @@ class TimerClient {
     try {
       this.take(await (await fetch(`${DAEMON}/api/timer`, { cache: 'no-store' })).json());
     } catch {
-      if (this.online) { this.online = false; this.s = fresh(); this.shape = ''; this.emit(); }
+      if (this.online) { this.online = false; this.reply = fresh(); this.shape = ''; this.emit(); }
     } finally { this.busy = false; }
   }
 
@@ -105,22 +105,22 @@ class TimerClient {
    * Why: the screen must move each frame, but the face polls only 2 times each second.
    */
   display(channelIndex: number): string {
-    const channel = this.s.chans[channelIndex]!;
+    const channel = this.reply.chans[channelIndex]!;
     const elapsedSeconds = (performance.now() - this.replyTime) / 1000;
-    const blank = !this.s.lead_zero;
-    if (channel.show_input) return formatCount(this.s.input_s + elapsedSeconds, channel.fmt, this.s.fps, blank);
+    const blank = !this.reply.lead_zero;
+    if (channel.show_input) return formatCount(this.reply.input_s + elapsedSeconds, channel.fmt, this.reply.fps, blank);
     if (!channel.running || channel.entering || channel.blank) return channel.display;
     if (channel.dir === 'down' && !channel.overtime) {
       // A down count shows a frame from its start to its end. At zero it stays until the Tap tells what comes next.
-      const left = Math.max(0, channel.value_s - elapsedSeconds), framesPerSecond = this.s.fps;
+      const left = Math.max(0, channel.value_s - elapsedSeconds), framesPerSecond = this.reply.fps;
       return '-' + formatCount(Math.ceil(left * framesPerSecond - 1e-6) / framesPerSecond, channel.fmt, framesPerSecond, blank);
     }
-    return formatCount(channel.value_s + elapsedSeconds, channel.fmt, this.s.fps, blank);
+    return formatCount(channel.value_s + elapsedSeconds, channel.fmt, this.reply.fps, blank);
   }
 
   /** Gives the seconds left on a running down count (Infinity if none). Why: the colons blink at 10 s and 5 s. */
   remaining(channelIndex: number): number {
-    const channel = this.s.chans[channelIndex]!;
+    const channel = this.reply.chans[channelIndex]!;
     return channel.remaining_s == null ? Infinity : Math.max(0, channel.remaining_s - (performance.now() - this.replyTime) / 1000);
   }
 }

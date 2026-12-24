@@ -69,7 +69,7 @@ const KEYS: Key[] = [
 
 /** True when the lamp of `key` on channel `i` is on. Why: the lamps of SHIFT, INPUT, PRESET and START/STOP show their state. */
 const lit = (channelIndex: number, key: string): boolean => {
-  const channel = timer.s.chans[channelIndex]!;
+  const channel = timer.reply.chans[channelIndex]!;
   return key === 'shift' ? channel.shift : key === 'input' ? channel.show_input : key === 'preset' ? !!channel.preset : key === 'startstop' ? channel.running : false;
 };
 
@@ -83,13 +83,13 @@ const BLANK = '<div class="wbs-mod udt-blank" aria-hidden="true"><div class="wbs
 
 /** Gives the HTML of the module of channel `i`. Why: `render` draws both modules from it. */
 function moduleHtml(channelIndex: number): string {
-  const channel = timer.s.chans[channelIndex]!, id = channel.id, on = timer.online;
+  const channel = timer.reply.chans[channelIndex]!, id = channel.id, on = timer.online;
   const keys = KEYS.map((keyCap) => `<button type="button" class="udt-key${cap(keyCap.key)}${keyCap.wide ? ' udt-wide' : ''}${/^\d$/.test(keyCap.key) ? ' udt-digit' : ''}${lit(channelIndex, keyCap.key) ? ' active' : ''}" data-udt-key="${keyCap.key}" data-udt-chan="${id}"${on ? '' : ' disabled'} aria-label="${escapeHtml(`TIMER ${id} ${keyCap.main}${keyCap.sub ? ` (SHIFT: ${keyCap.sub})` : ''}`)}" title="${escapeHtml(on ? `${keyCap.main}: ${keyCap.does}` : 'Start the Ward-Beck Audio Tap: it runs the timers')}">${keyCap.lamp ? `<i class="udt-led"></i>` : ''}${keyCap.sub ? `<small>${keyCap.sub}</small>` : ''}<b>${keyCap.main}</b></button>`).join('');
   // What the last key did. Not the count again: the screen below shows the count.
-  const line = on ? `${channel.dir === 'up' ? 'UP' : 'DN'} ${timer.s.fps} ${channel.status.replace(/^(ENTRY|=) .*/, '$1')}` : 'NO TAP';
+  const line = on ? `${channel.dir === 'up' ? 'UP' : 'DN'} ${timer.reply.fps} ${channel.status.replace(/^(ENTRY|=) .*/, '$1')}` : 'NO TAP';
   return `<section class="wbs-mod udt-mod${on ? '' : ' udt-off'}" data-rack-units="2" style="--rack-units:2" data-udt="${id}" aria-label="M752U-${id} Up / Down Timer" title="${escapeHtml(`M752U-${id}: up / down timer, its count sent as LTC (${channel.flow_id})`)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="5300ET-${id}">M752U-${id}</span></div>
-    <div class="udt-screen" style="opacity:${(0.42 + (timer.s.bright / 14) * 0.58).toFixed(2)}">
+    <div class="udt-screen" style="opacity:${(0.42 + (timer.reply.bright / 14) * 0.58).toFixed(2)}">
       <div class="udt-line">${dotName(line, 18, '', 'red')}</div>
       <div class="udt-count" data-udt-count="${channelIndex}"><span class="dm-name" style="--dm-cols:${SCREEN_COLUMNS}"></span></div>
     </div>
@@ -113,7 +113,7 @@ function moduleHtml(channelIndex: number): string {
  *   below it: LISTEN and the inputs' normalling (not on the drawing; kept, as it was asked for on 2026-12-19)
  */
 function dualTimerFaceHtml(selected: number, dim: number): string {
-  const on = timer.online, channelOf = (channelIndex: number) => timer.s.chans[channelIndex]!, current = channelOf(selected), id = current.id;
+  const on = timer.online, channelOf = (channelIndex: number) => timer.reply.chans[channelIndex]!, current = channelOf(selected), id = current.id;
   const lamp = (lit: boolean, amber = false) => `<i class="u57-led${amber ? ' u57-amber' : ''}${lit ? ' lit' : ''}"></i>`;
   const lampPair = (left: boolean, right: boolean) => `<span class="u57-ab"><em>A</em>${lamp(left)}${lamp(right)}<em>B</em></span>`;
   const keyButton = (key: string, body: string, extraClass = '', does = '') => {
@@ -153,7 +153,7 @@ function dualTimerFaceHtml(selected: number, dim: number): string {
     </div>
     <div class="u57-fn">${functionKeys}</div>
     <div class="u57-pad">${padKeys}</div>
-    <div class="u57-foot">${keyButton('listen', `<span class="u57-ab"><em>A</em>${lamp(listening() === PAIR)}${lamp(listening() === PAIR)}<em>B</em></span><b>LISTEN</b>`, ' u57-listen', 'plays both LTCs on this computer\'s sound card, A left, B right')}<small class="u57-norm">${timer.s.utc ? 'A UTC · B LOCAL' : 'A LOCAL · B UTC'}</small></div>
+    <div class="u57-foot">${keyButton('listen', `<span class="u57-ab"><em>A</em>${lamp(listening() === PAIR)}${lamp(listening() === PAIR)}<em>B</em></span><b>LISTEN</b>`, ' u57-listen', 'plays both LTCs on this computer\'s sound card, A left, B right')}<small class="u57-norm">${timer.reply.utc ? 'A UTC · B LOCAL' : 'A LOCAL · B UTC'}</small></div>
     <div class="wbs-mod-does">UP / DOWN TIMER · LTC</div>
   </section>`;
 }
@@ -356,6 +356,6 @@ export class TimerView {
     const keyCap = KEYS.find((candidate) => candidate.key === keyElement.dataset.udtKey);
     if (!keyCap) return null;
     const id = keyElement.dataset.udtChan!;
-    return { module: `M752U-${id} Up / Down Timer`, does: `Its count sent as LTC on wbs-ltc-timer-${id.toLowerCase()}`, control: keyCap.main, value: timer.s.chans[id === 'A' ? 0 : 1]!.status, range: keyCap.does, method: 'POST', path: '/api/timer', body: { chan: id, key: keyCap.key }, read: `/api/timer → .chans[${id === 'A' ? 0 : 1}]` };
+    return { module: `M752U-${id} Up / Down Timer`, does: `Its count sent as LTC on wbs-ltc-timer-${id.toLowerCase()}`, control: keyCap.main, value: timer.reply.chans[id === 'A' ? 0 : 1]!.status, range: keyCap.does, method: 'POST', path: '/api/timer', body: { chan: id, key: keyCap.key }, read: `/api/timer → .chans[${id === 'A' ? 0 : 1}]` };
   }
 }
