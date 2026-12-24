@@ -8,8 +8,8 @@
  *                                 It draws only what it receives: each part takes its own SMPTE (Society of Motion
  *                                 Picture and Television Engineers) ST 2110-40 stream (a touch on a part picks the stream)
  *   M752S-C   GAME CLOCK          START / STOP, RESET 20:00, SET minutes:seconds
- *   M752S-G   SCORE               HOME and VISITOR − 1, + 1, + 2, + 3; PERIOD − and +; HORN
- *   S751      PENALTIES           HOME and VISITOR in one module: PEN 1, PEN 2 each (number, time, 2:00, 5:00, ON, CLR), WAIT
+ *   M752S-GH, M752S-GV  SCORE       HOME and VISITOR, a module each: − 1, + 1, + 2, + 3 (PERIOD and HORN are on M752S-C)
+ *   S751-H, S751-V      PENALTIES   HOME and VISITOR, a module each: PEN 1, PEN 2 (number, time, 2:00, 5:00, ON, CLR), WAIT
  *
  * The Tap runs the game (this repository's rust/src/scoreboard.rs, /api/scoreboard) and sends each part as its own
  * stream (scoreboard_send.rs), so the graphical elements travel independently (user, 2026-12-20). The controllers
@@ -177,7 +177,7 @@ function boardHtml(): string {
 
 /** Gives a key of a controller. */
 const key = (action: string, label: string, title: string, extraClass = ''): string =>
-  `<button type="button" class="sb-key ${extraClass}" data-sb-key="${action}" title="${escapeHtml(title)}">${label}</button>`;
+  `<button type="button" class="wbs-key sb-key ${extraClass}" data-sb-key="${action}" title="${escapeHtml(title)}">${label}</button>`;
 
 /** Gives the M752S-C GAME CLOCK controller. */
 function clockControllerHtml(): string {
@@ -190,25 +190,23 @@ function clockControllerHtml(): string {
       <label class="sb-field">SET<input type="text" inputmode="numeric" maxlength="5" value="20:00" data-sb-input="clock-set" aria-label="Set the game clock, minutes:seconds"/></label>
       ${key('clock-set', 'SET', 'Set the game clock to the time typed')}
     </div>
+    <div class="sb-row"><span class="sb-row-name">PERIOD</span>${key('period--1', '−', 'PERIOD: back one')}${key('period-1', '+', 'PERIOD: the next')}
+      <div class="sb-led sb-small" data-sb-game="period" data-sb-width="1">${ledText('1', 1)}</div>
+      ${key('horn', 'HORN', 'Sound the horn (1.1 s)', 'sb-horn-key')}<i class="sb-horn-lamp" data-sb-game-horn></i></div>
     <div class="wbs-mod-does">GAME CLOCK</div>
   </section>`;
 }
 
-/** Gives one team's score row of the SCORE controller. */
-const scoreRow = (team: 'home' | 'visitor'): string =>
-  `<div class="sb-row"><span class="sb-row-name">${team === 'home' ? 'HOME' : 'VISITOR'}</span>
-    ${key(`${team}--1`, '−1', `${team.toUpperCase()}: one goal off`)}${key(`${team}-1`, '+1', `${team.toUpperCase()}: one goal`)}${key(`${team}-2`, '+2', `${team.toUpperCase()}: two`)}${key(`${team}-3`, '+3', `${team.toUpperCase()}: three`)}
-    <div class="sb-led sb-small" data-sb-game="${team}" data-sb-width="2">${ledText('00', 2)}</div></div>`;
-
-/** Gives the M752S-G SCORE controller: the scores, the period and the horn. */
-function scoreControllerHtml(): string {
-  return `<section class="wbs-mod sb-mod sb-control" data-rack-units="2" style="--rack-units:2" data-card="Scoreboard Score" aria-label="M752S-G Score" title="M752S-G: the scores, the period and the horn (each sent as its own stream)">
-    ${top('M752S-G')}
-    <div class="sb-rows">
-      ${scoreRow('home')}${scoreRow('visitor')}
-      <div class="sb-row"><span class="sb-row-name">PERIOD</span>${key('period--1', '−', 'PERIOD: back one')}${key('period-1', '+', 'PERIOD: the next')}
-        <div class="sb-led sb-small" data-sb-game="period" data-sb-width="1">${ledText('1', 1)}</div></div>
-      <div class="sb-row">${key('horn', 'HORN', 'Sound the horn (1.1 s)', 'sb-horn-key')}<i class="sb-horn-lamp" data-sb-game-horn></i></div>
+/** Gives the HOME SCORE or the VISITOR SCORE controller: one team, big digits and big keys (user, 2026-12-23:
+ *  "home score and visitor score should be two modules with bigger buttons"). */
+function scoreControllerHtml(team: 'home' | 'visitor'): string {
+  const name = team === 'home' ? 'HOME' : 'VISITOR', model = team === 'home' ? 'M752S-GH' : 'M752S-GV';
+  return `<section class="wbs-mod sb-mod sb-control sb-score sb-${team}" data-rack-units="2" style="--rack-units:2" data-card="Scoreboard ${team === 'home' ? 'Home' : 'Visitor'} Score" aria-label="${model} ${name} Score" title="${model}: the ${name} score (sent as its own stream)">
+    ${top(model)}
+    <span class="sb-heading">${name}</span>
+    <div class="sb-screen"><div class="sb-led" data-sb-game="${team}" data-sb-width="2">${ledText('00', 2)}</div></div>
+    <div class="sb-big-keys">
+      ${key(`${team}-1`, '+1', `${name}: one goal`)}${key(`${team}-2`, '+2', `${name}: two`)}${key(`${team}-3`, '+3', `${name}: three`)}${key(`${team}--1`, '−1', `${name}: one goal off`)}
     </div>
     <div class="wbs-mod-does">SCORE</div>
   </section>`;
@@ -222,31 +220,25 @@ const penaltyRow = (id: string, row: number): string =>
     ${key(`${id}-2:00`, '2:00', 'A minor: 2:00')}${key(`${id}-5:00`, '5:00', 'A major: 5:00')}${key(`${id}-on`, 'ON', 'Put the penalty on the board: it runs with the game clock', 'sb-on')}${key(`${id}-clear`, 'CLR', 'Take the penalty off', 'sb-clear')}
     <span class="sb-left" data-sb-left="${id}"></span></div>`;
 
-/** Gives one team's half of the PENALTIES module: its two rows and its waiting line. */
-const penaltiesSideHtml = (team: 'home' | 'visitor'): string => {
-  const name = team === 'home' ? 'HOME' : 'VISITOR';
-  return `<div class="sb-rows sb-penalty-side sb-${team}" data-sb-side="${team}"><span class="sb-heading">${name}</span>
-    ${penaltyRow(`${team}-penalty-1`, 1)}${penaltyRow(`${team}-penalty-2`, 2)}
-    <div class="sb-row sb-wait-row">${key(`${team}-wait`, 'WAIT', `${name}: a third penalty waits here and goes on when PEN 1 or PEN 2 ends (it takes the number and time typed in PEN 1)`, 'sb-wait')}
-      <span class="sb-waiting" data-sb-waiting="${team}"></span></div></div>`;
-};
-
 /**
- * Gives the S751 PENALTIES controller: HOME and VISITOR in one module, side by side (user, 2026-12-21: "i want to see
- * the penalties reduced to one module"; it was M752S-H and M752S-V). Each side has PEN 1 and PEN 2 and a waiting line
- * for stacked penalties: when a side's row ends, the first waiting penalty goes on in it.
+ * Gives the S751 PENALTIES controller of one team: PEN 1, PEN 2 and a waiting line for stacked penalties: when a row
+ * ends, the first waiting penalty goes on in it. HOME and VISITOR are two modules (user, 2026-12-23).
  */
-function penaltiesControllerHtml(): string {
-  return `<section class="wbs-mod sb-mod sb-control sb-penalties" data-rack-units="2" style="--rack-units:2" data-card="Scoreboard Penalties" aria-label="S751 Penalties" title="S751: the home and visitor penalties in one module; they run with the game clock (each sent as its own stream)">
-    ${top('S751')}
-    <div class="sb-penalty-sides">${penaltiesSideHtml('home')}${penaltiesSideHtml('visitor')}</div>
+function penaltiesControllerHtml(team: 'home' | 'visitor'): string {
+  const name = team === 'home' ? 'HOME' : 'VISITOR', model = team === 'home' ? 'S751-H' : 'S751-V';
+  return `<section class="wbs-mod sb-mod sb-control sb-penalties sb-${team}" data-rack-units="2" style="--rack-units:2" data-card="Scoreboard ${team === 'home' ? 'Home' : 'Visitor'} Penalties" aria-label="${model} ${name} Penalties" title="${model}: the ${name} penalties; they run with the game clock (each sent as its own stream)">
+    ${top(model)}
+    <div class="sb-rows" data-sb-side="${team}"><span class="sb-heading">${name}</span>
+      ${penaltyRow(`${team}-penalty-1`, 1)}${penaltyRow(`${team}-penalty-2`, 2)}
+      <div class="sb-row sb-wait-row">${key(`${team}-wait`, 'WAIT', `${name}: a third penalty waits here and goes on when PEN 1 or PEN 2 ends (it takes the number and time typed in PEN 1)`, 'sb-wait')}
+        <span class="sb-waiting" data-sb-waiting="${team}"></span></div></div>
     <div class="wbs-mod-does">PENALTIES</div>
   </section>`;
 }
 
 /** Gives every module of the scoreboard, in the rack's order: the board, then its controllers. */
 export function scoreboardModulesHtml(): string {
-  return `${boardHtml()}${clockControllerHtml()}${scoreControllerHtml()}${penaltiesControllerHtml()}`;
+  return `${boardHtml()}${clockControllerHtml()}${scoreControllerHtml('home')}${scoreControllerHtml('visitor')}${penaltiesControllerHtml('home')}${penaltiesControllerHtml('visitor')}`;
 }
 
 /** One penalty waiting for a free row: the player's number and the time. */

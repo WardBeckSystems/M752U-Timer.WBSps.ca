@@ -1,5 +1,5 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/* The arena SCOREBOARD (M752S) and its controllers (M752S-C, -G, -H, -V): scoreboard.ts. The board is a painted blue
+/* The arena SCOREBOARD (M752S) and its controllers (M752S-C, -GH, -GV, S751-H, -V): scoreboard.ts. The board is a painted blue
    enamel cabinet with red LED digits (their dark segments show), amber penalty times and black placards; a part with
    no stream is dark. */
 
@@ -65,21 +65,18 @@
 .sb-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .sb-row-name, .sb-heading { font: 700 9px/1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); letter-spacing: 0.08em; min-width: 46px; }
 .sb-heading { margin-bottom: 2px; }
-.sb-home .sb-heading { color: #9cc0e6; }
-.sb-visitor .sb-heading { color: #f3a0a0; }
-.sb-key {
-  min-height: 22px; padding: 2px 6px; border: 1px solid #000; border-radius: 2px; cursor: pointer; color: #f2f3f3;
-  font: 700 9px/1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); letter-spacing: 0.05em;
-  background: linear-gradient(180deg, #4a4e55 0%, #2f3237 100%); box-shadow: 0 1.5px 0 #000, 0 2.5px 3px rgba(0, 0, 0, 0.6);
-}
-.sb-key:active { transform: translateY(1px); box-shadow: 0 0.5px 0 #000, inset 0 1px 2px rgba(0, 0, 0, 0.7); }
-.sb-key:focus-visible { outline: 2px solid #38bdf8; outline-offset: 1px; }
-.sb-key.sb-go { background: linear-gradient(180deg, #11a36a 0%, #08714a 100%); }
-.sb-key.sb-go.sb-running { background: linear-gradient(180deg, #d23a2f 0%, #8f1f18 100%); }
-.sb-key.sb-on { background: linear-gradient(180deg, #11865a 0%, #075a3b 100%); }
-.sb-key.sb-on.sb-lit { box-shadow: 0 0 0 2px #36d399, 0 0 8px rgba(54, 211, 153, 0.7); }
-.sb-key.sb-clear { background: linear-gradient(180deg, #8f2a2a 0%, #5c1616 100%); }
-.sb-key.sb-horn-key { background: linear-gradient(180deg, #e2b247 0%, #a77a18 100%); color: #1b1407; min-width: 70px; }
+/* The keys are the theme's key caps (wbs-key); only the state colours are the scoreboard's. */
+.sb-mod .sb-key { min-height: 26px; padding: 2px 8px; cursor: pointer; }
+.sb-mod .sb-key.sb-go { box-shadow: inset 0 -3px 0 #11a36a; }
+.sb-mod .sb-key.sb-go.sb-running { box-shadow: inset 0 -3px 0 #d23a2f; }
+.sb-mod .sb-key.sb-on.sb-lit { box-shadow: 0 0 0 2px #36d399, 0 0 8px rgba(54, 211, 153, 0.7); }
+.sb-mod .sb-key.sb-clear { box-shadow: inset 0 -3px 0 #b33434; }
+.sb-mod .sb-key.sb-horn-key { box-shadow: inset 0 -3px 0 #e2b247; min-width: 70px; }
+/* HOME SCORE and VISITOR SCORE: big digits, big keys. */
+.sb-score .sb-screen .sb-led svg.sb-digit { flex-basis: 64px; width: 64px; }
+.sb-big-keys { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 8px; }
+.sb-mod .sb-big-keys .sb-key { min-height: 56px; font-size: 22px; }
+.sb-score .sb-heading, .sb-penalties .sb-heading { text-align: center; font-size: 13px; color: var(--wbs-ink, #e8e9e4); }
 .sb-field { display: flex; align-items: center; gap: 4px; font: 700 9px/1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); }
 .sb-mod input {
   width: 46px; min-width: 0; padding: 3px 4px; border-radius: 2px; border: 1px solid #000; background: #0d0f12; color: #f2f3f3;
@@ -109,8 +106,5 @@
 /* ── S751 PENALTIES (scoreboard.ts penaltiesControllerHtml): HOME and VISITOR side by side in one module, each with its
    waiting line for stacked penalties ── */
 .sb-penalties { min-width: 0; }
-.sb-penalty-sides { display: flex; gap: 8px; flex: 1 1 auto; min-height: 0; }
-.sb-penalty-side { flex: 1 1 0; min-width: 0; }
-.sb-penalty-side.sb-visitor { border-left: 1px solid rgba(0, 0, 0, 0.55); padding-left: 8px; }
-.sb-key.sb-wait { background: linear-gradient(180deg, #b0781a 0%, #74500f 100%); }
+.sb-mod.sb-penalties .sb-key { min-height: 38px; min-width: 44px; font-size: 12px; }
 .sb-waiting { font: 700 9px/1 ui-monospace, monospace; color: var(--sb-amber); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
