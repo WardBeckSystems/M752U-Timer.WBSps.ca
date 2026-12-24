@@ -96,10 +96,6 @@
 .og-screen svg { display: block; width: 100%; height: auto; }
 .og-picture { gap: 6px; }
 .og-label { font: 700 0.62rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.14em; text-align: center; color: var(--wbs-legend, #e5e7eb); }
-.og-scoreboard .sb-cabinet { padding: 6px; gap: 5px; }
-.og-scoreboard .sb-clock .sb-led svg.sb-digit { flex-basis: 34px; width: 34px; }
-.og-scoreboard .sb-led svg.sb-digit { flex-basis: 22px; width: 22px; }
-.og-scoreboard .sb-small svg.sb-digit { flex-basis: 11px; width: 11px; }
 /* The host of the OBS bucket's own modules (Ward-Beck-OBS-Plugin/web/index.ts) takes no box either. */
 .obs-host { display: contents; }
 
@@ -108,3 +104,17 @@
 .sb-penalties { min-width: 0; }
 .sb-mod.sb-penalties .sb-key { min-height: 38px; min-width: 44px; font-size: 12px; }
 .sb-waiting { font: 700 9px/1 ui-monospace, monospace; color: var(--sb-amber); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the OBS board fills its module (user, 2026-12-24: "this can be larger"): every digit a part of the cabinet's size */
+.og-scoreboard .sb-cabinet { padding: 8px; gap: 2cqh; justify-content: space-evenly; flex: 1 1 auto; min-height: 0; container-type: size; }
+.og-scoreboard .sb-clock { width: 92%; }
+.og-scoreboard .sb-clock .sb-led svg.sb-digit { flex-basis: min(15cqw, 11cqh); width: min(15cqw, 11cqh); }
+.og-scoreboard .sb-teams { flex: 0 0 auto; gap: 2cqw; }
+.og-scoreboard .sb-team, .og-scoreboard .sb-middle { gap: 1.8cqh; }
+.og-scoreboard .sb-led svg.sb-digit { flex-basis: min(9.5cqw, 7cqh); width: min(9.5cqw, 7cqh); }
+.og-scoreboard .sb-small svg.sb-digit { flex-basis: min(3.8cqw, 3cqh); width: min(3.8cqw, 3cqh); }
+.og-scoreboard .sb-placard { font-size: min(3cqw, 2.4cqh); }
+/* the CLOCK and its elements: six screens in one column, none taller than its share */
+.og-clock .og-picture { justify-content: space-evenly; gap: 2px; container-type: size; }
+.og-clock .og-screen { padding: 3px 6px; }
+.og-clock .og-screen svg { max-height: 7.5cqh; }
+.og-element { cursor: pointer; display: flex; flex-direction: column; gap: 2px; }

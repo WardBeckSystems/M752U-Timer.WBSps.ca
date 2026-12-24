@@ -4,7 +4,7 @@
  * 2026-12-21: "each could be a module... lots of space"; before, one M830S with a picker):
  *
  *   M830T  OBS COUNTER     the counts of timer A and timer B, as the TIMER rack shows them
- *   M830K  OBS CLOCK       the time of day, hours:minutes:seconds
+ *   M830K  OBS CLOCK       the time of day, hours:minutes:seconds, then the PERIOD, each score and its penalties below it, each an element of its own
  *   M830S  OBS SCOREBOARD  the arena board, each part from the stream it takes (scoreboard.ts)
  *
  * They draw what the main tab draws, from the same clients (timer.ts, scoreboard.ts), so the two never disagree.
@@ -15,10 +15,13 @@ import './scoreboard.css';
 import { dotNameSvg } from '../../src/views/xtm/lib/dot-name';
 import { shownFrames } from '../../src/modules/visible-loop';
 import { timer } from './timer';
-import { boardCabinetHtml, paintBoard, pickStream, scoreboard } from './scoreboard';
+import { boardCabinetHtml, paintBoard, PART_NAMES, pickStream, scoreboard } from './scoreboard';
 
 /** The columns of the dot screens of the COUNTER and the CLOCK. */
 const COLUMNS = 12;
+
+/** The parts of the board that the CLOCK carries as elements (user, 2026-12-24: "the penalty number and period numbers can be with it as elements"). */
+const ELEMENT_PARTS = ['period', 'home', 'home-penalty-1', 'home-penalty-2', 'visitor', 'visitor-penalty-1', 'visitor-penalty-2'];
 
 /** Gives the time of day as hours:minutes:seconds. */
 const timeOfDay = (): string => new Date().toLocaleTimeString('en-GB', { hour12: false });
@@ -34,6 +37,17 @@ const graphicModule = (model: string, units: number, kind: string, name: string,
 /** A dot screen of the COUNTER or the CLOCK, with the word over it. */
 const screenHtml = (source: string, label: string): string => `<div class="og-label">${label}</div><div class="og-screen" data-og-screen="${source}"></div>`;
 
+/** A dot screen of one part of the board; a touch picks its stream, as on the SCOREBOARD. */
+const elementHtml = (part: string): string => `<div class="og-element" data-sb-part="${part}" role="button" tabindex="0" title="${PART_NAMES[part]}: touch to pick the stream it takes">${screenHtml(part, PART_NAMES[part]!)}</div>`;
+
+/** Gives what the screen of `part` shows: its value, with the player number before a penalty's time; dashes with no stream. */
+function partText(part: string): string {
+  const heard = scoreboard.state.heard[part];
+  if (!heard?.fresh) return '--';
+  if (!part.includes('penalty')) return heard.value;
+  return heard.on ? `${heard.player} ${heard.value}` : '';
+}
+
 /** The OBS graphic modules: draws them into `element` (a bay of its own) and keeps them live. */
 export class ObsGraphicBridge {
   constructor(private element: HTMLElement) {}
@@ -41,7 +55,7 @@ export class ObsGraphicBridge {
   /** Draws the modules and starts the clients they need. Why: ObsView calls it once. */
   build(): this {
     this.element.innerHTML = graphicModule('M830T', 3, 'counter', 'OBS Counter', screenHtml('0', 'TIMER A') + screenHtml('1', 'TIMER B'), 'the counts of timer A and timer B, for OBS')
-      + graphicModule('M830K', 3, 'clock', 'OBS Clock', screenHtml('clock', 'TIME OF DAY'), 'the time of day, for OBS')
+      + graphicModule('M830K', 3, 'clock', 'OBS Clock', screenHtml('clock', 'TIME OF DAY') + ELEMENT_PARTS.map(elementHtml).join(''), 'the time of day, the period, the scores and the penalties, for OBS')
       + graphicModule('M830S', 4, 'scoreboard', 'OBS Scoreboard', boardCabinetHtml(), 'the arena scoreboard, each part from its stream, for OBS');
     timer.watch(this.element);
     scoreboard.watch(this.element);
@@ -61,7 +75,7 @@ export class ObsGraphicBridge {
   private paint(): void {
     this.element.querySelectorAll<HTMLElement>('[data-og-screen]').forEach((screen) => {
       const source = screen.dataset.ogScreen!;
-      const text = source === 'clock' ? timeOfDay() : timer.online ? timer.display(Number(source)) : 'NO TAP';
+      const text = source === 'clock' ? timeOfDay() : ELEMENT_PARTS.includes(source) ? partText(source) : timer.online ? timer.display(Number(source)) : 'NO TAP';
       if (screen.title === text) return;
       screen.title = text;
       screen.innerHTML = dotNameSvg(text, COLUMNS, 'red', 'right');
