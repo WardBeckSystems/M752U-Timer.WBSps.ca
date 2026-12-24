@@ -9,7 +9,7 @@ import { tapBase } from '../../../src/core/tap-base';
 import { SPORTS } from './profiles';
 import { clockNow, gamesMade, onSportsChange, type Game } from './game';
 
-/** How often the games are told again. Why: a Tap started after the page, or started again, learns them. */
+/** How often the games are told again. Why: a Tap started after the page, or started again, learns them, and keeps them. */
 const AGAIN_MILLISECONDS = 5000;
 
 /** Sends one POST /api/sports/outputs. Without the Tap there are no outputs, and the page works on. */
@@ -33,13 +33,28 @@ const told = (game: Game): object => {
 /** Tells the Tap every game. */
 const tellGames = (): void => { void send({ games: gamesMade().map(told) }); };
 
+/**
+ * Calls `call` every `milliseconds`, timed by a worker of its own, or by the page where no worker can be made.
+ *
+ * Why: a browser slows a hidden tab's own timers to as little as once a minute, and the Tap removes a game not told for
+ * 30 seconds (Ward-Beck-Audio-Tap#100). A worker's timer is not slowed so.
+ */
+const every = (milliseconds: number, call: () => void): void => {
+  try {
+    const script = URL.createObjectURL(new Blob([`setInterval(() => postMessage(null), ${milliseconds});`], { type: 'text/javascript' }));
+    new Worker(script).onmessage = call;
+  } catch {
+    window.setInterval(call, milliseconds);
+  }
+};
+
 let publishing = false;
 /** Starts telling the Tap the games: now, on each change and every few seconds. A second call does nothing. */
 export function publishSports(): void {
   if (publishing) return;
   publishing = true;
   onSportsChange(tellGames);
-  window.setInterval(tellGames, AGAIN_MILLISECONDS);
+  every(AGAIN_MILLISECONDS, tellGames);
   tellGames();
 }
 
