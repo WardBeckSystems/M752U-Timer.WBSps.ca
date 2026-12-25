@@ -18,6 +18,8 @@ import {
 } from './game';
 import { clockText } from './game';
 import { boardHtml, contestants, controllerHtml, controllerState, crewRoomsHtml, gameRackHtml, gameTabsHtml, judgesResult, penaltiesHtml } from './faces';
+import { setCrewName } from '../../../src/core/crew';
+import { onPlacement, placementPicked } from '../../../src/modules/venue/current';
 import { addPoints, countShutOffClick, gameId, quizOf, shutOffClicks } from './game';
 import { publishSports, publishSound } from './outputs';
 
@@ -139,6 +141,7 @@ function press(button: HTMLElement): void {
     case 'lock': sportsEvent.lock = !sportsEvent.lock; return saveSports();
     case 'collection': sportsEvent.collection = !sportsEvent.collection; return saveSports();
     case 'venue': controllerState.venue = value as Venue; return saveSports();
+    case 'production': { try { localStorage.setItem('xtm.placement.v1', value); } catch { /* a private window */ } placementPicked(); return saveSports(); }
     case 'monitor': { const room = roomsOf(controllerState.venue); room.monitorDecibels = value === '0' ? 0 : Math.max(-40, Math.min(12, room.monitorDecibels + Number(value))); return saveSports(); }
     case 'assign': {
       const venue = controllerState.venue;
@@ -380,8 +383,8 @@ function fakeKey(action: string, value = ''): HTMLElement {
 function typed(field: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement): void {
   const game = shownGame();
   const [what, id] = (field.dataset.spInput ?? '').split(':') as [string, string | undefined];
-  // a seat of the crew rooms belongs to the place, not to a game
-  if (what === 'seat' && id) { const room = roomsOf(controllerState.venue); const name = field.value.toUpperCase().trim(); if (name) room.seats[id] = name; else delete room.seats[id]; return saveSports(); }
+  // a seat of the crew rooms belongs to the one crew, not to a game
+  if (what === 'seat' && id) { setCrewName(id, field.value.toUpperCase().trim()); return saveSports(); }
   if (!game || what === 'clock-set') return;
   // the quiz: the clue open, the categories, the cue points
   const open = game.clue ? game.clues?.[game.clue[0]]?.rows[game.clue[1]] : undefined;
@@ -459,7 +462,10 @@ export class CrewView {
   constructor(private readonly stage: HTMLElement) {}
   build(): this {
     this.stage.classList.add('sp-stage');
-    wire(this.stage, () => `<div class="wbs-bay sp-bay">${crewRoomsHtml(controllerState.venue)}</div>`);
+    wire(this.stage, () => `<div class="wbs-bay sp-bay">${crewRoomsHtml()}</div>`);
+    // another venue in PLACEMENT is another production: the same crew is drawn under its name
+    onPlacement(saveSports);
+    window.addEventListener('xtm-pick', () => setTimeout(saveSports, 0));
     return this;
   }
 }
