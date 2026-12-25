@@ -96,7 +96,7 @@ export function controllerHtml(): string {
 /** Gives one control room of a production: its three rows of four positions, each a mnemonic and the name on its tape (src/core/crew.ts). */
 function roomHtml(room: CrewGroup['room'], production: Production): string {
   const names = crewNames();
-  return crewGroups().filter((crewGroup) => crewGroup.room === room).map((crewGroup) => `<div class="sp-room-row" data-crew-group="${crewGroup.name}"><span class="sp-legend">${crewGroup.row.toUpperCase()}</span>${ROOM_ORDER.map((place) => {
+  return crewGroups().filter((crewGroup) => crewGroup.room === room).map((crewGroup) => `<div class="sp-room-row" data-crew-group="${escapeHtml(crewGroup.name)}"><span class="sp-legend">${escapeHtml(crewGroup.row.toUpperCase())}</span>${ROOM_ORDER.map((place) => {
     const position = crewGroup.positions[place - 1]!;
     return `<label class="sp-seat" title="${escapeHtml(`${production.name} · group ${crewGroup.name} · ${position.title || 'SPARE'}`)}"><span class="sp-seat-title">${escapeHtml(position.mnemonic || '----')}</span>
       <input type="text" class="sp-tape" maxlength="20" data-sp-input="seat:${position.seat}" value="${escapeHtml(names[position.seat] ?? '')}" placeholder="${escapeHtml(position.title || 'SPARE')}" aria-label="${escapeHtml(`${position.title || 'Spare'} ${crewGroup.name}`)}"/></label>`;
@@ -106,8 +106,8 @@ function roomHtml(room: CrewGroup['room'], production: Production): string {
 /** Gives S757 PRODUCTIONS: the productions, the one chosen in PLACEMENT open with the crew's groups. A push chooses one. */
 function productionsHtml(chosen: Production): string {
   const names = crewNames();
-  const groups = crewGroups().map((crewGroup) => `<div class="sp-crew-group"><span>${escapeHtml(chosen.name)} · ${crewGroup.name}</span>${crewGroup.positions.filter((position) => position.title).map((position) =>
-    `<i title="${escapeHtml(`${position.title}: ${names[position.seat] ?? 'nobody'}`)}">${position.mnemonic}${names[position.seat] ? `<b class="sp-tape">${escapeHtml(names[position.seat]!)}</b>` : ''}</i>`).join('')}</div>`).join('');
+  const groups = crewGroups().map((crewGroup) => `<div class="sp-crew-group"><span>${escapeHtml(chosen.name)} · ${escapeHtml(crewGroup.name)}</span>${crewGroup.positions.filter((position) => position.title).map((position) =>
+    `<i title="${escapeHtml(`${position.title}: ${names[position.seat] ?? 'nobody'}`)}">${escapeHtml(position.mnemonic)}${names[position.seat] ? `<b class="sp-tape">${escapeHtml(names[position.seat]!)}</b>` : ''}</i>`).join('')}</div>`).join('');
   // the eight venues, and the field of SPORTS or PLACES when that is the pick
   const listed: [string, string][] = CREW_PLACES.some(([place]) => place === chosen.key) ? CREW_PLACES : [[chosen.key, chosen.name], ...CREW_PLACES];
   const productions = listed.map(([place, name]) => `<div class="sp-production">${key('production', name, `${name}: choose this venue in PLACEMENT`, { value: place, lit: place === chosen.key })}${place === chosen.key ? groups : ''}</div>`).join('');
