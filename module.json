@@ -526,10 +526,38 @@
         "out": "data"
       },
       "guide": [
-        "TYPE a row's name, or a seat's mnemonic, title and name.",
-        "PUSH ◀ or ▶ to move a seat in its row.",
+        "TYPE each seat's mnemonic, title and name.",
+        "PUSH ◀ or ▶ to move a seat.",
         "PUSH ADD ROW or REMOVE.",
-        "PUSH BUILT-IN ROWS to undo the rows."
+        "PUSH BUILT-IN ROWS to undo the rows.",
+        "WATCH the rows change."
+      ]
+    },
+    {
+      "model": "S757",
+      "name": "Productions",
+      "foot": "PRODUCTIONS · CREW",
+      "does": "THE VENUES AND THE CREW OF THE ONE CHOSEN",
+      "view": "crew",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PUSH a venue to choose it.",
+        "TYPE each name on the S773.",
+        "WATCH the names on the crew rows."
       ]
     },
     {
@@ -1013,10 +1041,10 @@
         "out": "data"
       },
       "guide": [
-        "PICK a venue, then PUSH a show on S750-1.",
+        "PICK a venue; PUSH a show, S750-1.",
         "PUSH START: the segment clock runs.",
         "PUSH + for the next segment.",
-        "NAME the guests on the sheet.",
+        "TYPE the guests on the sheet.",
         "WATCH the board."
       ]
     },
