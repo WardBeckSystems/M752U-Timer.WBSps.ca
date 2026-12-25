@@ -13,14 +13,16 @@ import './sports.css';
 import { ShownTimer } from '../../../src/modules/visible-loop';
 import { SPORTS, type Venue } from './profiles';
 import {
-  assignSport, clockNow, gamesMade, onSportsChange, penalize, personOf, proposeTriggers, record, saveSports, score, setClock, setShotClock,
-  roomsOf, shownGame, sportsEvent, tallyPerson, tick, toggleClock, unassignSport, type Game, type Person,
+  clockNow, declareShow, endShow, setVenue, showInSlot, titleRefusal, userVenue, gamesMade, onSportsChange, penalize, personOf, proposeTriggers, record, saveSports, score, setClock, setShotClock,
+  roomsOf, shownGame, sportsEvent, tallyPerson, tick, toggleClock, type Game, type Person,
 } from './game';
 import { clockText } from './game';
-import { boardHtml, contestants, controllerHtml, controllerState, crewRoomsHtml, gameRackHtml, gameTabsHtml, judgesResult, penaltiesHtml } from './faces';
+import { boardHtml, contestants, controllerHtml, controllerState, crewRoomsHtml, gameRackHtml, showHeaderHtml, judgesResult, penaltiesHtml } from './faces';
 import { addCrewGroup, crewGroups, moveCrewPosition, removeCrewGroup, resetCrewGroups, setCrewGroup, setCrewName, setCrewPosition } from '../../../src/core/crew';
 import { onPlacement, placementPicked } from '../../../src/modules/venue/current';
-import { addPoints, countShutOffClick, gameId, quizOf, shutOffClicks } from './game';
+import { addPoints, countShutOffClick, quizOf, shutOffClicks } from './game';
+import { loadConsole, saveConsole } from '../../../src/core/placement-console';
+import { placeOfShow } from '../../../src/core/shows';
 import { publishSports, publishSound } from './outputs';
 
 /** How long the clicks that shut a show off count, in seconds. Why: a click long ago is no part of this one. */
@@ -150,27 +152,44 @@ function press(button: HTMLElement): void {
     case 'crew-remove': removeCrewGroup(Number(value)); return saveSports();
     case 'crew-reset': resetCrewGroups(); return saveSports();
     case 'crew-move': { const [groupNumber, place, step] = value.split('.').map(Number) as [number, number, number]; moveCrewPosition(groupNumber, place, step); return saveSports(); }
-    case 'venue': controllerState.venue = value as Venue; return saveSports();
+    case 'venue': {
+      controllerState.venue = value as Venue;
+      try { localStorage.setItem('xtm.placement.v1', value); } catch { /* a private window */ }
+      placementPicked();
+      return setVenue(value as Venue);
+    }
     case 'production': { try { localStorage.setItem('xtm.placement.v1', value); } catch { /* a private window */ } placementPicked(); return saveSports(); }
     case 'monitor': { const room = roomsOf(controllerState.venue); room.monitorDecibels = value === '0' ? 0 : Math.max(-40, Math.min(12, room.monitorDecibels + Number(value))); return saveSports(); }
     case 'assign': {
-      const venue = controllerState.venue;
-      if ((sportsEvent.assignments[venue] ?? []).includes(value)) {
-        if (sportsEvent.lock) return refuse(button, undefined, 'UNASSIGN');
-        // the sport has its show now: it takes several clicks, close together, to shut it off (user, 2026-12-21)
-        const showKey = `${venue}:${value}`;
-        window.clearTimeout(shutOffTimers.get(showKey));
-        if (countShutOffClick(showKey)) return unassignSport(venue, value);
-        shutOffTimers.set(showKey, window.setTimeout(() => { shutOffClicks.delete(showKey); saveSports(); }, SHUT_OFF_SECONDS * 1000));
-        // the first look at a show brings it up: its game is the one shown
-        sportsEvent.shown = gameId(venue, value as string);
-        return saveSports();
+      const made = declareShow(userVenue(), value, controllerState.title);
+      controllerState.refusal = typeof made === 'string' ? made : '';
+      if (typeof made !== 'string') {
+        sportsEvent.shown = made.id;
+        controllerState.title = '';
+        // the show's placement is there as soon as it is declared
+        try { localStorage.setItem('xtm.placement.v1', placeOfShow(made.sport, made.venue)); } catch { /* a private window */ }
+        placementPicked();
       }
-      sportsEvent.shown = assignSport(venue, value).id;
+      return saveSports();
+    }
+    case 'end': {
+      window.clearTimeout(shutOffTimers.get(value));
+      if (countShutOffClick(value)) return endShow(value);
+      shutOffTimers.set(value, window.setTimeout(() => { shutOffClicks.delete(value); saveSports(); }, SHUT_OFF_SECONDS * 1000));
       return saveSports();
     }
     case 'show': sportsEvent.shown = value; return saveSports();
-    case 'air': sportsEvent.onAir = sportsEvent.onAir === value ? '' : value; return saveSports();
+    case 'air': {
+      sportsEvent.onAir = sportsEvent.onAir === value ? '' : value;
+      const aired = sportsEvent.games[sportsEvent.onAir];
+      // the placement drives: its map, so its intercom and its crew, and its console setup
+      if (aired) {
+        try { localStorage.setItem('xtm.placement.v1', placeOfShow(aired.sport, aired.venue)); } catch { /* a private window */ }
+        placementPicked();
+        void loadConsole(aired.venue);
+      }
+      return saveSports();
+    }
     case 'horn': soundHorn(); if (game) record(game, 'horn', -1, '', 'HORN'); return;
     case 'start': if (game && !game.running) toggleClock(game); return;
     case 'stop': if (game && game.running) toggleClock(game); return;
@@ -178,6 +197,7 @@ function press(button: HTMLElement): void {
   if (!game) return;
   const profile = SPORTS[game.sport]!;
   switch (action) {
+    case 'console-save': void saveConsole(game.venue).then(saveSports); return;
     case 'clock': return toggleClock(game);
     case 'clock-reset': setClock(game, profile.clockSeconds * 1000); return record(game, 'clock-reset', -1, '', 'CLOCK RESET');
     case 'clock-set': {
@@ -394,6 +414,14 @@ function typed(field: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
   const game = shownGame();
   const [what, id] = (field.dataset.spInput ?? '').split(':') as [string, string | undefined];
   // a seat of the crew rooms belongs to the one crew, not to a game
+  if (what === 'show-title') { controllerState.title = field.value.toUpperCase().trim(); return; }
+  if (what === 'title' && game) {
+    const named = field.value.toUpperCase().trim();
+    const refusal = titleRefusal(game.sport, named, game.id);
+    if (refusal) { field.value = game.title ?? ''; field.setCustomValidity(refusal); field.reportValidity(); field.setCustomValidity(''); return; }
+    game.title = named;
+    return saveSports();
+  }
   if (what === 'seat' && id) { setCrewName(id, field.value.toUpperCase().trim()); return saveSports(); }
   if (what === 'crew' && id) { const [groupNumber, place, name] = id.split('.'); setCrewPosition(Number(groupNumber), Number(place), name as 'mnemonic' | 'title', field.value); return saveSports(); }
   if (what === 'crewgroup' && id) { const [groupNumber, name] = id.split('.'); setCrewGroup(Number(groupNumber), name as 'name' | 'room', field.value); return saveSports(); }
@@ -482,16 +510,26 @@ export class CrewView {
   }
 }
 
-/** The GAME rack: the game picked, its modules; the clocks run while it shows. */
-export class SportsGameView {
+/** A show's own rack, in its own bucket: the show declared in slot `slot`; the clocks run while it shows. */
+export class ShowView {
   private ticker: ShownTimer;
-  constructor(private readonly stage: HTMLElement) {
+  constructor(private readonly stage: HTMLElement, private readonly slot: number) {
     this.ticker = new ShownTimer(250, () => this.step());
+  }
+  /** Makes this rack's show the one its keys act on. */
+  private pick(): void {
+    const game = showInSlot(this.slot);
+    if (game) sportsEvent.shown = game.id;
   }
   build(): this {
     this.stage.classList.add('sp-stage');
     publishSports();
-    wire(this.stage, () => { const game = shownGame(); return `${gameTabsHtml()}${game ? gameRackHtml(game) : ''}`; });
+    // (before the keys' own listeners: a key of this rack acts on this rack's show)
+    for (const type of ['click', 'change', 'keydown']) this.stage.addEventListener(type, () => this.pick(), true);
+    wire(this.stage, () => {
+      const game = showInSlot(this.slot);
+      return game ? `${showHeaderHtml(game)}${gameRackHtml(game)}` : '<div class="sp-tabs"><span class="sp-empty">NO SHOW HERE: DECLARE ONE ON THE S750 SPORTS CONTROLLER (SHOWS → CONTROLLER)</span></div>';
+    });
     this.ticker.watch(this.stage);
     window.addEventListener('keydown', (keyEvent) => this.keyboard(keyEvent));
     return this;
@@ -501,7 +539,7 @@ export class SportsGameView {
    * N wrong, A the answer, B the buzzer, R reset. Only while a quiz shows and no box has the typing.
    */
   private keyboard(keyEvent: KeyboardEvent): void {
-    const game = shownGame();
+    const game = showInSlot(this.slot);
     if (!game || SPORTS[game.sport]!.architecture !== 'quiz' || !this.stage.getClientRects().length || keyEvent.ctrlKey || keyEvent.metaKey || keyEvent.altKey) return;
     const target = keyEvent.target as HTMLElement | null;
     if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
@@ -510,6 +548,7 @@ export class SportsGameView {
     const action = name === ' ' ? 'quiz-arm' : podium ? 'buzz' : ({ y: 'correct', n: 'wrong', a: 'reveal', b: 'buzzer', r: 'quiz-reset' } as Record<string, string>)[name];
     if (!action) return;
     keyEvent.preventDefault();
+    this.pick();
     press(fakeKey(action, podium?.id ?? ''));
   }
   /** Each tenth of a second: runs every game's time; draws the clocks of the game shown. */
@@ -522,7 +561,7 @@ export class SportsGameView {
       if (quizRunning && !game.running && clockNow(game) <= 0) soundHorn(0.8, game);
     }
     if (changed) return saveSports();
-    const game = shownGame();
+    const game = showInSlot(this.slot);
     if (!game?.running) return;
     // the running parts only, four times a second: the board and the penalty times (the rest draws on a key)
     swap(this.stage, '.sp-board', boardHtml(game));

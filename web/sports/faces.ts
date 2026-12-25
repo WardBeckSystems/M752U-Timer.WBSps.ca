@@ -20,9 +20,11 @@
 import { ledText } from '../scoreboard';
 import { maskingTape } from '../../../src/modules/masking-tape';
 import { CLICKS_TO_SHUT_OFF, roomsOf, shutOffClicks } from './game';
+import { userVenue } from './game';
 import { CREW_PLACES, crewEdited, crewGroups, crewNames, productionNow, type CrewGroup, type Production } from '../../../src/core/crew';
 /** Where each position sits on its row, left to right: counted from the middle out, so 3 · 1 · 2 · 4. */
 const ROOM_ORDER = [3, 1, 2, 4];
+import { consoleSaved } from '../../../src/core/placement-console';
 import { ARCHITECTURE_MODELS, ARCHITECTURE_NAMES, CATEGORIES, SPORTS, SPORT_ORDER, VENUES, type SportProfile, type Venue } from './profiles';
 import {
   clockNow, clockText, firedNow, gameId, penaltyNow, personLabel, preciseText, profileOfGame, quizOf, quizPhase, scoreLine, shotClockNow, sportsEvent,
@@ -53,7 +55,7 @@ const VENUE_ICONS: Record<Venue, string> = {
   stage: '🎭', arena: '🏒', stadium: '🏟️', studio: '🎙️', gathering: '👥', audience: '👏', concerthall: '🎻', openfield: '🌾',
 };
 /** The venue whose sports the controller's matrix shows (the one last picked). */
-export const controllerState: { venue: Venue } = { venue: 'arena' };
+export const controllerState: { venue: Venue; title: string; refusal: string } = { venue: userVenue(), title: '', refusal: '' };
 
 // ───────────────────────────────────────── S750 SPORTS CONTROLLER
 
@@ -74,12 +76,15 @@ export function controllerHtml(): string {
   const categoryModules = CATEGORIES.map((category, position) => moduleHtml(`S750-${position + 1}`, category === 'SHOWS' ? 'Shows' : `${category.charAt(0)}${category.slice(1).toLowerCase()} Sports`, 2, category,
     `<div class="sp-column">${SPORT_ORDER
       .filter((sport) => SPORTS[sport]!.category === category)
-      .map((sport) => key('assign', `${escapeHtml(SPORTS[sport]!.name)}${shutOffClicks.has(`${venue}:${sport}`) ? ` <em>${CLICKS_TO_SHUT_OFF - shutOffClicks.get(`${venue}:${sport}`)!} MORE</em>` : ''}`, assigned.has(sport) ? `Shut off the show of ${SPORTS[sport]!.name} in the ${VENUE_NAMES[venue]}: ${CLICKS_TO_SHUT_OFF} clicks (its game and its outputs go)` : `Assign ${SPORTS[sport]!.name} to the ${VENUE_NAMES[venue]}: its game is made`, { value: sport, lit: assigned.has(sport), extraClass: 'sp-chip' }))
+      .map((sport) => key('assign', `${escapeHtml(SPORTS[sport]!.name)}${sportsEvent.games && Object.values(sportsEvent.games).some((game) => game.sport === sport) ? ` <em>${Object.values(sportsEvent.games).filter((game) => game.sport === sport).length}</em>` : ''}`, assigned.has(sport) ? `Shut off the show of ${SPORTS[sport]!.name} in the ${VENUE_NAMES[venue]}: ${CLICKS_TO_SHUT_OFF} clicks (its game and its outputs go)` : `Assign ${SPORTS[sport]!.name} to the ${VENUE_NAMES[venue]}: its game is made`, { value: sport, lit: assigned.has(sport), extraClass: 'sp-chip' }))
       .join('')}</div>`, 'sp-category')).join('');
   const games = Object.values(sportsEvent.games);
-  const gameList = `<div class="sp-row sp-games"><span class="sp-legend">SHOWS</span>${games.length ? games.map((game) =>
-    `<span class="sp-game${game.id === sportsEvent.shown ? ' sp-shown' : ''}">${key('show', `${VENUE_NAMES[game.venue]} · ${escapeHtml(SPORTS[game.sport]!.name)}`, 'Show this game\'s rack', { value: game.id, lit: game.id === sportsEvent.shown })}${key('air', 'ON AIR', 'Put this game on the air: the master keys drive it', { value: game.id, lit: game.id === sportsEvent.onAir, extraClass: 'sp-red' })}</span>`).join('')
-    : '<span class="sp-empty">NONE YET: PICK A VENUE, THEN A SHOW OR A SPORT</span>'}</div>`;
+  // declaring a show: it is in the user's one venue (its console, intercom and crew); a title when another of its type is made
+  const declare = `<div class="sp-row sp-declare"><span class="sp-legend">NEW SHOW</span><span class="sp-small">IN ${VENUE_NAMES[venue]}: ITS CONSOLE, INTERCOM AND CREW</span>
+      <input type="text" maxlength="24" data-sp-input="show-title" value="${escapeHtml(controllerState.title)}" placeholder="TITLE" aria-label="Title of the new show"><span class="sp-small">${controllerState.refusal || 'THEN PUSH ITS TYPE'}</span></div>`;
+  const gameList = `${declare}<div class="sp-row sp-games"><span class="sp-legend">SHOWS</span>${games.length ? games.map((game) =>
+    `<span class="sp-game${game.id === sportsEvent.shown ? ' sp-shown' : ''}">${key('show', escapeHtml(game.label ?? ''), 'Pick this show: the log and the master keys', { value: game.id, lit: game.id === sportsEvent.shown })}${key('air', 'ON AIR', 'Put this show on the air: its placement loads, and the master keys drive it', { value: game.id, lit: game.id === sportsEvent.onAir, extraClass: 'sp-red' })}${key('end', `END${shutOffClicks.has(game.id) ? ` <em>${CLICKS_TO_SHUT_OFF - shutOffClicks.get(game.id)!} MORE</em>` : ''}`, 'End this show: push three times', { value: game.id, guarded: true })}</span>`).join('')
+    : '<span class="sp-empty">NONE YET: PUSH THE TYPE OF A SHOW OR A SPORT</span>'}</div>`;
   const shown = sportsEvent.games[sportsEvent.shown];
   const log = `<div class="sp-log"><span class="sp-legend">EVENT LOG${shown ? ` · ${VENUE_NAMES[shown.venue]} ${escapeHtml(SPORTS[shown.sport]!.name)}` : ''}${sportsEvent.collection ? '' : ' · COLLECTION OFF: NOTHING KEPT'}</span>${
     (shown?.events ?? []).slice(0, 40).map((event) => `<div class="sp-log-row"><span>${new Date(event.at).toTimeString().slice(0, 8)}</span><span>${escapeHtml(event.clock)} P${event.period}</span><span>${escapeHtml(event.kind.toUpperCase())}</span><span>${escapeHtml(event.text)}</span></div>`).join('')}</div>`;
@@ -437,18 +442,22 @@ export function videoWriterHtml(game: Game): string {
     <div class="sp-small sp-honest">THE TAP'S WRITER IS PHASE 6 OF THE PLAN: THIS PICTURE IS WHAT IT WILL WRITE</div></div>`, 'sp-video-mod');
 }
 
-/** Gives the strip above a game's rack: the games made, to switch between them. */
-export function gameTabsHtml(): string {
-  const games = Object.values(sportsEvent.games);
-  if (!games.length) return '<div class="sp-tabs"><span class="sp-empty">NO SHOW YET: ASSIGN A SHOW OR A SPORT TO A VENUE ON THE S750 SPORTS CONTROLLER (SHOWS → CONTROLLER)</span></div>';
-  return `<div class="sp-tabs">${games.map((game) => key('show', `${VENUE_NAMES[game.venue]} · ${escapeHtml(SPORTS[game.sport]!.name)}${game.id === sportsEvent.onAir ? ' ● AIR' : ''}`, 'Show this game', { value: game.id, lit: game.id === sportsEvent.shown })).join('')}</div>`;
+/** Gives the strip above a show's rack: its title, its placement and what the placement drives. */
+export function showHeaderHtml(game: Game): string {
+  const saved = consoleSaved(game.venue);
+  return `<div class="sp-tabs"><span class="sp-legend">${escapeHtml((SPORTS[game.sport]?.name ?? game.sport).toUpperCase())}</span>
+    <input type="text" maxlength="24" data-sp-input="title" value="${escapeHtml(game.title ?? '')}" placeholder="TITLE" aria-label="Title of this show">
+    ${key('console-save', 'SAVE CONSOLE', 'Keep the console as it is set now as the venue\'s setup')}
+    <span class="sp-small">${saved ? `CONSOLE SAVED ${new Date(saved).toTimeString().slice(0, 5)}` : 'NO CONSOLE SAVED'} · VENUE ${VENUE_NAMES[game.venue]}: ITS INTERCOM AND CREW</span>
+    ${key('air', game.id === sportsEvent.onAir ? 'ON AIR ●' : 'ON AIR', 'Put this show on the air: the venue loads its console, intercom and crew', { value: game.id, lit: game.id === sportsEvent.onAir, extraClass: 'sp-red' })}</div>`;
 }
 
 /** Every module of a game's rack, in order: the board, the controllers, the people, the outputs. */
 export function gameRackHtml(game: Game): string {
-  // one bay: the rack (src/app/rack-ratio.ts) flows its modules into rows of ten and pages them; a bay each would be a
-  // page each
-  return `<div class="wbs-bay sp-bay">${boardHtml(game)}${deskHtml(game)}${clueColumnsHtml(game)}${penaltiesHtml(game)}${bankHtml(game)}${sheetHtml(game)}${stripsHtml(game)}${triggersHtml(game)}${videoWriterHtml(game)}</div>`;
+  // two bays, a page of the rack each (src/app/rack-ratio.ts): the score board first, the score controller on the second
+  // page (user, 2026-12-25: "mvoe the score controller to the second page of panels")
+  return `<div class="wbs-bay sp-bay">${boardHtml(game)}${clueColumnsHtml(game)}${penaltiesHtml(game)}</div>`
+    + `<div class="wbs-bay sp-bay" data-rack-break="page">${deskHtml(game)}${bankHtml(game)}${sheetHtml(game)}${stripsHtml(game)}${triggersHtml(game)}${videoWriterHtml(game)}</div>`;
 }
 
 /** Re-exported for the view. */

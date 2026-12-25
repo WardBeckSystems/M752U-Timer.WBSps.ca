@@ -672,7 +672,7 @@
       "model": "S763",
       "name": "Sports Scoreboard",
       "does": "THE GAME'S BOARD: CLOCK, RALLY, BOUT, TIMING, JUDGED OR ENDS",
-      "view": "sportsgame",
+      "view": "show1",
       "archive": null,
       "from": "M752",
       "core": {
@@ -698,7 +698,7 @@
       "model": "S752",
       "name": "Game Desk",
       "does": "CLOCK SPORTS: CLOCK, SCORES, PERIOD, SHOT CLOCK, FOULS, TIME-OUTS",
-      "view": "sportsgame",
+      "view": "show1",
       "archive": null,
       "from": "M752",
       "core": {
@@ -726,7 +726,7 @@
       "model": "S753",
       "name": "Rally Desk",
       "does": "RALLY SPORTS: POINTS, SETS, SERVE, THE UMPIRE'S CALLS",
-      "view": "sportsgame",
+      "view": "show1",
       "archive": null,
       "from": "M752",
       "core": {
@@ -753,7 +753,7 @@
       "model": "S754",
       "name": "Bout Desk",
       "does": "COMBAT SPORTS: ROUND CLOCK, POINTS, WARNINGS, INJURY AND REST CLOCKS",
-      "view": "sportsgame",
+      "view": "show1",
       "archive": null,
       "from": "M752",
       "core": {
@@ -781,7 +781,7 @@
       "model": "S755",
       "name": "Timing Gate",
       "does": "THE INGEST SEATS AND THE FEEDS FROM REMOTES AND SATELLITES OF A PLACE",
-      "view": "sportsgame",
+      "view": "show1",
       "archive": null,
       "from": "M752",
       "core": {
@@ -809,7 +809,7 @@
       "model": "S756",
       "name": "Judges",
       "does": "THE CINEMA SPEAKERS AND PICTURE MONITOR OF THE CONTROL ROOM, WITH ITS LEVEL",
-      "view": "sportsgame",
+      "view": "show1",
       "archive": null,
       "from": "M752",
       "core": {
@@ -836,7 +836,7 @@
       "model": "S757",
       "name": "End Card",
       "does": "END SPORTS: ENDS OR HOLES, HAMMER, PAR AND STROKES",
-      "view": "sportsgame",
+      "view": "show1",
       "archive": null,
       "from": "M752",
       "core": {
@@ -863,7 +863,7 @@
       "model": "S758",
       "name": "8-Key Bank",
       "does": "THE SPORT'S EIGHT KEYS; THE DESTRUCTIVE ONES GUARDED BY PGM LOCK",
-      "view": "sportsgame",
+      "view": "show1",
       "archive": null,
       "from": "M752",
       "core": {
@@ -889,7 +889,7 @@
       "model": "S760",
       "name": "Team Sheet",
       "does": "THE SIDES AND THEIR PEOPLE: NUMBER, NAME, ROLE, PLACE, MICROPHONE",
-      "view": "sportsgame",
+      "view": "show1",
       "archive": null,
       "from": "M752",
       "core": {
@@ -917,7 +917,7 @@
       "model": "S761",
       "name": "Player Strips",
       "does": "ONE STRIP A PERSON: TAPE, MICROPHONE, THEIR SCORE ON THE SCRIBBLE STRIP",
-      "view": "sportsgame",
+      "view": "show1",
       "archive": null,
       "from": "M752",
       "core": {
@@ -943,7 +943,7 @@
       "model": "S770",
       "name": "Triggers",
       "does": "GAME EVENT TO OBS SCENE AND GRAPHIC: OFF, PROPOSED, ARMED",
-      "view": "sportsgame",
+      "view": "show1",
       "archive": null,
       "from": "M752",
       "core": {
@@ -970,7 +970,7 @@
       "model": "S771",
       "name": "Video Writer",
       "does": "THE GAME'S GRAPHIC AS AN MXL VIDEO FLOW FOR OBS",
-      "view": "sportsgame",
+      "view": "show1",
       "archive": null,
       "from": "M752",
       "core": {
@@ -996,7 +996,7 @@
       "model": "S772",
       "name": "Show Desk",
       "does": "A TALK, CALL-IN, INTERVIEW, ENTERTAINMENT OR COMEDY SHOW: SEGMENT CLOCK AND SEGMENTS",
-      "view": "sportsgame",
+      "view": "show1",
       "archive": null,
       "from": "M752",
       "core": {
@@ -1132,7 +1132,7 @@
       "model": "S759",
       "name": "Quiz Desk",
       "does": "THE GAME SHOW: ROUND CLOCK, CUE LAMPS, EIGHT BUZZERS, RIGHT AND WRONG",
-      "view": "sportsgame",
+      "view": "show1",
       "archive": null,
       "from": "M752",
       "core": {
@@ -1160,7 +1160,7 @@
       "model": "S762",
       "name": "Clue Column",
       "does": "ONE CATEGORY OF THE CLUE BOARD: ITS NAME AND FIVE VALUES",
-      "view": "sportsgame",
+      "view": "show1",
       "archive": null,
       "from": "M752",
       "core": {

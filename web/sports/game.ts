@@ -12,6 +12,7 @@
  */
 
 import { SPORTS, type SportProfile, type Venue } from './profiles';
+import { SHOW_SLOTS, SHOWS_EVENT } from '../../../src/core/shows';
 
 /** Where a person is: in play, waiting, out (the sport's own words are in its profile's sheet.places). */
 export type PersonPlace = 0 | 1 | 2;
@@ -84,6 +85,10 @@ export interface Game {
   id: string;
   venue: Venue;
   sport: string;
+  /** The bucket of its own (show1 up), the title that tells it from others of its type ('' : none), and its menu item. */
+  slot?: number;
+  title?: string;
+  label?: string;
   sides: Side[];
   people: Person[];
   period: number;
@@ -138,6 +143,8 @@ export interface Game {
 /** The whole event: the sports assigned to each venue, their games, and the master keys. */
 export interface SportsEvent {
   assignments: Partial<Record<Venue, string[]>>;
+  /** The one venue of this user: every show is in it (user, 2026-12-25: "i think the user should have one venue for now"). */
+  venue?: Venue;
   games: Record<string, Game>;
   /** The game on the air (its id, '' : none). */
   onAir: string;
@@ -190,6 +197,8 @@ const load = (): SportsEvent => {
   return { assignments: {}, games: {}, onAir: '', shown: '', collection: false, lock: true };
 };
 
+/** Nothing was kept in this browser yet. */
+const firstTime = (() => { try { return localStorage.getItem(STORE_KEY) === null; } catch { return false; } })();
 /** The event of this page. */
 export const sportsEvent: SportsEvent = load();
 
@@ -199,8 +208,20 @@ const listeners = new Set<() => void>();
 export function onSportsChange(listener: () => void): () => void { listeners.add(listener); return () => listeners.delete(listener); }
 /** Keeps the event and tells the listeners. Why: every key of every module ends here. */
 export function saveSports(): void {
+  labelShows();
   try { localStorage.setItem(STORE_KEY, JSON.stringify(sportsEvent)); } catch { /* a private window: this page only */ }
   listeners.forEach((listener) => listener());
+  window.dispatchEvent(new Event(SHOWS_EVENT));
+}
+
+/** Gives each show its bucket (the lowest free one) and the name of its menu item. */
+function labelShows(): void {
+  const games = Object.values(sportsEvent.games);
+  const taken = new Set(games.map((game) => game.slot));
+  for (const game of games) {
+    if (!game.slot) { let free = 1; while (taken.has(free)) free++; game.slot = free; taken.add(free); }
+    game.label = `${SPORTS[game.sport]?.name ?? game.sport}${game.title ? ` · ${game.title}` : ''}`.toUpperCase();
+  }
 }
 
 /** The id of a game. */
@@ -251,22 +272,63 @@ function newGame(venue: Venue, sport: string): Game {
   };
 }
 
-/** Assigns `sport` to `venue` and makes its game (once: a second call gives the same game). */
-export function assignSport(venue: Venue, sport: string): Game {
-  const list = (sportsEvent.assignments[venue] ??= []);
-  if (!list.includes(sport)) list.push(sport);
-  const id = gameId(venue, sport);
-  sportsEvent.games[id] ??= newGame(venue, sport);
+/** Keeps the venues' lists of sports as the shows are. */
+function listAssignments(): void {
+  sportsEvent.assignments = {};
+  for (const game of Object.values(sportsEvent.games)) {
+    const list = (sportsEvent.assignments[game.venue] ??= []);
+    if (!list.includes(game.sport)) list.push(game.sport);
+  }
+}
+
+/** Why a show cannot have `title` ('' : it can). Another show of its type makes a title of its own necessary. */
+export function titleRefusal(sport: string, title: string, self = ''): string {
+  const others = Object.values(sportsEvent.games).filter((game) => game.sport === sport && game.id !== self);
+  if (!others.length) return '';
+  if (!title) return 'TITLE IT';
+  return others.some((game) => (game.title ?? '') === title) ? 'TITLE TAKEN' : '';
+}
+
+/**
+ * Declares a show: its type, its placement (which drives the console, the intercom and the crew) and its title. Gives
+ * the show, or the words that say why not. (user, 2026-12-25: "a user can make more than one of the same shows but has
+ * to title them"; "each show that is declared should have a placement decalred for it")
+ */
+export function declareShow(venue: Venue, sport: string, title = ''): Game | string {
+  const named = title.toUpperCase().trim().slice(0, 24);
+  const refusal = titleRefusal(sport, named);
+  if (refusal) return refusal;
+  if (Object.keys(sportsEvent.games).length >= SHOW_SLOTS) return 'END A SHOW FIRST';
+  let id = gameId(venue, sport);
+  for (let again = 2; sportsEvent.games[id]; again++) id = `${gameId(venue, sport)}:${again}`;
+  sportsEvent.games[id] = { ...newGame(venue, sport), id, title: named };
+  listAssignments();
   if (!sportsEvent.shown) sportsEvent.shown = id;
   saveSports();
   return sportsEvent.games[id]!;
 }
 
-/** Takes `sport` off `venue`, and its game with it. */
-export function unassignSport(venue: Venue, sport: string): void {
-  sportsEvent.assignments[venue] = (sportsEvent.assignments[venue] ?? []).filter((assigned) => assigned !== sport);
-  const id = gameId(venue, sport);
+/** Declares `sport` in `venue` once: a second call gives the same show. */
+export function assignSport(venue: Venue, sport: string): Game {
+  const made = Object.values(sportsEvent.games).find((game) => game.venue === venue && game.sport === sport);
+  return made ?? (declareShow(venue, sport, Object.values(sportsEvent.games).some((game) => game.sport === sport) ? venue : '') as Game);
+}
+
+/** The user's venue. */
+export const userVenue = (): Venue => sportsEvent.venue ?? Object.values(sportsEvent.games)[0]?.venue ?? 'arena';
+
+/** Sets the user's venue: every show moves to it. */
+export function setVenue(venue: Venue): void {
+  sportsEvent.venue = venue;
+  for (const game of Object.values(sportsEvent.games)) game.venue = venue;
+  listAssignments();
+  saveSports();
+}
+
+/** Ends a show: its bucket and its menu item go. */
+export function endShow(id: string): void {
   delete sportsEvent.games[id];
+  listAssignments();
   if (sportsEvent.shown === id) sportsEvent.shown = Object.keys(sportsEvent.games)[0] ?? '';
   if (sportsEvent.onAir === id) sportsEvent.onAir = '';
   saveSports();
@@ -274,6 +336,8 @@ export function unassignSport(venue: Venue, sport: string): void {
 
 /** The games made, in the order of the venues, then of the sports assigned. */
 export const gamesMade = (): Game[] => Object.values(sportsEvent.games);
+/** The show in a bucket of its own, if one is declared there. */
+export const showInSlot = (slot: number): Game | undefined => Object.values(sportsEvent.games).find((game) => game.slot === slot);
 /** The game whose rack shows, if any. */
 export const shownGame = (): Game | undefined => sportsEvent.games[sportsEvent.shown];
 
@@ -493,3 +557,8 @@ export function proposeTriggers(game: Game): number {
   saveSports();
   return proposed;
 }
+
+// to start with there is one show, HOCKEY (user, 2026-12-25: "by default HOCKEY is the show")
+if (firstTime) assignSport('arena', 'hockey');
+// shows kept before each had a bucket of its own are given one
+if (Object.values(sportsEvent.games).some((game) => !game.label)) saveSports();
