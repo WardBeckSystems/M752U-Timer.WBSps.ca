@@ -112,3 +112,13 @@
 .u57-mod .u57-pad { flex: 1 1 auto; grid-auto-rows: 1fr; margin-bottom: 4px; }
 .u57-mod .u57-pad .u57-cell { min-height: 0; }
 .u57-mod .u57-pad .u57-cell > .u57-key { flex: 1 1 auto; min-height: 30px; }
+
+/* the crew: the mnemonic is the position, the name is written on a tape (src/core/crew.ts) */
+.sp-tape { background: #e8ddb5 !important; color: #15120a !important; border: 0 !important; border-radius: 1px !important; font-family: 'Permanent Marker', 'Comic Sans MS', cursive; font-weight: 700; }
+.sp-tape::placeholder { color: #8a8062; font-size: 0.7em; }
+.sp-productions { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; min-height: 0; max-height: 100%; }
+.sp-production summary { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.sp-crew-group { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; margin: 3px 0 0 10px; font: 700 9px/1.4 ui-monospace, monospace; color: #9aa3ad; }
+.sp-crew-group > span { flex: 0 0 100%; }
+.sp-crew-group i { font-style: normal; color: #f2c521; background: #08090b; padding: 1px 4px; border-radius: 2px; display: inline-flex; gap: 4px; align-items: center; }
+.sp-crew-group b.sp-tape { padding: 0 4px; }

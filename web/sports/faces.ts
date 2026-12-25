@@ -20,6 +20,9 @@
 import { ledText } from '../scoreboard';
 import { maskingTape } from '../../../src/modules/masking-tape';
 import { CLICKS_TO_SHUT_OFF, roomsOf, shutOffClicks } from './game';
+import { CREW_GROUPS, CREW_PLACES, CREW_PORTS, crewNames, type CrewGroup } from '../../../src/core/crew';
+/** Where each position sits on its row, left to right: counted from the middle out, so 3 · 1 · 2 · 4. */
+const ROOM_ORDER = [3, 1, 2, 4];
 import { ARCHITECTURE_MODELS, ARCHITECTURE_NAMES, CATEGORIES, SPORTS, SPORT_ORDER, VENUES, type SportProfile, type Venue } from './profiles';
 import {
   clockNow, clockText, firedNow, gameId, penaltyNow, personLabel, preciseText, profileOfGame, quizOf, quizPhase, scoreLine, shotClockNow, sportsEvent,
@@ -85,42 +88,25 @@ export function controllerHtml(): string {
 
 // ───────────────────────────────────────── the control rooms
 
-/** The rows of a control room, front to back (user, 2026-12-21: "12 positions across three rows", "call them from middle back"). */
-const ROOM_ROWS = ['front', 'middle', 'back'] as const;
-/** The standard title of each position, row by row, counted from the middle out (the fourth of each row is a spare seat). */
-const ROOM_TITLES: Record<string, Record<(typeof ROOM_ROWS)[number], string[]>> = {
-  main: {
-    // (user, 2026-12-21: "camera position shading": read as a camera shading seat; placed on the spare seat of FRONT)
-    front: ['DIRECTOR', 'SWITCHER', 'GRAPHICS', 'CAMERA SHADING'],
-    middle: ['PRODUCER', 'GRAPHICS', '', ''],
-    back: ['PRODUCER', 'EXECUTIVE', 'DIRECTOR', ''],
-  },
-  replay: {
-    // the replay operators, and the playout systems (user, 2026-12-21: "where they have the replay operators", "this is the playout systems")
-    front: ['REPLAY OPERATOR 1', 'REPLAY OPERATOR 2', 'REPLAY OPERATOR 3', 'REPLAY OPERATOR 4'],
-    middle: ['PLAYOUT 1', 'PLAYOUT 2', 'PLAYOUT 3', 'PLAYOUT 4'],
-    back: ['PRODUCER', 'DIRECTOR', '', ''],
-  },
-  // acquisitions (user, 2026-12-21: "another control room called acquisitions", "ingest, feeds from remote and sats")
-  acquisitions: {
-    front: ['INGEST 1', 'INGEST 2', 'INGEST 3', 'INGEST 4'],
-    middle: ['REMOTE FEED 1', 'REMOTE FEED 2', 'SATELLITE FEED 1', 'SATELLITE FEED 2'],
-    back: ['PRODUCER', 'ENGINEER', '', ''],
-  },
-};
-/** Where each position sits on the row, left to right: counted from the middle out, so 3 · 1 · 2 · 4. */
-const ROOM_ORDER = [3, 1, 2, 4];
-
-/** Gives one control room: its three rows of four positions, each a title and a name written over it. */
-function roomHtml(room: 'main' | 'replay' | 'acquisitions', venue: Venue): string {
+/** Gives one control room: its three rows of four positions, each a mnemonic and the name on its tape (src/core/crew.ts). */
+function roomHtml(room: CrewGroup['room'], venue: Venue): string {
   const state = roomsOf(venue);
-  const rows = ROOM_ROWS.map((row) => `<div class="sp-room-row"><span class="sp-legend">${row.toUpperCase()}</span>${ROOM_ORDER.map((position) => {
-    const title = ROOM_TITLES[room]![row][position - 1]!;
-    const seat = `${room}.${row}.${position}`;
-    return `<label class="sp-seat" title="${escapeHtml(`${VENUE_NAMES[venue]} · ${room.toUpperCase()} · ${row.toUpperCase()} ${position}`)}"><span class="sp-seat-title">${escapeHtml(title || 'SPARE')}</span>
-      <input type="text" maxlength="20" data-sp-input="seat:${seat}" value="${escapeHtml(state.seats[seat] ?? '')}" placeholder="NAME" aria-label="${escapeHtml(`${title || 'Spare'} ${row} ${position}`)}"/></label>`;
+  return CREW_GROUPS.filter((crewGroup) => crewGroup.room === room).map((crewGroup) => `<div class="sp-room-row" data-crew-group="${crewGroup.name}"><span class="sp-legend">${crewGroup.row.toUpperCase()}</span>${ROOM_ORDER.map((place) => {
+    const position = crewGroup.positions[place - 1]!;
+    return `<label class="sp-seat" title="${escapeHtml(`${VENUE_NAMES[venue]} · group ${crewGroup.name} · ${position.title || 'SPARE'}`)}"><span class="sp-seat-title">${escapeHtml(position.mnemonic || '----')}</span>
+      <input type="text" class="sp-tape" maxlength="20" data-sp-input="seat:${position.seat}" value="${escapeHtml(state.seats[position.seat] ?? '')}" placeholder="${escapeHtml(position.title || 'SPARE')}" aria-label="${escapeHtml(`${position.title || 'Spare'} ${crewGroup.name}`)}"/></label>`;
   }).join('')}</div>`).join('');
-  return rows;
+}
+
+/** Gives S757 PRODUCTIONS: each production and its crew, group by group. A production's name shows its rooms. */
+function productionsHtml(shown: Venue): string {
+  const productions = CREW_PLACES.map(([place, name]) => {
+    const names = crewNames(place);
+    const groups = CREW_GROUPS.map((crewGroup) => `<div class="sp-crew-group"><span>${crewGroup.name}</span>${crewGroup.positions.filter((position) => position.title).map((position) =>
+      `<i class="${names[position.seat] ? 'sp-crewed' : ''}" title="${escapeHtml(`${position.title}: ${names[position.seat] ?? 'nobody'}`)}">${position.mnemonic}${names[position.seat] ? `<b class="sp-tape">${escapeHtml(names[position.seat]!)}</b>` : ''}</i>`).join('')}</div>`).join('');
+    return `<details class="sp-production"${place === shown ? ' open' : ''}><summary>${key('venue', `${name} <em>${Object.keys(names).length}/${CREW_PORTS.length}</em>`, `Show the rooms of ${name}`, { value: place, lit: place === shown })}</summary>${groups}</details>`;
+  }).join('');
+  return moduleHtml('S757', 'Productions', 4, 'PRODUCTIONS · CREWS', `<div class="sp-productions">${productions}</div>`, 'sp-room-mod');
 }
 
 /** The speakers of the cinema monitor: left, centre, right, two surrounds and the subwoofer. */
@@ -128,7 +114,7 @@ const CINEMA_SPEAKERS = ['L', 'C', 'R', 'LS', 'RS', 'SUB'];
 
 /** Gives the three crew rooms of a place (S753 CONTROL ROOM, S754 REPLAY, S755 ACQUISITIONS): the CREW view of INTERCOM (user, 2026-12-23: "this should be in the intercom tab under a bucket called CREW"). */
 export function crewRoomsHtml(venue: Venue): string {
-  return moduleHtml('S753', 'Control Room', 4, `CONTROL ROOM · ${VENUE_NAMES[venue]}`, `<div class="sp-room">${roomHtml('main', venue)}</div>`, 'sp-room-mod')
+  return productionsHtml(venue) + moduleHtml('S753', 'Control Room', 4, `CONTROL ROOM · ${VENUE_NAMES[venue]}`, `<div class="sp-room">${roomHtml('main', venue)}</div>`, 'sp-room-mod')
     + moduleHtml('S754', 'Replay Room', 4, `REPLAY · ${VENUE_NAMES[venue]}`, `<div class="sp-room">${roomHtml('replay', venue)}</div>`, 'sp-room-mod')
     + moduleHtml('S755', 'Acquisitions Room', 4, `ACQUISITIONS · ${VENUE_NAMES[venue]}`, `<div class="sp-room">${roomHtml('acquisitions', venue)}</div>`, 'sp-room-mod');
 }
