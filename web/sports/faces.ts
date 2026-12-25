@@ -120,7 +120,7 @@ function crewEditorHtml(): string {
           ${field(`crew:${groupNumber}.${place}.mnemonic`, position.mnemonic, 'MNEMONIC', 4)}${field(`crew:${groupNumber}.${place}.title`, position.title, 'TITLE (EMPTY: SPARE)', 24)}${field(`seat:${position.seat}`, names[position.seat] ?? '', 'NAME', 20)}
           <div class="sp-edit-move">${key('crew-move', '◀', 'Swap with the seat before', { value: `${groupNumber}.${place}.-1` })}${key('crew-move', '▶', 'Swap with the seat after', { value: `${groupNumber}.${place}.1` })}</div></div>`).join('')}</div></div>`).join('');
   return moduleHtml('S773', 'Crew Editor', 6, 'CREW EDITOR', `<div class="sp-editor"><div class="sp-row">${key('crew-add', 'ADD ROW', 'Add a row of four seats')}${key('crew-reset', 'BUILT-IN ROWS', 'Put the built-in rows back')}
-      <span class="sp-small">${crewEdited() ? 'EDITED · THE INTERCOM MATRIX KEEPS THE BUILT-IN CREW' : 'BUILT-IN ROWS'}</span></div>${rows}</div>`, 'sp-editor-mod');
+      <span class="sp-small">${crewEdited() ? 'EDITED · ON THE PAGE\'S INTERCOM MATRIX, FIRST 30 SEATS (THE AUDIO TAP KEEPS THE BUILT-IN CREW)' : 'BUILT-IN ROWS'}</span></div>${rows}</div>`, 'sp-editor-mod');
 }
 
 /** Gives the CREW view of INTERCOM (user, 2026-12-23: "this should be in the intercom tab under a bucket called CREW"): the productions, then the three crew rooms of the chosen one (S753 CONTROL ROOM, S754 REPLAY, S755 ACQUISITIONS). */
