@@ -2,6 +2,7 @@
   "modules": [
     {
       "model": "M752U-A",
+      "homage": "5300ET-A",
       "name": "Up/Down Timer",
       "does": "COUNTS UP OR DOWN, SENT AS TIMECODE",
       "view": "timer",
@@ -36,6 +37,7 @@
     },
     {
       "model": "M752U-B",
+      "homage": "5300ET-B",
       "name": "Up/Down Timer",
       "does": "COUNTS UP OR DOWN, SENT AS TIMECODE",
       "view": "timer",
@@ -70,6 +72,7 @@
     },
     {
       "model": "M752U-L",
+      "homage": "UDT-5701",
       "name": "UDT-5701 Up / Down Timer",
       "does": "BOTH TIMERS ON ONE FACE, TWO WIDE, IN THE LEITCH THEME",
       "view": "timer",
@@ -611,7 +614,7 @@
       ]
     },
     {
-      "model": "M752S",
+      "model": "M752S", "homage": "ARENA",
       "name": "Arena Scoreboard",
       "does": "SHOWS EACH PART OF THE GAME FROM ITS OWN ST 2110-40 STREAM",
       "view": "timer",
