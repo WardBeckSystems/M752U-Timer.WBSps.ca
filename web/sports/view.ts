@@ -18,7 +18,7 @@ import {
 } from './game';
 import { clockText } from './game';
 import { boardHtml, contestants, controllerHtml, controllerState, crewRoomsHtml, gameRackHtml, gameTabsHtml, judgesResult, penaltiesHtml } from './faces';
-import { setCrewName } from '../../../src/core/crew';
+import { addCrewGroup, crewGroups, moveCrewPosition, removeCrewGroup, resetCrewGroups, setCrewGroup, setCrewName, setCrewPosition } from '../../../src/core/crew';
 import { onPlacement, placementPicked } from '../../../src/modules/venue/current';
 import { addPoints, countShutOffClick, gameId, quizOf, shutOffClicks } from './game';
 import { publishSports, publishSound } from './outputs';
@@ -140,6 +140,16 @@ function press(button: HTMLElement): void {
     // ── the master keys
     case 'lock': sportsEvent.lock = !sportsEvent.lock; return saveSports();
     case 'collection': sportsEvent.collection = !sportsEvent.collection; return saveSports();
+    // ── the crew editor
+    case 'crew-room': {
+      const rooms = ['main', 'replay', 'acquisitions'], groupNumber = Number(value);
+      setCrewGroup(groupNumber, 'room', rooms[(rooms.indexOf(crewGroups()[groupNumber]!.room) + 1) % rooms.length]!);
+      return saveSports();
+    }
+    case 'crew-add': addCrewGroup(); return saveSports();
+    case 'crew-remove': removeCrewGroup(Number(value)); return saveSports();
+    case 'crew-reset': resetCrewGroups(); return saveSports();
+    case 'crew-move': { const [groupNumber, place, step] = value.split('.').map(Number) as [number, number, number]; moveCrewPosition(groupNumber, place, step); return saveSports(); }
     case 'venue': controllerState.venue = value as Venue; return saveSports();
     case 'production': { try { localStorage.setItem('xtm.placement.v1', value); } catch { /* a private window */ } placementPicked(); return saveSports(); }
     case 'monitor': { const room = roomsOf(controllerState.venue); room.monitorDecibels = value === '0' ? 0 : Math.max(-40, Math.min(12, room.monitorDecibels + Number(value))); return saveSports(); }
@@ -385,6 +395,8 @@ function typed(field: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
   const [what, id] = (field.dataset.spInput ?? '').split(':') as [string, string | undefined];
   // a seat of the crew rooms belongs to the one crew, not to a game
   if (what === 'seat' && id) { setCrewName(id, field.value.toUpperCase().trim()); return saveSports(); }
+  if (what === 'crew' && id) { const [groupNumber, place, name] = id.split('.'); setCrewPosition(Number(groupNumber), Number(place), name as 'mnemonic' | 'title', field.value); return saveSports(); }
+  if (what === 'crewgroup' && id) { const [groupNumber, name] = id.split('.'); setCrewGroup(Number(groupNumber), name as 'name' | 'room', field.value); return saveSports(); }
   if (!game || what === 'clock-set') return;
   // the quiz: the clue open, the categories, the cue points
   const open = game.clue ? game.clues?.[game.clue[0]]?.rows[game.clue[1]] : undefined;

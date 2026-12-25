@@ -20,7 +20,7 @@
 import { ledText } from '../scoreboard';
 import { maskingTape } from '../../../src/modules/masking-tape';
 import { CLICKS_TO_SHUT_OFF, roomsOf, shutOffClicks } from './game';
-import { CREW_GROUPS, CREW_PLACES, crewNames, productionNow, type CrewGroup, type Production } from '../../../src/core/crew';
+import { CREW_PLACES, crewEdited, crewGroups, crewNames, productionNow, type CrewGroup, type Production } from '../../../src/core/crew';
 /** Where each position sits on its row, left to right: counted from the middle out, so 3 · 1 · 2 · 4. */
 const ROOM_ORDER = [3, 1, 2, 4];
 import { ARCHITECTURE_MODELS, ARCHITECTURE_NAMES, CATEGORIES, SPORTS, SPORT_ORDER, VENUES, type SportProfile, type Venue } from './profiles';
@@ -91,7 +91,7 @@ export function controllerHtml(): string {
 /** Gives one control room of a production: its three rows of four positions, each a mnemonic and the name on its tape (src/core/crew.ts). */
 function roomHtml(room: CrewGroup['room'], production: Production): string {
   const names = crewNames();
-  return CREW_GROUPS.filter((crewGroup) => crewGroup.room === room).map((crewGroup) => `<div class="sp-room-row" data-crew-group="${crewGroup.name}"><span class="sp-legend">${crewGroup.row.toUpperCase()}</span>${ROOM_ORDER.map((place) => {
+  return crewGroups().filter((crewGroup) => crewGroup.room === room).map((crewGroup) => `<div class="sp-room-row" data-crew-group="${crewGroup.name}"><span class="sp-legend">${crewGroup.row.toUpperCase()}</span>${ROOM_ORDER.map((place) => {
     const position = crewGroup.positions[place - 1]!;
     return `<label class="sp-seat" title="${escapeHtml(`${production.name} · group ${crewGroup.name} · ${position.title || 'SPARE'}`)}"><span class="sp-seat-title">${escapeHtml(position.mnemonic || '----')}</span>
       <input type="text" class="sp-tape" maxlength="20" data-sp-input="seat:${position.seat}" value="${escapeHtml(names[position.seat] ?? '')}" placeholder="${escapeHtml(position.title || 'SPARE')}" aria-label="${escapeHtml(`${position.title || 'Spare'} ${crewGroup.name}`)}"/></label>`;
@@ -101,7 +101,7 @@ function roomHtml(room: CrewGroup['room'], production: Production): string {
 /** Gives S757 PRODUCTIONS: the productions, the one chosen in PLACEMENT open with the crew's groups. A push chooses one. */
 function productionsHtml(chosen: Production): string {
   const names = crewNames();
-  const groups = CREW_GROUPS.map((crewGroup) => `<div class="sp-crew-group"><span>${escapeHtml(chosen.name)} · ${crewGroup.name}</span>${crewGroup.positions.filter((position) => position.title).map((position) =>
+  const groups = crewGroups().map((crewGroup) => `<div class="sp-crew-group"><span>${escapeHtml(chosen.name)} · ${crewGroup.name}</span>${crewGroup.positions.filter((position) => position.title).map((position) =>
     `<i title="${escapeHtml(`${position.title}: ${names[position.seat] ?? 'nobody'}`)}">${position.mnemonic}${names[position.seat] ? `<b class="sp-tape">${escapeHtml(names[position.seat]!)}</b>` : ''}</i>`).join('')}</div>`).join('');
   // the eight venues, and the field of SPORTS or PLACES when that is the pick
   const listed: [string, string][] = CREW_PLACES.some(([place]) => place === chosen.key) ? CREW_PLACES : [[chosen.key, chosen.name], ...CREW_PLACES];
@@ -109,10 +109,24 @@ function productionsHtml(chosen: Production): string {
   return moduleHtml('S757', 'Productions', 4, 'PRODUCTIONS · CREW', `<div class="sp-productions">${productions}</div>`, 'sp-room-mod');
 }
 
+/** Gives S773 CREW EDITOR: the rows of the crew, and each seat's mnemonic, title and name on its tape. */
+function crewEditorHtml(): string {
+  const names = crewNames(), groups = crewGroups();
+  const rooms: [CrewGroup['room'], string][] = [['main', 'CONTROL'], ['replay', 'REPLAY'], ['acquisitions', 'ACQUISITIONS']];
+  const field = (input: string, value: string, label: string, length: number) => `<input type="text" maxlength="${length}" data-sp-input="${input}" value="${escapeHtml(value)}" placeholder="${label}" aria-label="${escapeHtml(label)}">`;
+  const rows = groups.map((crewGroup, groupNumber) => `<div class="sp-edit-row">
+      <div class="sp-edit-head">${field(`crewgroup:${groupNumber}.name`, crewGroup.name, 'ROW NAME', 24)}${key('crew-room', rooms.find(([room]) => room === crewGroup.room)![1], 'The room of this row: push for the next', { value: groupNumber })}${key('crew-remove', 'REMOVE', `Remove ${crewGroup.name}`, { value: groupNumber })}</div>
+      <div class="sp-edit-seats">${crewGroup.positions.map((position, place) => `<div class="sp-seat">
+          ${field(`crew:${groupNumber}.${place}.mnemonic`, position.mnemonic, 'MNEMONIC', 4)}${field(`crew:${groupNumber}.${place}.title`, position.title, 'TITLE (EMPTY: SPARE)', 24)}${field(`seat:${position.seat}`, names[position.seat] ?? '', 'NAME', 20)}
+          <div class="sp-edit-move">${key('crew-move', '◀', 'Swap with the seat before', { value: `${groupNumber}.${place}.-1` })}${key('crew-move', '▶', 'Swap with the seat after', { value: `${groupNumber}.${place}.1` })}</div></div>`).join('')}</div></div>`).join('');
+  return moduleHtml('S773', 'Crew Editor', 6, 'CREW EDITOR', `<div class="sp-editor"><div class="sp-row">${key('crew-add', 'ADD ROW', 'Add a row of four seats')}${key('crew-reset', 'BUILT-IN ROWS', 'Put the built-in rows back')}
+      <span class="sp-small">${crewEdited() ? 'EDITED · THE INTERCOM MATRIX KEEPS THE BUILT-IN CREW' : 'BUILT-IN ROWS'}</span></div>${rows}</div>`, 'sp-editor-mod');
+}
+
 /** Gives the CREW view of INTERCOM (user, 2026-12-23: "this should be in the intercom tab under a bucket called CREW"): the productions, then the three crew rooms of the chosen one (S753 CONTROL ROOM, S754 REPLAY, S755 ACQUISITIONS). */
 export function crewRoomsHtml(): string {
   const production = productionNow();
-  return productionsHtml(production) + moduleHtml('S753', 'Control Room', 4, `CONTROL ROOM · ${production.name}`, `<div class="sp-room">${roomHtml('main', production)}</div>`, 'sp-room-mod')
+  return productionsHtml(production) + crewEditorHtml() + moduleHtml('S753', 'Control Room', 4, `CONTROL ROOM · ${production.name}`, `<div class="sp-room">${roomHtml('main', production)}</div>`, 'sp-room-mod')
     + moduleHtml('S754', 'Replay Room', 4, `REPLAY · ${production.name}`, `<div class="sp-room">${roomHtml('replay', production)}</div>`, 'sp-room-mod')
     + moduleHtml('S755', 'Acquisitions Room', 4, `ACQUISITIONS · ${production.name}`, `<div class="sp-room">${roomHtml('acquisitions', production)}</div>`, 'sp-room-mod');
 }

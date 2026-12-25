@@ -506,6 +506,33 @@
       ]
     },
     {
+      "model": "S773",
+      "name": "Crew Editor",
+      "does": "THE ROWS OF THE CREW: ADD, RENAME AND REMOVE; EACH SEAT ITS MNEMONIC, TITLE AND NAME",
+      "view": "crew",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "TYPE a row's name, or a seat's mnemonic, title and name.",
+        "PUSH ◀ or ▶ to move a seat in its row.",
+        "PUSH ADD ROW or REMOVE.",
+        "PUSH BUILT-IN ROWS to undo the rows."
+      ]
+    },
+    {
       "model": "S753",
       "name": "Control Room",
       "does": "THREE ROWS OF FOUR SEATS OF A PLACE: THE DIRECTOR, PRODUCERS AND GRAPHICS",

@@ -226,3 +226,13 @@
 .sp-monitor-level { min-width: 64px; text-align: center; font: 800 13px/1 'DSEG7 Classic', monospace; color: #34f5c5; }
 .sp-cinema-picture { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; aspect-ratio: 16 / 9; background: #050608; border: 2px solid #2c323b; border-radius: 4px; color: #94a3b8; font: 700 10px/1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); letter-spacing: .12em; }
 .sp-cinema-picture b { font-size: 16px; color: #f1f5f9; }
+
+/* ── CREW EDITOR ── */
+.sp-editor { display: flex; flex-direction: column; gap: 8px; padding: 6px; overflow-y: auto; min-height: 0; }
+.sp-edit-row { display: flex; flex-direction: column; gap: 4px; }
+.sp-edit-head { display: flex; gap: 6px; align-items: center; }
+.sp-edit-head input, .sp-editor .sp-seat input { min-width: 0; font: 700 11px/1.2 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); color: #f1f5f9; background: #060709; border: 1px solid #1e2229; border-radius: 3px; padding: 2px 4px; }
+.sp-edit-head input { flex: 1; color: #facc15; }
+.sp-edit-seats { display: flex; gap: 6px; }
+.sp-edit-move { display: flex; gap: 2px; }
+.sp-edit-move button { flex: 1; min-height: 20px; }

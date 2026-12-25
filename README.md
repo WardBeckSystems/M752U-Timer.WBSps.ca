@@ -20,6 +20,7 @@
 | **S750-6 Mountain Sports** | THE MOUNTAIN SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED | [#sportscontrol](https://xtm.wbsps.ca/#sportscontrol) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
 | **S750-7 Motorsport Sports** | THE MOTORSPORT SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED | [#sportscontrol](https://xtm.wbsps.ca/#sportscontrol) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
 | **S750-8 Historic Sports** | THE HISTORIC SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED | [#sportscontrol](https://xtm.wbsps.ca/#sportscontrol) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
+| **S773 Crew Editor** | THE ROWS OF THE CREW: ADD, RENAME AND REMOVE; EACH SEAT ITS MNEMONIC, TITLE AND NAME | [#crew](https://xtm.wbsps.ca/#crew) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
 | **S753 Control Room** | THREE ROWS OF FOUR SEATS OF A PLACE: THE DIRECTOR, PRODUCERS AND GRAPHICS | [#crew](https://xtm.wbsps.ca/#crew) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
 | **S754 Replay Room** | THE REPLAY OPERATORS AND THE PLAYOUT SYSTEMS OF A PLACE | [#crew](https://xtm.wbsps.ca/#crew) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
 | **S755 Acquisitions Room** | THE INGEST SEATS AND THE FEEDS FROM REMOTES AND SATELLITES OF A PLACE | [#crew](https://xtm.wbsps.ca/#crew) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
@@ -218,6 +219,13 @@ Open the XTM at [#timer](https://xtm.wbsps.ca/#timer), [#sportscontrol](https://
 2. PUSH a historic sport: its game is made.
 3. PUSH it again to take it off.
 4. WATCH its key light up.
+
+**S773 Crew Editor**
+
+1. TYPE a row's name, or a seat's mnemonic, title and name.
+2. PUSH ◀ or ▶ to move a seat in its row.
+3. PUSH ADD ROW or REMOVE.
+4. PUSH BUILT-IN ROWS to undo the rows.
 
 **S753 Control Room, S754 Replay Room and S755 Acquisitions Room**
 
