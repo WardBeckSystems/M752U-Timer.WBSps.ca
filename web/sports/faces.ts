@@ -71,15 +71,15 @@ export function controllerHtml(): string {
   const venues = `<div class="sp-row sp-venues"><span class="sp-legend">VENUE</span>${VENUES.map((each) =>
     key('venue', `<span class="sp-icon" aria-hidden="true">${VENUE_ICONS[each]}</span> ${VENUE_NAMES[each]}${(sportsEvent.assignments[each]?.length ?? 0) ? ` <em>${sportsEvent.assignments[each]!.length}</em>` : ''}`, `Show the sports of the ${VENUE_NAMES[each]}`, { value: each, lit: each === venue })).join('')}</div>`;
   // each category of sports is a module of its own (user, 2026-12-21: "each should be a module")
-  const categoryModules = CATEGORIES.map((category, position) => moduleHtml(`S750-${position + 1}`, `${category.charAt(0)}${category.slice(1).toLowerCase()} Sports`, 2, category,
+  const categoryModules = CATEGORIES.map((category, position) => moduleHtml(`S750-${position + 1}`, category === 'SHOWS' ? 'Shows' : `${category.charAt(0)}${category.slice(1).toLowerCase()} Sports`, 2, category,
     `<div class="sp-column">${SPORT_ORDER
       .filter((sport) => SPORTS[sport]!.category === category)
       .map((sport) => key('assign', `${escapeHtml(SPORTS[sport]!.name)}${shutOffClicks.has(`${venue}:${sport}`) ? ` <em>${CLICKS_TO_SHUT_OFF - shutOffClicks.get(`${venue}:${sport}`)!} MORE</em>` : ''}`, assigned.has(sport) ? `Shut off the show of ${SPORTS[sport]!.name} in the ${VENUE_NAMES[venue]}: ${CLICKS_TO_SHUT_OFF} clicks (its game and its outputs go)` : `Assign ${SPORTS[sport]!.name} to the ${VENUE_NAMES[venue]}: its game is made`, { value: sport, lit: assigned.has(sport), extraClass: 'sp-chip' }))
       .join('')}</div>`, 'sp-category')).join('');
   const games = Object.values(sportsEvent.games);
-  const gameList = `<div class="sp-row sp-games"><span class="sp-legend">GAMES</span>${games.length ? games.map((game) =>
+  const gameList = `<div class="sp-row sp-games"><span class="sp-legend">SHOWS</span>${games.length ? games.map((game) =>
     `<span class="sp-game${game.id === sportsEvent.shown ? ' sp-shown' : ''}">${key('show', `${VENUE_NAMES[game.venue]} · ${escapeHtml(SPORTS[game.sport]!.name)}`, 'Show this game\'s rack', { value: game.id, lit: game.id === sportsEvent.shown })}${key('air', 'ON AIR', 'Put this game on the air: the master keys drive it', { value: game.id, lit: game.id === sportsEvent.onAir, extraClass: 'sp-red' })}</span>`).join('')
-    : '<span class="sp-empty">NONE YET: PICK A VENUE, THEN A SPORT</span>'}</div>`;
+    : '<span class="sp-empty">NONE YET: PICK A VENUE, THEN A SHOW OR A SPORT</span>'}</div>`;
   const shown = sportsEvent.games[sportsEvent.shown];
   const log = `<div class="sp-log"><span class="sp-legend">EVENT LOG${shown ? ` · ${VENUE_NAMES[shown.venue]} ${escapeHtml(SPORTS[shown.sport]!.name)}` : ''}${sportsEvent.collection ? '' : ' · COLLECTION OFF: NOTHING KEPT'}</span>${
     (shown?.events ?? []).slice(0, 40).map((event) => `<div class="sp-log-row"><span>${new Date(event.at).toTimeString().slice(0, 8)}</span><span>${escapeHtml(event.clock)} P${event.period}</span><span>${escapeHtml(event.kind.toUpperCase())}</span><span>${escapeHtml(event.text)}</span></div>`).join('')}</div>`;
@@ -197,6 +197,10 @@ function boardBody(game: Game): string {
       return `<div class="sb-cabinet sp-board-ends${golf ? ' sp-golf' : ''}"><div class="sp-board-top"><span class="sb-placard">${profile.periodName} ${game.period}</span>${profile.clockSeconds ? `<div data-sp-clock>${led(clockDigits(game), 4, 2)}</div>` : ''}</div>
         <div class="sp-ends-wrap"><table class="sp-ends">${header}${parRow}${rows}</table></div></div>`;
     }
+    case 'talk':
+      return `<div class="sb-cabinet sp-board-duel">
+        <div class="sp-board-top"><span class="sb-placard">${profile.periodName} ${game.period}</span><div data-sp-clock>${led(clockDigits(game), 4, 2)}</div></div>
+        <div class="sp-laps">${contestants(game).filter((person) => person.place === 0 && person.name).map((person) => `<span>${escapeHtml(person.name)}</span>`).join('') || '<span>NOBODY NAMED ON THE SHEET YET</span>'}</div></div>`;
     case 'quiz': {
       const quiz = quizOf(game), phase = quizPhase(game);
       const lamp = (colour: string) => `<i class="sp-cue-lamp sp-cue-${colour}${phase === colour || (colour === 'red' && phase === 'expired') ? ' sp-on' : ''}"></i>`;
@@ -283,6 +287,9 @@ export function deskHtml(game: Game): string {
         <div class="sp-row">${key('commit', `COMMIT ${final.toFixed(2)}`, 'Commit the score to the athlete picked on the sheet')}${game.lights.map((good, index) => key('light', `J${index + 1} ${good ? 'WHITE' : 'RED'}`, 'A judge\'s light: white good, red no', { value: index, extraClass: good ? 'sp-white-key' : 'sp-red' })).join('')}</div>${periodKeys}`;
       break;
     }
+    case 'talk':
+      body = `${clockKeys}${periodKeys}`;
+      break;
     case 'quiz': {
       const quiz = quizOf(game);
       const open = game.clue ? game.clues?.[game.clue[0]]?.rows[game.clue[1]] : undefined;
@@ -407,7 +414,8 @@ export function videoWriterHtml(game: Game): string {
   const person = showing?.event?.person ? game.people.find((candidate) => candidate.id === showing.event!.person) : undefined;
   const quizBug = profile.architecture === 'quiz'
     ? `<div class="sp-bug">${contestants(game).map((person) => `<span>${escapeHtml(person.name || `P${person.number}`)} ${person.tallies.POINTS ?? 0}</span>`).join('')}<span data-sp-bug-clock>${clockText(clockNow(game))}</span></div>` : '';
-  const bug = quizBug || `<div class="sp-bug"><span>${escapeHtml(game.sides[0]?.name ?? '')} ${game.sides[0]?.score ?? 0}</span><span>${escapeHtml(game.sides[1]?.name ?? '')} ${game.sides[1]?.score ?? 0}</span><span data-sp-bug-clock>${profile.clockSeconds ? clockText(clockNow(game)) : profile.periodName + ' ' + game.period}</span></div>`;
+  const talkBug = profile.architecture === 'talk' ? `<div class="sp-bug"><span>${escapeHtml(profile.name)}</span><span>${profile.periodName} ${game.period}</span><span data-sp-bug-clock>${clockText(clockNow(game))}</span></div>` : '';
+  const bug = quizBug || talkBug || `<div class="sp-bug"><span>${escapeHtml(game.sides[0]?.name ?? '')} ${game.sides[0]?.score ?? 0}</span><span>${escapeHtml(game.sides[1]?.name ?? '')} ${game.sides[1]?.score ?? 0}</span><span data-sp-bug-clock>${profile.clockSeconds ? clockText(clockNow(game)) : profile.periodName + ' ' + game.period}</span></div>`;
   const lower = showing ? `<div class="sp-lower-third"><b>${escapeHtml(showing.trigger!.graphic || showing.event!.kind.toUpperCase())}</b><span>${escapeHtml(person ? personLabel(person) : showing.event!.text)}</span></div>` : '';
   const flow = `wbs-sports-${game.venue}-${game.sport}`;
   return moduleHtml('S771', 'Video Writer', 3, 'VIDEO WRITER · MXL', `<div class="sp-video"><div class="sp-picture">${bug}${lower}</div>
@@ -418,7 +426,7 @@ export function videoWriterHtml(game: Game): string {
 /** Gives the strip above a game's rack: the games made, to switch between them. */
 export function gameTabsHtml(): string {
   const games = Object.values(sportsEvent.games);
-  if (!games.length) return '<div class="sp-tabs"><span class="sp-empty">NO GAME YET: ASSIGN A SPORT TO A VENUE ON THE S750 SPORTS CONTROLLER (SPORTS → CONTROLLER)</span></div>';
+  if (!games.length) return '<div class="sp-tabs"><span class="sp-empty">NO SHOW YET: ASSIGN A SHOW OR A SPORT TO A VENUE ON THE S750 SPORTS CONTROLLER (SHOWS → CONTROLLER)</span></div>';
   return `<div class="sp-tabs">${games.map((game) => key('show', `${VENUE_NAMES[game.venue]} · ${escapeHtml(SPORTS[game.sport]!.name)}${game.id === sportsEvent.onAir ? ' ● AIR' : ''}`, 'Show this game', { value: game.id, lit: game.id === sportsEvent.shown })).join('')}</div>`;
 }
 

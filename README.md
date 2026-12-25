@@ -12,14 +12,14 @@
 | **S751-H Scoreboard Home Penalties** | THE HOME PENALTIES, RUN WITH THE GAME CLOCK | [#timer](https://xtm.wbsps.ca/#timer) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-timer](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/rust/src) |
 | **S751-V Scoreboard Visitor Penalties** | THE VISITOR PENALTIES, RUN WITH THE GAME CLOCK | [#timer](https://xtm.wbsps.ca/#timer) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [wbs-timer](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/rust/src) |
 | **S750 Sports Controller** | THE EVENT'S SPORTS: VENUES, THE SPORTS ASSIGNED TO THEM, PGM LOCK, COLLECTION ON | [#sportscontrol](https://xtm.wbsps.ca/#sportscontrol) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
-| **S750-1 Indoor Sports** | THE INDOOR SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED | [#sportscontrol](https://xtm.wbsps.ca/#sportscontrol) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
-| **S750-2 Fields Sports** | THE FIELDS SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED | [#sportscontrol](https://xtm.wbsps.ca/#sportscontrol) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
-| **S750-3 Water Sports** | THE WATER SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED | [#sportscontrol](https://xtm.wbsps.ca/#sportscontrol) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
-| **S750-4 Street Sports** | THE STREET SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED | [#sportscontrol](https://xtm.wbsps.ca/#sportscontrol) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
-| **S750-5 Mountain Sports** | THE MOUNTAIN SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED | [#sportscontrol](https://xtm.wbsps.ca/#sportscontrol) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
-| **S750-6 Motorsport Sports** | THE MOTORSPORT SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED | [#sportscontrol](https://xtm.wbsps.ca/#sportscontrol) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
-| **S750-7 Historic Sports** | THE HISTORIC SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED | [#sportscontrol](https://xtm.wbsps.ca/#sportscontrol) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
-| **S750-8 Shows Sports** | THE SHOWS SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED | [#sportscontrol](https://xtm.wbsps.ca/#sportscontrol) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
+| **S750-1 Shows** | THE SHOWS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED | [#sportscontrol](https://xtm.wbsps.ca/#sportscontrol) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
+| **S750-2 Indoor Sports** | THE INDOOR SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED | [#sportscontrol](https://xtm.wbsps.ca/#sportscontrol) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
+| **S750-3 Fields Sports** | THE FIELDS SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED | [#sportscontrol](https://xtm.wbsps.ca/#sportscontrol) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
+| **S750-4 Water Sports** | THE WATER SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED | [#sportscontrol](https://xtm.wbsps.ca/#sportscontrol) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
+| **S750-5 Street Sports** | THE STREET SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED | [#sportscontrol](https://xtm.wbsps.ca/#sportscontrol) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
+| **S750-6 Mountain Sports** | THE MOUNTAIN SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED | [#sportscontrol](https://xtm.wbsps.ca/#sportscontrol) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
+| **S750-7 Motorsport Sports** | THE MOTORSPORT SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED | [#sportscontrol](https://xtm.wbsps.ca/#sportscontrol) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
+| **S750-8 Historic Sports** | THE HISTORIC SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED | [#sportscontrol](https://xtm.wbsps.ca/#sportscontrol) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
 | **S753 Control Room** | THREE ROWS OF FOUR SEATS OF A PLACE: THE DIRECTOR, PRODUCERS AND GRAPHICS | [#crew](https://xtm.wbsps.ca/#crew) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
 | **S754 Replay Room** | THE REPLAY OPERATORS AND THE PLAYOUT SYSTEMS OF A PLACE | [#crew](https://xtm.wbsps.ca/#crew) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
 | **S755 Acquisitions Room** | THE INGEST SEATS AND THE FEEDS FROM REMOTES AND SATELLITES OF A PLACE | [#crew](https://xtm.wbsps.ca/#crew) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
@@ -37,6 +37,7 @@
 | **S761 Player Strips** | ONE STRIP A PERSON: TAPE, MICROPHONE, THEIR SCORE ON THE SCRIBBLE STRIP | [#sportsgame](https://xtm.wbsps.ca/#sportsgame) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
 | **S770 Triggers** | GAME EVENT TO OBS SCENE AND GRAPHIC: OFF, PROPOSED, ARMED | [#sportsgame](https://xtm.wbsps.ca/#sportsgame) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
 | **S771 Video Writer** | THE GAME'S GRAPHIC AS AN MXL VIDEO FLOW FOR OBS | [#sportsgame](https://xtm.wbsps.ca/#sportsgame) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
+| **S772 Show Desk** | A TALK, CALL-IN, INTERVIEW, ENTERTAINMENT OR COMEDY SHOW: SEGMENT CLOCK AND SEGMENTS | [#sportsgame](https://xtm.wbsps.ca/#sportsgame) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web/sports](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web/sports) |
 | **M752U-S Speaker Timer** | THE SPEAKER COUNTDOWN, ON THE M752U-B'S KEYS | [#speaker](https://xtm.wbsps.ca/#speaker) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web) |
 | **M752U-R Speaker Rundown** | THE RUNNING ORDER: NAME, ORGANIZATION, TITLE, LENGTH, YELLOW, RED | [#speaker](https://xtm.wbsps.ca/#speaker) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web) |
 | **M752U-Q Cue Light** | A CUE LAMP A MODULE: GREEN, YELLOW, RED; RED FLASHES OVER TIME | [#speaker](https://xtm.wbsps.ca/#speaker) | new; from [M752](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M752-Strobe-Generator) | [web](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree/main/web) |
@@ -162,59 +163,59 @@ Open the XTM at [#timer](https://xtm.wbsps.ca/#timer), [#sportscontrol](https://
 5. PUSH a game to put it live.
 6. WATCH the event log.
 
-**S750-1 Indoor Sports**
+**S750-1 Shows**
+
+1. PICK a venue on the S750 SPORTS CONTROLLER.
+2. PUSH a show: it is made.
+3. PUSH it again to take it off.
+4. WATCH its key light up.
+
+**S750-2 Indoor Sports**
 
 1. PICK a venue on the S750 SPORTS CONTROLLER.
 2. PUSH a indoor sport: its game is made.
 3. PUSH it again to take it off.
 4. WATCH its key light up.
 
-**S750-2 Fields Sports**
+**S750-3 Fields Sports**
 
 1. PICK a venue on the S750 SPORTS CONTROLLER.
 2. PUSH a fields sport: its game is made.
 3. PUSH it again to take it off.
 4. WATCH its key light up.
 
-**S750-3 Water Sports**
+**S750-4 Water Sports**
 
 1. PICK a venue on the S750 SPORTS CONTROLLER.
 2. PUSH a water sport: its game is made.
 3. PUSH it again to take it off.
 4. WATCH its key light up.
 
-**S750-4 Street Sports**
+**S750-5 Street Sports**
 
 1. PICK a venue on the S750 SPORTS CONTROLLER.
 2. PUSH a street sport: its game is made.
 3. PUSH it again to take it off.
 4. WATCH its key light up.
 
-**S750-5 Mountain Sports**
+**S750-6 Mountain Sports**
 
 1. PICK a venue on the S750 SPORTS CONTROLLER.
 2. PUSH a mountain sport: its game is made.
 3. PUSH it again to take it off.
 4. WATCH its key light up.
 
-**S750-6 Motorsport Sports**
+**S750-7 Motorsport Sports**
 
 1. PICK a venue on the S750 SPORTS CONTROLLER.
 2. PUSH a motorsport sport: its game is made.
 3. PUSH it again to take it off.
 4. WATCH its key light up.
 
-**S750-7 Historic Sports**
+**S750-8 Historic Sports**
 
 1. PICK a venue on the S750 SPORTS CONTROLLER.
 2. PUSH a historic sport: its game is made.
-3. PUSH it again to take it off.
-4. WATCH its key light up.
-
-**S750-8 Shows Sports**
-
-1. PICK a venue on the S750 SPORTS CONTROLLER.
-2. PUSH a shows sport: its game is made.
 3. PUSH it again to take it off.
 4. WATCH its key light up.
 
@@ -322,6 +323,14 @@ Open the XTM at [#timer](https://xtm.wbsps.ca/#timer), [#sportscontrol](https://
 1. PUSH ARM on a trigger (S770).
 2. SET a WBS VIDEO source in OBS.
 3. WATCH the score bug and lower third.
+
+**S772 Show Desk**
+
+1. PICK a venue, then PUSH a show on S750-1.
+2. PUSH START: the segment clock runs.
+3. PUSH + for the next segment.
+4. NAME the guests on the sheet.
+5. WATCH the board.
 
 **M752U-S Speaker Timer**
 
@@ -579,7 +588,7 @@ Crate [`wbs-timer`](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree
 | `const key` | [web/sports/faces.ts](web/sports/faces.ts) | A key. |
 | `const controllerState` | [web/sports/faces.ts](web/sports/faces.ts) | The venue whose sports the controller's matrix shows (the one last picked). |
 | `controllerHtml()` | [web/sports/faces.ts](web/sports/faces.ts) | Gives the S750 SPORTS CONTROLLER. |
-| `crewRoomsHtml(venue)` | [web/sports/faces.ts](web/sports/faces.ts) | Gives the three crew rooms of a place (S753 CONTROL ROOM, S754 REPLAY, S755 ACQUISITIONS): the CREW view of INTERCOM. |
+| `crewRoomsHtml()` | [web/sports/faces.ts](web/sports/faces.ts) | Gives the CREW view of INTERCOM: the productions, then the three crew rooms of the chosen one (S753 CONTROL ROOM, S754 REPLAY, S755 ACQUISITIONS). |
 | `controlRoomHtml(venue)` | [web/sports/faces.ts](web/sports/faces.ts) | Gives the S756 CINEMA MONITOR for the speakers of a place. |
 | `const contestants` | [web/sports/faces.ts](web/sports/faces.ts) | The contestants at their podiums (not the officials, not those out). |
 | `judgesResult(game)` | [web/sports/faces.ts](web/sports/faces.ts) | The judges' result: the high and the low dropped, the rest averaged, times the difficulty. |
@@ -648,7 +657,7 @@ Crate [`wbs-timer`](https://github.com/WardBeckSystems/M752U-Timer.WBSps.ca/tree
 
 `data-*` handles (the code looks for them): `data-og-screen`, `data-rack-align`, `data-sb-colon`, `data-sb-game`, `data-sb-game-horn`, `data-sb-horn`, `data-sb-input`, `data-sb-key`, `data-sb-led`, `data-sb-left`, `data-sb-part`, `data-sb-shown`, `data-sb-status`, `data-sb-waiting`, `data-sb-width`, `data-sp-action`, `data-sp-input`, `data-sp-stale`, `data-sp-value`, `data-speaker-action`, `data-speaker-count`, `data-speaker-field`, `data-speaker-key`, `data-speaker-lamp`, `data-speaker-line`, `data-speaker-row`, `data-speaker-tally`, `data-u57-count`, `data-udt`, `data-udt-chan`, `data-udt-count`, `data-udt-key`.
 
-`data-*` marks (the face writes them; the XTM's shell or CSS reads them): `data-card`, `data-homage`, `data-rack-units`, `data-sb-penalty`, `data-sb-side`, `data-sp-bug-clock`, `data-sp-clock`, `data-sp-penalty`, `data-sp-person`, `data-sp-precise`, `data-sp-strip`.
+`data-*` marks (the face writes them; the XTM's shell or CSS reads them): `data-card`, `data-crew-group`, `data-homage`, `data-rack-units`, `data-sb-penalty`, `data-sb-side`, `data-sp-bug-clock`, `data-sp-clock`, `data-sp-penalty`, `data-sp-person`, `data-sp-precise`, `data-sp-strip`.
 <!-- /made:hooks -->
 
 ## Build with it

@@ -232,7 +232,7 @@ function newPeople(profile: SportProfile): Person[] {
 function newGame(venue: Venue, sport: string): Game {
   const profile = SPORTS[sport]!;
   // a field has one list (its side 0); the quiz's is its contestants, named so on the sheet
-  const sides = profile.sheet.sides.length === 1 && profile.architecture !== 'quiz' ? ['HOME', 'AWAY'] : profile.sheet.sides;
+  const sides = profile.sheet.sides.length === 1 && profile.architecture !== 'quiz' && profile.architecture !== 'talk' ? ['HOME', 'AWAY'] : profile.sheet.sides;
   const endCount = profile.architecture === 'ends' ? (profile.id === 'golf' ? 18 : profile.periodCount + 1) : 0;
   const people = newPeople(profile);
   // golf keeps a card for each golfer of the group; the other end sports one row for each side

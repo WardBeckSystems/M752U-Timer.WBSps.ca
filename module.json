@@ -283,6 +283,34 @@
     },
     {
       "model": "S750-1",
+      "name": "Shows",
+      "foot": "SHOWS",
+      "does": "THE SHOWS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED",
+      "view": "sportscontrol",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PICK a venue on the S750 SPORTS CONTROLLER.",
+        "PUSH a show: it is made.",
+        "PUSH it again to take it off.",
+        "WATCH its key light up."
+      ]
+    },
+    {
+      "model": "S750-2",
       "name": "Indoor Sports",
       "foot": "INDOOR",
       "does": "THE INDOOR SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED",
@@ -310,7 +338,7 @@
       ]
     },
     {
-      "model": "S750-2",
+      "model": "S750-3",
       "name": "Fields Sports",
       "foot": "FIELDS",
       "does": "THE FIELDS SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED",
@@ -338,7 +366,7 @@
       ]
     },
     {
-      "model": "S750-3",
+      "model": "S750-4",
       "name": "Water Sports",
       "foot": "WATER",
       "does": "THE WATER SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED",
@@ -366,7 +394,7 @@
       ]
     },
     {
-      "model": "S750-4",
+      "model": "S750-5",
       "name": "Street Sports",
       "foot": "STREET",
       "does": "THE STREET SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED",
@@ -394,7 +422,7 @@
       ]
     },
     {
-      "model": "S750-5",
+      "model": "S750-6",
       "name": "Mountain Sports",
       "foot": "MOUNTAIN",
       "does": "THE MOUNTAIN SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED",
@@ -422,7 +450,7 @@
       ]
     },
     {
-      "model": "S750-6",
+      "model": "S750-7",
       "name": "Motorsport Sports",
       "foot": "MOTORSPORT",
       "does": "THE MOTORSPORT SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED",
@@ -450,7 +478,7 @@
       ]
     },
     {
-      "model": "S750-7",
+      "model": "S750-8",
       "name": "Historic Sports",
       "foot": "HISTORIC",
       "does": "THE HISTORIC SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED",
@@ -473,34 +501,6 @@
       "guide": [
         "PICK a venue on the S750 SPORTS CONTROLLER.",
         "PUSH a historic sport: its game is made.",
-        "PUSH it again to take it off.",
-        "WATCH its key light up."
-      ]
-    },
-    {
-      "model": "S750-8",
-      "name": "Shows Sports",
-      "foot": "SHOWS",
-      "does": "THE SHOWS SPORTS: PUSH ONE TO ASSIGN IT TO THE VENUE PICKED",
-      "view": "sportscontrol",
-      "archive": null,
-      "from": "M752",
-      "core": {
-        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
-        "path": "web/sports",
-        "crate": null
-      },
-      "engine": {
-        "plugin": "timer",
-        "device": null
-      },
-      "io": {
-        "in": "none",
-        "out": "data"
-      },
-      "guide": [
-        "PICK a venue on the S750 SPORTS CONTROLLER.",
-        "PUSH a shows sport: its game is made.",
         "PUSH it again to take it off.",
         "WATCH its key light up."
       ]
@@ -614,7 +614,8 @@
       ]
     },
     {
-      "model": "M752S", "homage": "ARENA",
+      "model": "M752S",
+      "homage": "ARENA",
       "name": "Arena Scoreboard",
       "does": "SHOWS EACH PART OF THE GAME FROM ITS OWN ST 2110-40 STREAM",
       "view": "timer",
@@ -962,6 +963,34 @@
         "PUSH ARM on a trigger (S770).",
         "SET a WBS VIDEO source in OBS.",
         "WATCH the score bug and lower third."
+      ]
+    },
+    {
+      "model": "S772",
+      "name": "Show Desk",
+      "does": "A TALK, CALL-IN, INTERVIEW, ENTERTAINMENT OR COMEDY SHOW: SEGMENT CLOCK AND SEGMENTS",
+      "view": "sportsgame",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PICK a venue, then PUSH a show on S750-1.",
+        "PUSH START: the segment clock runs.",
+        "PUSH + for the next segment.",
+        "NAME the guests on the sheet.",
+        "WATCH the board."
       ]
     },
     {

@@ -9,7 +9,7 @@
  */
 
 /** How a game is kept: one controller and one board for each. */
-export type Architecture = 'rally' | 'clock' | 'bout' | 'timing' | 'judged' | 'ends' | 'quiz';
+export type Architecture = 'rally' | 'clock' | 'bout' | 'timing' | 'judged' | 'ends' | 'quiz' | 'talk';
 /** The seven columns of the sports, as the booth console lists them. */
 export type Category = 'INDOOR' | 'FIELDS' | 'WATER' | 'STREET' | 'MOUNTAIN' | 'MOTORSPORT' | 'HISTORIC' | 'SHOWS';
 /** The venues a game can be made in (the PLACEMENT group's venues, src/app/lower-unit-switcher.ts VENUES). */
@@ -115,6 +115,13 @@ const ARCHITECTURE_DEFAULTS: Record<Architecture, Omit<SportProfile, 'id' | 'nam
     sheet: { sides: ['CONTESTANTS'], roles: ['CONTESTANT', 'TEAM CAPTAIN'], inPlay: 0, dressed: 8, places: ['AT PODIUM', 'WAITING', 'OUT'], officials: ['HOST', 'JUDGE', 'SCOREKEEPER'], tallies: ['POINTS', 'RIGHT', 'WRONG'] },
     triggers: ['buzz', 'right', 'wrong', 'times-up', 'round-end', 'winner'],
   },
+  // a show with no score (user, 2026-12-25: "i want talk show call in show i want interview I want entertainment show. comedy
+  // show"): a segment clock and who is on the set
+  talk: {
+    periodName: 'SEGMENT', periodCount: 0, clockSeconds: 8 * 60, clockDirection: 'down', shotClockPresets: [], scoreKeys: [], penaltyPresets: [],
+    sheet: { sides: ['ON SET'], roles: ['GUEST', 'HOST', 'CO-HOST', 'PERFORMER', 'CALLER'], inPlay: 0, dressed: 8, places: ['ON SET', 'GREEN ROOM', 'GONE'], officials: ['HOST', 'PRODUCER', 'FLOOR DIRECTOR'], tallies: ['SEGMENTS'] },
+    triggers: ['show-open', 'segment-start', 'applause', 'break', 'show-end'],
+  },
 };
 
 /** One row of the table: place id, name, category, architecture, the eight keys, the guarded ones, and what it changes. */
@@ -126,6 +133,11 @@ const ROWS: Row[] = [
   ['gameshow', 'GAME SHOW', 'SHOWS', 'quiz', ['BUZZER', 'RIGHT', 'WRONG', '+10 S', 'FREEZE', 'LOCKOUT', 'ROUND +1', 'CLR SCORES'], ['CLR SCORES']],
   ['quizbowl', 'QUIZ BOWL', 'SHOWS', 'quiz', ['BUZZER', 'RIGHT', 'WRONG', '+10 S', 'FREEZE', 'LOCKOUT', 'ROUND +1', 'CLR SCORES'], ['CLR SCORES'], {
     clockSeconds: 10, scoreKeys: [10, 20, 30], sheet: { sides: ['TEAMS'], roles: ['PLAYER', 'CAPTAIN'], inPlay: 0, dressed: 8, places: ['AT PODIUM', 'WAITING', 'OUT'], officials: ['MODERATOR', 'JUDGE', 'SCOREKEEPER'], tallies: ['POINTS', 'RIGHT', 'WRONG'] } }],
+  ['talkshow', 'TALK SHOW', 'SHOWS', 'talk', ['OPEN', 'GUEST IN', 'APPLAUSE', 'BREAK', 'BACK', 'STAND BY', 'WRAP', 'CLOSE'], []],
+  ['callinshow', 'CALL-IN SHOW', 'SHOWS', 'talk', ['OPEN', 'CALL 1', 'CALL 2', 'CALL 3', 'DUMP', 'BREAK', 'WRAP', 'CLOSE'], [], { sheet: { sides: ['ON THE LINE'], roles: ['CALLER', 'HOST', 'GUEST'], inPlay: 0, dressed: 8, places: ['ON AIR', 'HOLDING', 'DROPPED'], officials: ['HOST', 'CALL SCREENER', 'PRODUCER'], tallies: ['CALLS'] } }],
+  ['interview', 'INTERVIEW', 'SHOWS', 'talk', ['ROLL', 'QUESTION', 'FOLLOW UP', 'CUTAWAY', 'MARK', 'STAND BY', 'WRAP', 'CUT'], [], { periodName: 'PART', clockSeconds: 12 * 60 }],
+  ['entertainment', 'ENTERTAINMENT SHOW', 'SHOWS', 'talk', ['OPEN', 'ACT IN', 'APPLAUSE', 'STING', 'PACKAGE', 'BREAK', 'WRAP', 'CLOSE'], []],
+  ['comedy', 'COMEDY SHOW', 'SHOWS', 'talk', ['OPEN', 'SET IN', 'LAUGH', 'APPLAUSE', 'RIMSHOT', 'BLEEP', 'LIGHT', 'CLOSE'], [], { periodName: 'SET', clockSeconds: 5 * 60 }],
   // ── INDOOR
   ['pingpong', 'PING PONG', 'INDOOR', 'rally', ['PT H+1', 'PT A+1', 'SERVE<>', 'EXPEDITE', 'DEUCE', 'LET', 'SET +1', 'CLR SET'], ['CLR SET'], { periodName: 'GAME', periodCount: 7 }],
   ['hockey', 'HOCKEY', 'INDOOR', 'clock', ['GOAL OFF', 'SHOTS', 'PEN H', 'PEN V', 'INT TIMER', 'CLR PEN', 'PER +1', 'HORN'], ['GOAL OFF', 'CLR PEN'], {
@@ -260,12 +272,12 @@ export const SPORTS: Record<string, SportProfile> = Object.fromEntries(ROWS.map(
 /** The sports in the table's order (by column, then as the booth console lists them). */
 export const SPORT_ORDER: string[] = ROWS.map((row) => row[0]);
 /** The columns, in order. */
-export const CATEGORIES: Category[] = ['INDOOR', 'FIELDS', 'WATER', 'STREET', 'MOUNTAIN', 'MOTORSPORT', 'HISTORIC', 'SHOWS'];
+export const CATEGORIES: Category[] = ['SHOWS', 'INDOOR', 'FIELDS', 'WATER', 'STREET', 'MOUNTAIN', 'MOTORSPORT', 'HISTORIC'];
 /** The name of each architecture on its controller. */
 export const ARCHITECTURE_NAMES: Record<Architecture, string> = {
-  rally: 'RALLY DESK', clock: 'GAME DESK', bout: 'BOUT DESK', timing: 'TIMING GATE', judged: 'JUDGES', ends: 'END CARD', quiz: 'QUIZ DESK',
+  rally: 'RALLY DESK', clock: 'GAME DESK', bout: 'BOUT DESK', timing: 'TIMING GATE', judged: 'JUDGES', ends: 'END CARD', quiz: 'QUIZ DESK', talk: 'SHOW DESK',
 };
 /** The model of each architecture's controller (docs/SPORTS-PLAN.md section 4). */
 export const ARCHITECTURE_MODELS: Record<Architecture, string> = {
-  clock: 'S752', rally: 'S753', bout: 'S754', timing: 'S755', judged: 'S756', ends: 'S757', quiz: 'S759',
+  clock: 'S752', rally: 'S753', bout: 'S754', timing: 'S755', judged: 'S756', ends: 'S757', quiz: 'S759', talk: 'S772',
 };
