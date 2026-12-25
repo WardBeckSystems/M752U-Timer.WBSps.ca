@@ -15,6 +15,7 @@ The command uses [test/module-test.json](test/module-test.json). It checks these
 | Links | The links in the documents |
 | `cargo test -p wbs-timer` | The entry from the right. A down count to zero, then overtime. FOLLOW and RTN-IN. The calculator, the presets, INC and CLR ALL. SHIFT 4 (swap) and SHIFT 0 (frame rate). The LTC frames that go backwards on a down count. The two devices, and a value for each parameter. |
 | The XTM, headless, on TIMING ▸ TIMER | 2 modules, M752U-A and M752U-B, and their keys |
+| `cargo test -p wbs-timer`, scoreboard | A record goes out and comes back. The clock runs down and sounds the horn. A penalty runs only with the game clock. |
 | `GET /api/timer` (only when the Tap answers) | The keys `fps`, `chans`, `presets`, `input_s` |
 
 ## Test by hand
@@ -27,5 +28,7 @@ The command uses [test/module-test.json](test/module-test.json). It checks these
    the time of day.
 4. Push SHIFT CLEAR: make sure that the screen shows dashes. Push SHIFT 0: make sure that the frame rate steps
    24 → 25 → 30, and that TC-R reads the new rate.
+5. On the scoreboard modules, start the game clock. Add one point to HOME. Make sure that the M752S shows the two
+   changes. This step is not tested.
 
 Last test by hand: not recorded.
