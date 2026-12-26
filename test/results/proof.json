@@ -1,0 +1,140 @@
+{
+ "format": 1,
+ "units": {
+  "api": {
+   "format": 1,
+   "unit": "api",
+   "status": "skipped",
+   "why": "--no-api",
+   "date": "2026-12-26T13:33:28Z",
+   "fingerprint": "39ff952a032a55451f05876b6eaca572279bb2b160350e7ecf81fd217a2900ac",
+   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
+   "moduleCommit": "3e79d092159c27314e400627699fff62f63af059",
+   "tools": {
+    "node": "24.11",
+    "chrome": "159",
+    "vite": "8.3.8"
+   },
+   "dependencies": "90044bc1745c"
+  },
+  "checks": {
+   "format": 1,
+   "unit": "checks",
+   "status": "skipped",
+   "why": "none listed",
+   "date": "2026-12-26T13:33:28Z",
+   "fingerprint": "39ff952a032a55451f05876b6eaca572279bb2b160350e7ecf81fd217a2900ac",
+   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
+   "moduleCommit": "3e79d092159c27314e400627699fff62f63af059",
+   "tools": {
+    "node": "24.11",
+    "chrome": "159",
+    "vite": "8.3.8"
+   },
+   "dependencies": "90044bc1745c"
+  },
+  "golden": {
+   "format": 1,
+   "unit": "golden",
+   "status": "pass",
+   "why": "1 view(s) as stored",
+   "date": "2026-12-26T13:33:28Z",
+   "fingerprint": "39ff952a032a55451f05876b6eaca572279bb2b160350e7ecf81fd217a2900ac",
+   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
+   "moduleCommit": "3e79d092159c27314e400627699fff62f63af059",
+   "tools": {
+    "node": "24.11",
+    "chrome": "159",
+    "vite": "8.3.8"
+   },
+   "dependencies": "90044bc1745c"
+  },
+  "links": {
+   "format": 1,
+   "unit": "links",
+   "status": "pass",
+   "why": "5 pages, 37 links, external skipped",
+   "date": "2026-12-26T13:33:28Z",
+   "fingerprint": "39ff952a032a55451f05876b6eaca572279bb2b160350e7ecf81fd217a2900ac",
+   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
+   "moduleCommit": "3e79d092159c27314e400627699fff62f63af059",
+   "tools": {
+    "node": "24.11",
+    "chrome": "159",
+    "vite": "8.3.8"
+   },
+   "dependencies": "90044bc1745c"
+  },
+  "rust": {
+   "format": 1,
+   "unit": "rust",
+   "status": "skipped",
+   "why": "--no-rust",
+   "date": "2026-12-26T13:33:28Z",
+   "fingerprint": "39ff952a032a55451f05876b6eaca572279bb2b160350e7ecf81fd217a2900ac",
+   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
+   "moduleCommit": "3e79d092159c27314e400627699fff62f63af059",
+   "tools": {
+    "node": "24.11",
+    "chrome": "159",
+    "vite": "8.3.8"
+   },
+   "dependencies": "90044bc1745c"
+  }
+ },
+ "sets": {
+  "90044bc1745c": [
+   "Timer.WBSps.ca/LICENSE",
+   "Timer.WBSps.ca/NOTICE",
+   "Timer.WBSps.ca/README.md",
+   "Timer.WBSps.ca/TEST.md",
+   "Timer.WBSps.ca/docs/CONTROL-ROOM-DESIGN.md",
+   "Timer.WBSps.ca/docs/REFERENCE-CATALOG-AUDIT.md",
+   "Timer.WBSps.ca/docs/bucket.png",
+   "Timer.WBSps.ca/docs/front-m752u-b.png",
+   "Timer.WBSps.ca/docs/front.png",
+   "Timer.WBSps.ca/docs/pcb.png",
+   "Timer.WBSps.ca/midi/README.md",
+   "Timer.WBSps.ca/midi/profile.json",
+   "Timer.WBSps.ca/module-interface.json",
+   "Timer.WBSps.ca/module.json",
+   "Timer.WBSps.ca/rust/Cargo.toml",
+   "Timer.WBSps.ca/rust/build.rs",
+   "Timer.WBSps.ca/rust/examples/use_it.rs",
+   "Timer.WBSps.ca/rust/schema/timer-post.schema.json",
+   "Timer.WBSps.ca/rust/schema/timer.schema.json",
+   "Timer.WBSps.ca/rust/src/api_tests.rs",
+   "Timer.WBSps.ca/rust/src/body.rs",
+   "Timer.WBSps.ca/rust/src/clock.rs",
+   "Timer.WBSps.ca/rust/src/engine.rs",
+   "Timer.WBSps.ca/rust/src/events.rs",
+   "Timer.WBSps.ca/rust/src/lib.rs",
+   "Timer.WBSps.ca/rust/src/ltc.rs",
+   "Timer.WBSps.ca/rust/src/plugin.rs",
+   "Timer.WBSps.ca/rust/src/scoreboard.rs",
+   "Timer.WBSps.ca/rust/src/scoreboard_receive.rs",
+   "Timer.WBSps.ca/rust/src/scoreboard_send.rs",
+   "Timer.WBSps.ca/rust/src/sports_outputs.rs",
+   "Timer.WBSps.ca/rust/src/store.rs",
+   "Timer.WBSps.ca/rust/src/types.rs",
+   "Timer.WBSps.ca/test/golden/timer.json",
+   "Timer.WBSps.ca/test/module-test.json",
+   "Timer.WBSps.ca/test/run.mjs",
+   "Timer.WBSps.ca/web/api-types.ts",
+   "Timer.WBSps.ca/web/index.ts",
+   "Timer.WBSps.ca/web/obs-bridge.ts",
+   "Timer.WBSps.ca/web/scoreboard.css",
+   "Timer.WBSps.ca/web/scoreboard.ts",
+   "Timer.WBSps.ca/web/speaker.css",
+   "Timer.WBSps.ca/web/speaker.ts",
+   "Timer.WBSps.ca/web/sports/faces.ts",
+   "Timer.WBSps.ca/web/sports/game.ts",
+   "Timer.WBSps.ca/web/sports/outputs.ts",
+   "Timer.WBSps.ca/web/sports/profiles.ts",
+   "Timer.WBSps.ca/web/sports/sports.css",
+   "Timer.WBSps.ca/web/sports/view.ts",
+   "Timer.WBSps.ca/web/timer.css",
+   "Timer.WBSps.ca/web/timer.ts"
+  ]
+ }
+}
