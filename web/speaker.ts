@@ -26,6 +26,7 @@ import { dotName, dotNameSvg } from '../../src/views/xtm/lib/dot-name';
 import { maskingTape } from '../../src/modules/masking-tape';
 import { openDotMenu, type DotChoice } from '../../src/views/xtm/lib/dot-select';
 import './speaker.css';
+import { escapeMarkup } from '../../src/core/escape-markup';
 
 /** One speaker of the rundown. `seconds`: the talk's length; `yellow`, `red`: seconds left when each lamp comes on. */
 interface Speaker { name: string; organization: string; title: string; seconds: number; yellow: number; red: number }
@@ -198,7 +199,6 @@ function key(name: string): void {
   }
 }
 
-const escapeHtml = (text: unknown): string => String(text ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /** The keys, as the M752U-B lays them out: [key, main legend, small (SHIFT) legend, lamp]. */
 const KEYS: [string, string, string, boolean][] = [
@@ -217,7 +217,7 @@ const KEY_TITLES: Record<string, string> = {
 const keyLit = (name: string): boolean => name === 'shift' ? state.shift : name === 'input' ? state.showNext : name === 'startstop' ? state.running : false;
 
 function timerHtml(): string {
-  const keys = KEYS.map(([name, main, small, lamp]) => `<button type="button" class="udt-key${name === 'startstop' ? ' udt-wide' : ''}${/^\d$/.test(name) ? ' udt-digit' : ''}${keyLit(name) ? ' active' : ''}" data-speaker-key="${name}" aria-label="SPEAKER TIMER ${escapeHtml(main)}" title="${escapeHtml(`${main}: ${KEY_TITLES[name] ?? main}`)}">${lamp ? '<i class="udt-led"></i>' : ''}${small ? `<small>${small}</small>` : ''}<b>${main}</b></button>`).join('');
+  const keys = KEYS.map(([name, main, small, lamp]) => `<button type="button" class="udt-key${name === 'startstop' ? ' udt-wide' : ''}${/^\d$/.test(name) ? ' udt-digit' : ''}${keyLit(name) ? ' active' : ''}" data-speaker-key="${name}" aria-label="SPEAKER TIMER ${escapeMarkup(main)}" title="${escapeMarkup(`${main}: ${KEY_TITLES[name] ?? main}`)}">${lamp ? '<i class="udt-led"></i>' : ''}${small ? `<small>${small}</small>` : ''}<b>${main}</b></button>`).join('');
   return `<section class="wbs-mod udt-mod spk-mod" data-rack-units="2" style="--rack-units:2" data-card="Speaker Timer" aria-label="M752U-S Speaker Timer" title="M752U-S: the speaker countdown, the M752U-B's keys">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M752U-S</span></div>
     <div class="udt-screen"><div class="udt-line" data-speaker-line></div><div class="udt-count" data-speaker-count><span class="dm-name" style="--dm-cols:6"></span></div></div>
@@ -228,9 +228,9 @@ function timerHtml(): string {
 function rundownHtml(): string {
   const rows = state.rundown.map((speaker, index) => `<div class="spk-row${index === state.current ? ' spk-now' : index === state.current + 1 ? ' spk-next' : ''}" data-speaker-row="${index}">
       <span class="spk-order">${index === state.current ? 'ON NOW' : index === state.current + 1 ? 'NEXT' : index + 1}</span>
-      <input data-speaker-field="name" value="${escapeHtml(speaker.name)}" maxlength="32" placeholder="NAME" aria-label="Name"/>
-      <input data-speaker-field="organization" value="${escapeHtml(speaker.organization)}" maxlength="32" placeholder="ORGANIZATION" aria-label="Organization"/>
-      <input data-speaker-field="title" value="${escapeHtml(speaker.title)}" maxlength="40" placeholder="TITLE OF THE TALK" aria-label="Title"/>
+      <input data-speaker-field="name" value="${escapeMarkup(speaker.name)}" maxlength="32" placeholder="NAME" aria-label="Name"/>
+      <input data-speaker-field="organization" value="${escapeMarkup(speaker.organization)}" maxlength="32" placeholder="ORGANIZATION" aria-label="Organization"/>
+      <input data-speaker-field="title" value="${escapeMarkup(speaker.title)}" maxlength="40" placeholder="TITLE OF THE TALK" aria-label="Title"/>
       <input class="spk-time" data-speaker-field="seconds" value="${timeText(speaker.seconds * 1000).trim()}" aria-label="Length MM:SS" title="Length"/>
       <input class="spk-time spk-yellow" data-speaker-field="yellow" value="${timeText(speaker.yellow * 1000).trim()}" aria-label="Yellow at MM:SS left" title="Yellow at, left"/>
       <input class="spk-time spk-red" data-speaker-field="red" value="${timeText(speaker.red * 1000).trim()}" aria-label="Red at MM:SS left" title="Red at, left"/>
@@ -242,8 +242,8 @@ function rundownHtml(): string {
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M752U-R</span></div>
     <div class="spk-body">
       <div class="spk-billboard"><span class="spk-label">ON NOW</span>${maskingTape(null, '', (now.name || '—').toUpperCase(), { seed: `speaker-${state.current}`, cls: 'spk-tape' })}
-        <span class="spk-organization">${escapeHtml(now.organization)}</span><span class="spk-title">${escapeHtml(now.title)}</span>
-        <span class="spk-label spk-next-label">NEXT · ${escapeHtml(next ? `${next.name}${next.organization ? `, ${next.organization}` : ''}` : 'NONE')}</span></div>
+        <span class="spk-organization">${escapeMarkup(now.organization)}</span><span class="spk-title">${escapeMarkup(now.title)}</span>
+        <span class="spk-label spk-next-label">NEXT · ${escapeMarkup(next ? `${next.name}${next.organization ? `, ${next.organization}` : ''}` : 'NONE')}</span></div>
       <div class="spk-head"><span></span><span>NAME</span><span>ORGANIZATION</span><span>TITLE</span><span>LENGTH</span><span>YELLOW</span><span>RED</span><span></span><span></span><span></span></div>
       <div class="spk-rows">${rows}</div>
       <button type="button" class="spk-small-key spk-add" data-speaker-action="add">+ SPEAKER</button>
@@ -255,7 +255,7 @@ function cueHtml(colour: 'green' | 'yellow' | 'red'): string {
   return `<section class="wbs-mod spk-cue spk-cue-${colour}" data-rack-units="1" style="--rack-units:1" data-card="Cue Light" aria-label="M752U-Q Cue Light ${colour.toUpperCase()}" title="M752U-Q: the ${colour} cue light">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M752U-Q</span></div>
     <div class="spk-lamp-well"><i class="spk-lamp" data-speaker-lamp="${colour}"></i><b>${colour.toUpperCase()}</b>${colour === 'red' ? '<small>FLASHES OVER TIME</small>' : ''}</div>
-    <button type="button" class="spk-tally" data-speaker-tally="${colour}" aria-label="${colour} cue light subscribes to a tally" title="The tally this light subscribes to: click to pick one (a timer's event, a fader's CH ON, any IS-07 source). The light is on while the tally is on.">${escapeHtml(tallyName(state.tallies?.[colour] ?? '') || 'SUBSCRIBE TO A TALLY')}</button>
+    <button type="button" class="spk-tally" data-speaker-tally="${colour}" aria-label="${colour} cue light subscribes to a tally" title="The tally this light subscribes to: click to pick one (a timer's event, a fader's CH ON, any IS-07 source). The light is on while the tally is on.">${escapeMarkup(tallyName(state.tallies?.[colour] ?? '') || 'SUBSCRIBE TO A TALLY')}</button>
     <div class="wbs-mod-does">CUE LIGHT</div></section>`;
 }
 

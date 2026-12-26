@@ -29,6 +29,7 @@ import { dotName, dotNameSvg } from '../../src/views/xtm/lib/dot-name';
 import { timer, type ChannelName } from './timer';
 import { scoreboardModulesHtml, wireScoreboard } from './scoreboard';
 import { listen, listening, stopListen, onListen } from '../../src/modules/flow-listen';
+import { escapeMarkup } from '../../src/core/escape-markup';
 
 /** The pair of the two LTCs, A left and B right (the Tap's rust/src/ltc.rs): what LISTEN plays. */
 const PAIR = 'wbs-ltc-timer-ab';
@@ -38,9 +39,6 @@ function toggleListen(): void {
   if (listening() === PAIR) stopListen(); else listen(PAIR);
 }
 
-/** Escapes text for HTML (HyperText Markup Language). Why: the status text goes into innerHTML and into attributes. */
-const escapeHtml = (text: unknown): string =>
-  String(text ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /** One key of the keypad: its API (Application Programming Interface) name, its legends, its lamp, its width and what it does (the tooltip). */
 interface Key { key: string; main: string; sub?: string; lamp?: boolean; wide?: boolean; does: string }
@@ -81,13 +79,13 @@ const SCREEN_COLUMNS = 9;
  */
 const BLANK = '<div class="wbs-mod udt-blank" aria-hidden="true"><div class="wbs-mod-top"><span></span><i class="wbs-screw"></i><span></span></div></div>';
 
-/** Gives the HTML of the module of channel `i`. Why: `render` draws both modules from it. */
+/** Gives the HTML (HyperText Markup Language) of the module of channel `i`. Why: `render` draws both modules from it. */
 function moduleHtml(channelIndex: number): string {
   const channel = timer.reply.chans[channelIndex]!, id = channel.id, on = timer.online;
-  const keys = KEYS.map((keyCap) => `<button type="button" class="udt-key${cap(keyCap.key)}${keyCap.wide ? ' udt-wide' : ''}${/^\d$/.test(keyCap.key) ? ' udt-digit' : ''}${lit(channelIndex, keyCap.key) ? ' active' : ''}" data-udt-key="${keyCap.key}" data-udt-chan="${id}"${on ? '' : ' disabled'} aria-label="${escapeHtml(`TIMER ${id} ${keyCap.main}${keyCap.sub ? ` (SHIFT: ${keyCap.sub})` : ''}`)}" title="${escapeHtml(on ? `${keyCap.main}: ${keyCap.does}` : 'Start the Ward-Beck Audio Tap: it runs the timers')}">${keyCap.lamp ? `<i class="udt-led"></i>` : ''}${keyCap.sub ? `<small>${keyCap.sub}</small>` : ''}<b>${keyCap.main}</b></button>`).join('');
+  const keys = KEYS.map((keyCap) => `<button type="button" class="udt-key${cap(keyCap.key)}${keyCap.wide ? ' udt-wide' : ''}${/^\d$/.test(keyCap.key) ? ' udt-digit' : ''}${lit(channelIndex, keyCap.key) ? ' active' : ''}" data-udt-key="${keyCap.key}" data-udt-chan="${id}"${on ? '' : ' disabled'} aria-label="${escapeMarkup(`TIMER ${id} ${keyCap.main}${keyCap.sub ? ` (SHIFT: ${keyCap.sub})` : ''}`)}" title="${escapeMarkup(on ? `${keyCap.main}: ${keyCap.does}` : 'Start the Ward-Beck Audio Tap: it runs the timers')}">${keyCap.lamp ? `<i class="udt-led"></i>` : ''}${keyCap.sub ? `<small>${keyCap.sub}</small>` : ''}<b>${keyCap.main}</b></button>`).join('');
   // What the last key did. Not the count again: the screen below shows the count.
   const line = on ? `${channel.dir === 'up' ? 'UP' : 'DN'} ${timer.reply.fps} ${channel.status.replace(/^(ENTRY|=) .*/, '$1')}` : 'NO TAP';
-  return `<section class="wbs-mod udt-mod${on ? '' : ' udt-off'}" data-rack-units="2" style="--rack-units:2" data-udt="${id}" aria-label="M752U-${id} Up / Down Timer" title="${escapeHtml(`M752U-${id}: up / down timer, its count sent as LTC (${channel.flow_id})`)}">
+  return `<section class="wbs-mod udt-mod${on ? '' : ' udt-off'}" data-rack-units="2" style="--rack-units:2" data-udt="${id}" aria-label="M752U-${id} Up / Down Timer" title="${escapeMarkup(`M752U-${id}: up / down timer, its count sent as LTC (${channel.flow_id})`)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-homage="5300ET-${id}">M752U-${id}</span></div>
     <div class="udt-screen" style="opacity:${(0.42 + (timer.reply.bright / 14) * 0.58).toFixed(2)}">
       <div class="udt-line">${dotName(line, 18, '', 'red')}</div>
@@ -119,7 +117,7 @@ function dualTimerFaceHtml(selected: number, dim: number): string {
   const keyButton = (key: string, body: string, extraClass = '', does = '') => {
     const keyFound = KEYS.find((candidate) => candidate.key === key);
     const title = on ? `${keyFound ? `${keyFound.main}: ${keyFound.does}` : does} (channel ${id})` : 'Start the Ward-Beck Audio Tap: it runs the timers';
-    return `<button type="button" class="udt-key u57-key${extraClass}${keyFound && lit(selected, key) ? ' active' : ''}" data-udt-key="${key}" data-udt-chan="${id}"${on || !keyFound ? '' : ' disabled'} aria-label="${escapeHtml(`UDT-5701 ${keyFound?.main ?? key.toUpperCase()}`)}" title="${escapeHtml(title)}">${body}</button>`;
+    return `<button type="button" class="udt-key u57-key${extraClass}${keyFound && lit(selected, key) ? ' active' : ''}" data-udt-key="${key}" data-udt-chan="${id}"${on || !keyFound ? '' : ' disabled'} aria-label="${escapeMarkup(`UDT-5701 ${keyFound?.main ?? key.toUpperCase()}`)}" title="${escapeMarkup(title)}">${body}</button>`;
   };
   // one key as the drawing has it (gemini-svg 13, user 2026-12-21: "needed 1:1"): its legend and lamps above the cap,
   // the cap carrying its name only

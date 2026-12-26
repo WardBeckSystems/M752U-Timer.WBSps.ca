@@ -23,6 +23,7 @@ import './scoreboard.css';
 import { ShownTimer } from '../../src/modules/visible-loop';
 import { tapBase } from '../../src/core/tap-base';
 import { openDotMenu, type DotChoice } from '../../src/views/xtm/lib/dot-select';
+import { escapeMarkup } from '../../src/core/escape-markup';
 
 /** The address of the Tap. Why: the Tap runs the game and its API (Application Programming Interface). */
 const DAEMON = tapBase();
@@ -44,9 +45,6 @@ export const PART_NAMES: Record<string, string> = {
   'visitor-penalty-1': 'VISITOR PENALTY 1', 'visitor-penalty-2': 'VISITOR PENALTY 2', horn: 'HORN',
 };
 
-/** Escapes text for HTML (HyperText Markup Language). Why: values and names go into innerHTML and attributes. */
-const escapeHtml = (text: unknown): string =>
-  String(text ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /** The state with no Tap: nothing heard, the game at its start. Why: the modules draw before the Tap answers. */
 const emptyState = (): ScoreboardState => ({
@@ -145,11 +143,11 @@ const top = (model: string, homage = ''): string =>
 
 /** Gives one part of the board: its placard, its LED digits, and its stream on a touch. */
 const boardPart = (id: string, label: string, width: number, extraClass = ''): string =>
-  `<div class="sb-part ${extraClass}" data-sb-part="${id}" role="button" tabindex="0" title="${escapeHtml(`${PART_NAMES[id]}: touch to pick the stream it takes`)}">
+  `<div class="sb-part ${extraClass}" data-sb-part="${id}" role="button" tabindex="0" title="${escapeMarkup(`${PART_NAMES[id]}: touch to pick the stream it takes`)}">
     ${label ? `<span class="sb-placard">${label}</span>` : ''}<div class="sb-led" data-sb-led="${id}" data-sb-width="${width}" data-sb-colon="${id === 'clock' ? 2 : -1}">${ledText('', width, id === 'clock' ? 2 : -1)}</div></div>`;
 /** Gives a penalty row of the board: the player's number and the time. */
 const boardPenalty = (id: string): string =>
-  `<div class="sb-part sb-penalty" data-sb-part="${id}" role="button" tabindex="0" title="${escapeHtml(`${PART_NAMES[id]}: touch to pick the stream it takes`)}">
+  `<div class="sb-part sb-penalty" data-sb-part="${id}" role="button" tabindex="0" title="${escapeMarkup(`${PART_NAMES[id]}: touch to pick the stream it takes`)}">
     <div class="sb-led sb-small" data-sb-led="${id}-player" data-sb-width="2">${ledText('', 2)}</div>
     <div class="sb-led sb-small sb-amber" data-sb-led="${id}" data-sb-width="3" data-sb-colon="1">${ledText('', 3, 1)}</div></div>`;
 
@@ -177,7 +175,7 @@ function boardHtml(): string {
 
 /** Gives a key of a controller. */
 const key = (action: string, label: string, title: string, extraClass = ''): string =>
-  `<button type="button" class="wbs-key sb-key ${extraClass}" data-sb-key="${action}" title="${escapeHtml(title)}">${label}</button>`;
+  `<button type="button" class="wbs-key sb-key ${extraClass}" data-sb-key="${action}" title="${escapeMarkup(title)}">${label}</button>`;
 
 /** Gives the M752S-C GAME CLOCK controller. */
 function clockControllerHtml(): string {
