@@ -20,7 +20,7 @@ import { clockText } from './game';
 import { boardHtml, contestants, controllerHtml, controllerState, crewRoomsHtml, gameRackHtml, showHeaderHtml, judgesResult, penaltiesHtml } from './faces';
 import { addCrewGroup, crewGroups, moveCrewPosition, removeCrewGroup, resetCrewGroups, setCrewGroup, setCrewName, setCrewPosition } from '../../../src/core/crew';
 import { onPlacement, placementPicked } from '../../../src/modules/venue/current';
-import { addPoints, countShutOffClick, quizOf, shutOffClicks } from './game';
+import { addPoints, airedShows, countShutOffClick, goOnAir, quizOf, shutOffClicks, takeOffAir } from './game';
 import { loadConsole, saveConsole } from '../../../src/core/placement-console';
 import { placeOfShow } from '../../../src/core/shows';
 import { publishSports, publishSound } from './outputs';
@@ -180,15 +180,21 @@ function press(button: HTMLElement): void {
     }
     case 'show': sportsEvent.shown = value; return saveSports();
     case 'air': {
-      sportsEvent.onAir = sportsEvent.onAir === value ? '' : value;
-      const aired = sportsEvent.games[sportsEvent.onAir];
-      // the placement drives: its map, so its intercom and its crew, and its console setup
-      if (aired) {
-        try { localStorage.setItem('xtm.placement.v1', placeOfShow(aired.sport, aired.venue)); } catch { /* a private window */ }
-        placementPicked();
-        void loadConsole(aired.venue);
+      if (airedShows().includes(value)) takeOffAir(value);
+      else {
+        const alone = !airedShows().length;
+        controllerState.refusal = goOnAir(value);
+        if (controllerState.refusal) return saveSports();
+        sportsEvent.shown = value;
+        // The console set-up saved for the venue is recalled only by the first show on the air: a recall sets every
+        // fader and route of the one console, and would reach into the other show.
+        if (alone) void loadConsole(sportsEvent.games[value]!.venue);
       }
-      return saveSports();
+      // the placement drives: its map, so its intercom and its crew
+      const current = sportsEvent.games[sportsEvent.onAir];
+      if (current) try { localStorage.setItem('xtm.placement.v1', placeOfShow(current.sport, current.venue)); } catch { /* a private window */ }
+      saveSports();
+      return placementPicked();
     }
     case 'horn': soundHorn(); if (game) record(game, 'horn', -1, '', 'HORN'); return;
     case 'start': if (game && !game.running) toggleClock(game); return;

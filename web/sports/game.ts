@@ -12,7 +12,7 @@
  */
 
 import { SPORTS, type SportProfile, type Venue } from './profiles';
-import { SHOW_SLOTS, SHOWS_EVENT } from '../../../src/core/shows';
+import { ON_AIR_LIMIT, SHOW_CURRENT_EVENT, SHOW_SLOTS, SHOWS_EVENT } from '../../../src/core/shows';
 
 /** Where a person is: in play, waiting, out (the sport's own words are in its profile's sheet.places). */
 export type PersonPlace = 0 | 1 | 2;
@@ -87,6 +87,9 @@ export interface Game {
   sport: string;
   /** The bucket of its own (show1 up), the title that tells it from others of its type ('' : none), and its menu item. */
   slot?: number;
+  /** Its block of console channel banks, kept when it leaves the air so that it comes back to the same channels. */
+  channelBank?: number;
+  channelBanks?: number;
   title?: string;
   label?: string;
   sides: Side[];
@@ -146,8 +149,10 @@ export interface SportsEvent {
   /** The one venue of this user: every show is in it (user, 2026-12-25: "i think the user should have one venue for now"). */
   venue?: Venue;
   games: Record<string, Game>;
-  /** The game on the air (its id, '' : none). */
+  /** The game on the air that the console shows (its id, '' : none): the one last declared or picked. */
   onAir: string;
+  /** Every game on the air, in the order they went on (at most ON_AIR_LIMIT). */
+  aired?: string[];
   /** The game whose rack shows (its id). */
   shown: string;
   collection: boolean;
@@ -330,9 +335,54 @@ export function endShow(id: string): void {
   delete sportsEvent.games[id];
   listAssignments();
   if (sportsEvent.shown === id) sportsEvent.shown = Object.keys(sportsEvent.games)[0] ?? '';
-  if (sportsEvent.onAir === id) sportsEvent.onAir = '';
+  takeOffAir(id);
+  // HOCKEY is always there (user, 2026-12-25: "since hockey is the first it should always be there")
+  if (!Object.values(sportsEvent.games).some((game) => game.sport === 'hockey')) assignSport(userVenue(), 'hockey');
   saveSports();
 }
+
+/** The shows on the air (their ids), in the order they went on. */
+export const airedShows = (): string[] => (sportsEvent.aired ??= sportsEvent.onAir ? [sportsEvent.onAir] : []).filter((id) => sportsEvent.games[id]);
+
+/** How many banks of eight the show's microphones need, of the 24 channels a placement fills. */
+const banksWanted = (game: Game): number => Math.ceil(Math.min(24, Math.max(0, ...game.people.map((person) => person.microphone)) || 24) / 8);
+
+/** Gives a show a block of banks that no other show on the air holds: the one it had, else the lowest free one. */
+function takeBlock(game: Game): void {
+  const banks = banksWanted(game);
+  const held = airedShows().filter((id) => id !== game.id).map((id) => sportsEvent.games[id]!);
+  const free = (first: number) => held.every((other) => first + banks <= (other.channelBank ?? 0) || first >= (other.channelBank ?? 0) + (other.channelBanks ?? 3));
+  let first = game.channelBank ?? 0;
+  if (!free(first)) for (first = 0; !free(first); first++);
+  game.channelBank = first;
+  game.channelBanks = banks;
+}
+
+/** Puts a show on the air and makes it the one shown; '' when done, else why not. */
+export function goOnAir(id: string): string {
+  const game = sportsEvent.games[id];
+  if (!game) return 'NO SUCH SHOW';
+  const aired = airedShows();
+  if (!aired.includes(id)) {
+    if (aired.length >= ON_AIR_LIMIT) return `${ON_AIR_LIMIT} SHOWS ARE ON AIR, THE MOST THERE CAN BE: TAKE ONE OFF THE AIR FIRST`;
+    takeBlock(game);
+    sportsEvent.aired = [...aired, id];
+  }
+  sportsEvent.onAir = id;
+  return '';
+}
+
+/** Takes a show off the air; the one that went on last of those left is shown. */
+export function takeOffAir(id: string): void {
+  sportsEvent.aired = airedShows().filter((other) => other !== id);
+  if (sportsEvent.onAir === id) sportsEvent.onAir = sportsEvent.aired[sportsEvent.aired.length - 1] ?? '';
+}
+
+// a show picked in a menu (src/core/shows.ts makeShowCurrent) is the one the master keys drive
+window.addEventListener(SHOW_CURRENT_EVENT, (showEvent) => {
+  sportsEvent.onAir = sportsEvent.shown = (showEvent as CustomEvent<string>).detail;
+  saveSports();
+});
 
 /** The games made, in the order of the venues, then of the sports assigned. */
 export const gamesMade = (): Game[] => Object.values(sportsEvent.games);

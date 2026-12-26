@@ -236,3 +236,5 @@
 .sp-edit-seats { display: flex; gap: 6px; }
 .sp-edit-move { display: flex; gap: 2px; }
 .sp-edit-move button { flex: 1; min-height: 20px; }
+/* a sport with a show on the air: marked, and at the top of its list */
+.sp-key.sp-chip.sp-on-air::after { content: ' ● ON AIR'; color: var(--sp-red); }
