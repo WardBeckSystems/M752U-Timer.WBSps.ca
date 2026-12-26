@@ -60,7 +60,7 @@ This repository also holds other modules of the timing family:
 
 [module.json](module.json) gives the name, the function and the steps of each module.
 
-- The XTM shows it under the footer's **TIMING** drop-up ▸ **TIMER**.
+- The XTM shows it under the footer's **TIMERS** menu ▸ **TIMER**.
 - The Ward-Beck Audio Tap runs it (`/api/timer`, crate `wbs-timer`).
 - The user asked for it (user, 2026-12-12: "in the time code I would a new module (may need to be a new rack) called
   Up down timer … it shall be generating time code LTC time code as an output").
@@ -384,7 +384,7 @@ Open the XTM at [#timer](https://xtm.wbsps.ca/#timer), [#sportscontrol](https://
 4. WATCH a played value go dark.
 <!-- /made:use -->
 
-In the XTM, open TIMING → TIMER. Type the time from the right, as on a calculator: 3 0 is 30 seconds, 1 3 0 0 is 13
+In the XTM, open TIMERS → TIMER. Type the time from the right, as on a calculator: 3 0 is 30 seconds, 1 3 0 0 is 13
 minutes. Pick up or down with UP/DN, then push START/STOP. A new push stops the count, and the next one goes on.
 
 To use the code, pick the flow `wbs-ltc-timer-a` or `wbs-ltc-timer-b` (or the pair `wbs-ltc-timer-ab`) in the router, or read it on the TC-R.
