@@ -11,7 +11,7 @@
 .sp-mod .sp-body { zoom: 1.6; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 5px; overflow: auto; padding: 2px 4px; }
 .sp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .sp-rows { display: flex; flex-direction: column; gap: 5px; }
-.sp-row-name, .sp-legend { font: 700 9px/1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); letter-spacing: 0.08em; color: var(--sp-dim); text-transform: uppercase; }
+.sp-row-name, .sp-legend { font: 700 9px/1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); letter-spacing: 0.08em; color: var(--wbs-legend, var(--wbs-ink, var(--sp-dim))); text-transform: uppercase; }
 .sp-row-name { min-width: 70px; color: var(--sp-ink); }
 .sp-legend { width: 100%; }
 .sp-small { font: 700 8.5px/1.2 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); letter-spacing: 0.05em; color: var(--sp-dim); }
@@ -49,7 +49,7 @@
 .sp-venues .sp-legend, .sp-games .sp-legend { width: auto; margin-right: 4px; }
 .sp-column { display: flex; flex-direction: column; gap: 2px; padding: 4px; border-radius: 3px; background: rgba(0, 0, 0, 0.28); flex: 1 1 auto; min-height: 0; overflow: auto; }
 .sp-category .sp-body { min-height: 0; }
-.sp-column .sp-legend { color: var(--sp-amber); border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 3px; }
+.sp-column .sp-legend { color: var(--wbs-legend, var(--wbs-ink, var(--sp-amber))); border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 3px; }
 .sp-key.sp-chip { min-height: 16px; padding: 2px 4px; font-size: 8px; text-align: left; box-shadow: none; background: transparent; border-color: transparent; color: #a9b5c7; }
 .sp-key.sp-chip.sp-lit { background: #142a3a; border-color: #22d3ee; color: #fff; box-shadow: 0 0 6px rgba(34, 211, 238, 0.3); }
 .sp-game { display: inline-flex; gap: 2px; }
@@ -156,7 +156,7 @@
 
 /* ── S770 TRIGGERS, S771 VIDEO WRITER ── */
 .sp-trigger-head, .sp-trigger { display: grid; grid-template-columns: 120px 1fr 1fr 48px 82px 30px; gap: 4px; align-items: center; }
-.sp-trigger-head { font: 700 8px/1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); color: var(--sp-dim); letter-spacing: 0.08em; }
+.sp-trigger-head { font: 700 8px/1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); color: var(--wbs-legend, var(--wbs-ink, var(--sp-dim))); letter-spacing: 0.08em; }
 .sp-triggers { display: flex; flex-direction: column; gap: 3px; }
 .sp-trigger-kind { font: 700 9px/1 ui-monospace, monospace; color: #22d3ee; overflow: hidden; text-overflow: ellipsis; }
 .sp-trigger.sp-trigger-off { opacity: 0.6; }

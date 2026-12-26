@@ -12,7 +12,7 @@
 .spk-label { font: 700 9px/1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); letter-spacing: 0.1em; color: #2ee66b; }
 .spk-next-label { grid-column: 1 / -1; color: #ffb020; }
 .spk-head, .spk-row { display: grid; grid-template-columns: 50px 1.2fr 1.2fr 1.6fr 50px 50px 50px 30px 24px 24px; gap: 3px; align-items: center; }
-.spk-head { font: 700 8px/1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); color: #8a929c; letter-spacing: 0.08em; }
+.spk-head { font: 700 8px/1 var(--wbs-font, 'Helvetica Neue', Arial, sans-serif); color: var(--wbs-legend, var(--wbs-ink, #8a929c)); letter-spacing: 0.08em; }
 .spk-rows { display: flex; flex-direction: column; gap: 2px; }
 .spk-row { padding: 1px 2px; border-radius: 2px; }
 .spk-row.spk-now { background: rgba(46, 230, 107, 0.14); box-shadow: inset 3px 0 0 #2ee66b; }
