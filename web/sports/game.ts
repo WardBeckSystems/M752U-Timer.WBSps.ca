@@ -12,6 +12,7 @@
  */
 
 import { SPORTS, type SportProfile, type Venue } from './profiles';
+import { withSavedNumbers } from './saved-numbers';
 import { ON_AIR_LIMIT, SHOW_CURRENT_EVENT, SHOW_SLOTS, SHOWS_EVENT } from '../../../src/core/shows';
 
 /** Where a person is: in play, waiting, out (the sport's own words are in its profile's sheet.places). */
@@ -197,7 +198,7 @@ const STORE_KEY = 'xtm.sports.v1';
 const load = (): SportsEvent => {
   try {
     const saved = JSON.parse(localStorage.getItem(STORE_KEY) ?? 'null') as SportsEvent | null;
-    if (saved && saved.games && saved.assignments) return saved;
+    if (saved && saved.games && saved.assignments) return withSavedNumbers(saved);
   } catch { /* a bad value: start again */ }
   return { assignments: {}, games: {}, onAir: '', shown: '', collection: false, lock: true };
 };
