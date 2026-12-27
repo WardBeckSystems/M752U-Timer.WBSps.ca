@@ -2,10 +2,12 @@
 /**
  * Tests web/sports/saved-numbers.ts: a saved sports event cannot bring text where a number belongs.
  *
- * Run: node --test test/saved-numbers.test.mjs (Node 22.6+ strips the TypeScript types).
+ * Run: node --test test/saved-numbers.test.mjs (Node 22.18 or later, which strips the TypeScript types by itself).
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
 import { withSavedNumbers } from '../web/sports/saved-numbers.ts';
 
 const attack = '" onmouseover="alert(1)';
@@ -30,4 +32,33 @@ test('a list or a text in the wrong place does not reach the markup', () => {
 test('a good event comes back as it was', () => {
   const event = { assignments: { arena: ['hockey'] }, onAir: 'x', collection: false, games: { x: { id: 'x', flag: 'RED', period: 2, lights: [true, false], clue: [1, 3], clues: [{ category: 'A', rows: [{ value: 200, used: true }] }] } } };
   assert.deepEqual(withSavedNumbers(event), event);
+});
+
+test('every numeric field that game.ts declares is read as a number', () => {
+  const source = readFileSync(new URL('../web/sports/game.ts', import.meta.url), 'utf8');
+  const declarations = source.match(/^export interface \w+ \{(?:.*\}$|[\s\S]*?^\})/gm).join('\n');
+  const numericField = /(\w+)\??: (?:number\b|PersonPlace|Record<string, number>|\(number \| null\)\[\]\[\]|\[number, number\])/g;
+  const names = new Set([...declarations.matchAll(numericField)].map((match) => match[1]));
+  assert.ok(names.size > 30, `only ${names.size} numeric fields found`);
+  for (const name of names) assert.doesNotMatch(JSON.stringify(withSavedNumbers({ [name]: attack })), /alert/, name);
+});
+
+test('a trigger state is one of its own words', () => {
+  assert.deepEqual(withSavedNumbers({ triggers: [{ state: attack }, { state: 'armed' }] }), { triggers: [{ state: 'off' }, { state: 'armed' }] });
+});
+
+test('load() of game.ts reads a saved event through withSavedNumbers', async () => {
+  // game.ts imports the shell's shows, which is not in this repository: a stand-in gives the names it takes
+  const shows = 'data:text/javascript,export const ON_AIR_LIMIT = 2, SHOW_CURRENT_EVENT = "current", SHOW_SLOTS = 24, SHOWS_EVENT = "shows";';
+  registerHooks({
+    resolve(specifier, context, nextResolve) {
+      if (specifier.endsWith('/src/core/shows')) return { url: shows, shortCircuit: true };
+      return nextResolve(/^\.\/[\w-]+$/.test(specifier) ? `${specifier}.ts` : specifier, context);
+    },
+  });
+  const stored = JSON.stringify({ assignments: {}, games: { a: { label: 'A', period: attack } } });
+  globalThis.localStorage = { getItem: () => stored, setItem() {} };
+  globalThis.window = { addEventListener() {}, dispatchEvent() {} };
+  const { sportsEvent } = await import('../web/sports/game.ts');
+  assert.equal(sportsEvent.games.a.period, 0);
 });

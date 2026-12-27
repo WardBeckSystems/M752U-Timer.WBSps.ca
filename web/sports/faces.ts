@@ -72,7 +72,7 @@ export function controllerHtml(): string {
       ${key('collection', sportsEvent.collection ? 'COLLECTION ON' : 'COLLECTION OFF', 'COLLECTION: while on, every event is stamped and kept, and each person\'s scores build up on the sheet', { lit: sportsEvent.collection, extraClass: 'sp-green' })}
     </div>`;
   const venues = `<div class="sp-row sp-venues"><span class="sp-legend">VENUE</span>${VENUES.map((each) =>
-    key('venue', `<span class="sp-icon" aria-hidden="true">${VENUE_ICONS[each]}</span> ${VENUE_NAMES[each]}${(sportsEvent.assignments[each]?.length ?? 0) ? ` <em>${sportsEvent.assignments[each]!.length}</em>` : ''}`, `Show the sports of the ${VENUE_NAMES[each]}`, { value: each, lit: each === venue })).join('')}</div>`;
+    key('venue', `<span class="sp-icon" aria-hidden="true">${VENUE_ICONS[each]}</span> ${VENUE_NAMES[each]}${(sportsEvent.assignments[each]?.length ?? 0) ? ` <em>${escapeMarkup(sportsEvent.assignments[each]!.length)}</em>` : ''}`, `Show the sports of the ${VENUE_NAMES[each]}`, { value: each, lit: each === venue })).join('')}</div>`;
   // each category of sports is a module of its own (user, 2026-12-21: "each should be a module")
   const categoryModules = CATEGORIES.map((category, position) => moduleHtml(`S750-${position + 1}`, category === 'SHOWS' ? 'Shows' : `${category.charAt(0)}${category.slice(1).toLowerCase()} Sports`, 2, category,
     `<div class="sp-column">${SPORT_ORDER
@@ -379,12 +379,12 @@ export function bankHtml(game: Game): string {
 function sheetRow(game: Game, person: Person, profile: SportProfile): string {
   const place = person.side < 0 ? '' : key('place', profile.sheet.places[person.place], 'Where they are: in play, waiting, out (a click moves them on)', { value: person.id, extraClass: `sp-place sp-place-${person.place}` });
   const field = profile.sheet.inPlay === 0;
-  return `<div class="sp-sheet-row${game.scorer === person.id ? ' sp-picked' : ''}" data-sp-person="${person.id}">
+  return `<div class="sp-sheet-row${game.scorer === person.id ? ' sp-picked' : ''}" data-sp-person="${escapeMarkup(person.id)}">
     ${key('pick', 'PICK', 'Pick this person: the next score or penalty is theirs', { value: person.id, lit: game.scorer === person.id, extraClass: 'sp-pick' })}
-    <input class="sp-number" type="text" maxlength="3" data-sp-input="number:${person.id}" value="${escapeMarkup(person.number)}" placeholder="#" aria-label="Number"/>
-    <input class="sp-name" type="text" maxlength="24" data-sp-input="name:${person.id}" value="${escapeMarkup(person.name)}" placeholder="${escapeMarkup(person.side < 0 ? person.role : 'NAME')}" aria-label="Name"/>
-    ${field ? `<input class="sp-organization" type="text" maxlength="24" data-sp-input="organization:${person.id}" value="${escapeMarkup(person.organization)}" placeholder="${field ? 'TEAM / COUNTRY' : 'ORGANIZATION'}" aria-label="Organization"/>` : ''}
-    ${person.side < 0 ? `<span class="sp-role">${escapeMarkup(person.role)}</span>` : `<select data-sp-input="role:${person.id}" aria-label="Role">${profile.sheet.roles.map((role) => `<option${role === person.role ? ' selected' : ''}>${escapeMarkup(role)}</option>`).join('')}</select>`}
+    <input class="sp-number" type="text" maxlength="3" data-sp-input="number:${escapeMarkup(person.id)}" value="${escapeMarkup(person.number)}" placeholder="#" aria-label="Number"/>
+    <input class="sp-name" type="text" maxlength="24" data-sp-input="name:${escapeMarkup(person.id)}" value="${escapeMarkup(person.name)}" placeholder="${escapeMarkup(person.side < 0 ? person.role : 'NAME')}" aria-label="Name"/>
+    ${field ? `<input class="sp-organization" type="text" maxlength="24" data-sp-input="organization:${escapeMarkup(person.id)}" value="${escapeMarkup(person.organization)}" placeholder="${field ? 'TEAM / COUNTRY' : 'ORGANIZATION'}" aria-label="Organization"/>` : ''}
+    ${person.side < 0 ? `<span class="sp-role">${escapeMarkup(person.role)}</span>` : `<select data-sp-input="role:${escapeMarkup(person.id)}" aria-label="Role">${profile.sheet.roles.map((role) => `<option${role === person.role ? ' selected' : ''}>${escapeMarkup(role)}</option>`).join('')}</select>`}
     ${place}<span class="sp-microphone" title="Their microphone's channel in the event">MIC ${person.microphone}</span></div>`;
 }
 
@@ -403,7 +403,7 @@ export function stripsHtml(game: Game): string {
   const profile = profileOfGame(game);
   const firstTally = profile.sheet.tallies[0]!;
   const strips = game.people.filter((person) => person.side < 0 || person.place !== 2 || game.penalties.some((penalty) => penalty.person === person.id)).map((person) =>
-    `<div class="sp-strip sp-strip-place-${person.place}${person.side < 0 ? ' sp-strip-official' : ''}${game.scorer === person.id ? ' sp-picked' : ''}" data-sp-strip="${person.id}">
+    `<div class="sp-strip sp-strip-place-${person.place}${person.side < 0 ? ' sp-strip-official' : ''}${game.scorer === person.id ? ' sp-picked' : ''}" data-sp-strip="${escapeMarkup(person.id)}">
       <span class="sp-strip-channel">MIC ${person.microphone}</span>
       ${maskingTape(null, '', personLabel(person).toUpperCase(), { seed: `${game.id}:${person.id}`, cls: 'sp-tape' })}
       <span class="sp-scribble" title="Their score, as the channel's scribble strip shows it">${escapeMarkup(scoreLine(person) || '—')}</span>
@@ -419,9 +419,9 @@ export function stripsHtml(game: Game): string {
 export function triggersHtml(game: Game): string {
   const rows = game.triggers.map((trigger) => `<div class="sp-trigger sp-trigger-${trigger.state}">
       <span class="sp-trigger-kind">${escapeMarkup(trigger.kind.toUpperCase())}</span>
-      <input type="text" data-sp-input="scene:${trigger.id}" value="${escapeMarkup(trigger.scene)}" placeholder="OBS SCENE" aria-label="OBS scene"/>
-      <input type="text" data-sp-input="graphic:${trigger.id}" value="${escapeMarkup(trigger.graphic)}" placeholder="GRAPHIC" aria-label="Graphic"/>
-      <input type="number" min="0" max="120" data-sp-input="seconds:${trigger.id}" value="${trigger.seconds}" aria-label="Seconds"/>
+      <input type="text" data-sp-input="scene:${escapeMarkup(trigger.id)}" value="${escapeMarkup(trigger.scene)}" placeholder="OBS SCENE" aria-label="OBS scene"/>
+      <input type="text" data-sp-input="graphic:${escapeMarkup(trigger.id)}" value="${escapeMarkup(trigger.graphic)}" placeholder="GRAPHIC" aria-label="Graphic"/>
+      <input type="number" min="0" max="120" data-sp-input="seconds:${escapeMarkup(trigger.id)}" value="${trigger.seconds}" aria-label="Seconds"/>
       ${key('trigger-state', trigger.state.toUpperCase(), 'OFF → PROPOSED → ARMED: only ARMED fires', { value: trigger.id, lit: trigger.state === 'armed' })}
       <span class="sp-fired">${trigger.fired}</span></div>`).join('');
   return moduleHtml('S770', 'Triggers', 4, 'TRIGGERS · OBS THROUGH MXL', `<div class="sp-row">${key('propose', 'PROPOSE', 'Write a trigger for each event the sport has and the log holds, marked PROPOSED, for you to arm')}${key('arm-all', 'ARM PROPOSED', 'Arm every proposed trigger')}
@@ -441,7 +441,7 @@ export function videoWriterHtml(game: Game): string {
   const lower = showing ? `<div class="sp-lower-third"><b>${escapeMarkup(showing.trigger!.graphic || showing.event!.kind.toUpperCase())}</b><span>${escapeMarkup(person ? personLabel(person) : showing.event!.text)}</span></div>` : '';
   const flow = `wbs-sports-${game.venue}-${game.sport}`;
   return moduleHtml('S771', 'Video Writer', 3, 'VIDEO WRITER · MXL', `<div class="sp-video"><div class="sp-picture">${bug}${lower}</div>
-    <div class="sp-small">FLOW <b>${flow}</b> · 1920 × 1080 WITH ALPHA · THE OBS PLUGIN'S <b>WBS VIDEO</b> SOURCE READS IT</div>
+    <div class="sp-small">FLOW <b>${escapeMarkup(flow)}</b> · 1920 × 1080 WITH ALPHA · THE OBS PLUGIN'S <b>WBS VIDEO</b> SOURCE READS IT</div>
     <div class="sp-small sp-honest">THE TAP'S WRITER IS PHASE 6 OF THE PLAN: THIS PICTURE IS WHAT IT WILL WRITE</div></div>`, 'sp-video-mod');
 }
 
