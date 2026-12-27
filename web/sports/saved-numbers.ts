@@ -20,8 +20,12 @@ const NUMBER_GROUPS = new Set(['tallies', 'ends', 'pars', 'laps', 'judges', 'clu
 /** The flags of a race. */
 const FLAGS = ['GREEN', 'YELLOW', 'SAFETY CAR', 'RED', 'CHEQUERED'];
 
-/** A number stays; nothing (null) stays; anything else is read as a number, else 0. */
-const numberOf = (value: unknown): number | null => (value === null ? null : Number.isFinite(Number(value)) ? Number(value) : 0);
+/** A number stays; nothing (null) stays; text is read as a number, else 0; a list or an object becomes 0. */
+const numberOf = (value: unknown): number | null => {
+  if (value === null) return null;
+  const read = typeof value === 'object' ? 0 : Number(value);
+  return Number.isFinite(read) ? read : 0;
+};
 
 /** Gives a list, a table or a named set with each of its values a number. */
 function numbersOf(value: unknown): unknown {
@@ -37,8 +41,9 @@ export function withSavedNumbers<Saved>(saved: Saved): Saved {
     if (!value || typeof value !== 'object') return value;
     return Object.fromEntries(Object.entries(value).map(([name, inner]) => {
       if (name === 'flag') return [name, FLAGS.includes(inner as string) ? inner : 'GREEN'];
-      if (NUMBER_GROUPS.has(name) && inner && typeof inner === 'object') return [name, numbersOf(inner)];
-      if (NUMBERS.has(name) && inner !== undefined && typeof inner !== 'object') return [name, numberOf(inner)];
+      // whatever its form: a list or a text in the wrong place would reach the markup as text
+      if (inner !== undefined && NUMBER_GROUPS.has(name)) return [name, numbersOf(inner)];
+      if (inner !== undefined && NUMBERS.has(name)) return [name, numberOf(inner)];
       return [name, read(inner)];
     }));
   };

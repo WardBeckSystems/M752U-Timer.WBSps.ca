@@ -22,6 +22,11 @@ test('a text in a numeric field becomes 0; a number in text stays a number', () 
   assert.equal(game.sides[0].name, 'HOME');
 });
 
+test('a list or a text in the wrong place does not reach the markup', () => {
+  const saved = withSavedNumbers({ sides: [{ score: [attack], fouls: { toString: attack } }], judges: attack, clue: [attack, 1] });
+  assert.deepEqual(saved, { sides: [{ score: 0, fouls: 0 }], judges: 0, clue: [0, 1] });
+});
+
 test('a good event comes back as it was', () => {
   const event = { assignments: { arena: ['hockey'] }, onAir: 'x', collection: false, games: { x: { id: 'x', flag: 'RED', period: 2, lights: [true, false], clue: [1, 3], clues: [{ category: 'A', rows: [{ value: 200, used: true }] }] } } };
   assert.deepEqual(withSavedNumbers(event), event);
