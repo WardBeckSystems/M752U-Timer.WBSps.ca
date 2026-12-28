@@ -43,4 +43,8 @@ A clone of this repository is enough: the shared crates come from git. On Linux,
 
 ```sh
 cargo test --locked --manifest-path rust/Cargo.toml
+node --test test/saved-numbers.test.mjs
 ```
+
+The second command needs Node 22.18 or later. It checks that a saved sports event cannot put text into the markup
+through a numeric field, a race flag or a trigger state.
