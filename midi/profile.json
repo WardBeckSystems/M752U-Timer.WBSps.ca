@@ -109,7 +109,8 @@
       "resources": [
         "ResourceList",
         "DeviceInfo",
-        "State"
+        "State",
+        "X-Blocks"
       ],
       "parameters": [
         {
@@ -119,6 +120,388 @@
         {
           "path": "timer/b/running",
           "kind": "bool"
+        }
+      ],
+      "blocks": [
+        {
+          "name": "M752U/keys",
+          "label": "KEYS AND RUN",
+          "role": "control",
+          "parameters": []
+        },
+        {
+          "name": "M752U/clock",
+          "label": "MXL CLOCK INPUT",
+          "role": "generator",
+          "parameters": []
+        },
+        {
+          "name": "M752U/counter",
+          "label": "COUNTERS A AND B",
+          "role": "processor",
+          "parameters": [
+            "timer/a/running",
+            "timer/b/running"
+          ]
+        },
+        {
+          "name": "M752U/select",
+          "label": "COUNT OR INPUT",
+          "role": "switch",
+          "parameters": []
+        },
+        {
+          "name": "M752U/encode",
+          "label": "LTC ENCODERS",
+          "role": "generator",
+          "parameters": []
+        },
+        {
+          "name": "M752U/flows",
+          "label": "TIMER LTC FLOWS",
+          "role": "output",
+          "parameters": []
+        },
+        {
+          "name": "M752U/screen",
+          "label": "SCREENS",
+          "role": "output",
+          "parameters": []
+        },
+        {
+          "name": "M752U/events",
+          "label": "TIMER EVENTS",
+          "role": "detector",
+          "parameters": []
+        },
+        {
+          "name": "M752U/tallies",
+          "label": "TALLIES",
+          "role": "output",
+          "parameters": []
+        },
+        {
+          "name": "M752S-C/keys",
+          "label": "CONTROLLER KEYS",
+          "role": "control",
+          "parameters": []
+        },
+        {
+          "name": "M752S-C/game",
+          "label": "GAME STATE",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "M752S-C/records",
+          "label": "PART RECORDS",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "M752S-C/send",
+          "label": "ST 2110-40 SEND",
+          "role": "output",
+          "parameters": []
+        },
+        {
+          "name": "M752S BOARD/pick",
+          "label": "STREAM PICKS",
+          "role": "switch",
+          "parameters": []
+        },
+        {
+          "name": "M752S BOARD/receive",
+          "label": "ST 2110-40 RECEIVE",
+          "role": "input",
+          "parameters": []
+        },
+        {
+          "name": "M752S BOARD/decode",
+          "label": "RECORD DECODE",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "M752S BOARD/fresh",
+          "label": "FRESH CHECK",
+          "role": "detector",
+          "parameters": []
+        },
+        {
+          "name": "M752S BOARD/board",
+          "label": "BOARD",
+          "role": "output",
+          "parameters": []
+        },
+        {
+          "name": "SPORTS/keys",
+          "label": "DESK KEYS",
+          "role": "control",
+          "parameters": []
+        },
+        {
+          "name": "SPORTS/game",
+          "label": "GAME STATE",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "SPORTS/post",
+          "label": "GAME POST",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "SPORTS/records",
+          "label": "GAME RECORDS",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "SPORTS/send",
+          "label": "ST 2110-40 SEND",
+          "role": "output",
+          "parameters": []
+        },
+        {
+          "name": "SPORTS/sound",
+          "label": "GAME SOUNDS",
+          "role": "generator",
+          "parameters": []
+        },
+        {
+          "name": "SPORTS/flow",
+          "label": "SOUND FLOWS",
+          "role": "output",
+          "parameters": []
+        },
+        {
+          "name": "S770/event",
+          "label": "GAME EVENT",
+          "role": "input",
+          "parameters": []
+        },
+        {
+          "name": "S770/match",
+          "label": "TRIGGER MATCH",
+          "role": "detector",
+          "parameters": []
+        },
+        {
+          "name": "S770/fire",
+          "label": "TRIGGER EVENT",
+          "role": "output",
+          "parameters": []
+        },
+        {
+          "name": "S770/preview",
+          "label": "VIDEO PREVIEW",
+          "role": "output",
+          "parameters": []
+        },
+        {
+          "name": "M752U-S/keys",
+          "label": "KEYS AND RUNDOWN",
+          "role": "control",
+          "parameters": []
+        },
+        {
+          "name": "M752U-S/timer",
+          "label": "SPEAKER COUNT",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "M752U-S/lamp",
+          "label": "LAMP LOGIC",
+          "role": "detector",
+          "parameters": []
+        },
+        {
+          "name": "M752U-S/subscribe",
+          "label": "TALLY SUBSCRIBE",
+          "role": "input",
+          "parameters": []
+        },
+        {
+          "name": "M752U-S/lights",
+          "label": "CUE LIGHTS",
+          "role": "output",
+          "parameters": []
+        },
+        {
+          "name": "M752U-S/publish",
+          "label": "PUBLISH TALLIES",
+          "role": "output",
+          "parameters": []
+        }
+      ],
+      "connections": [
+        {
+          "source": "M752U/keys",
+          "destination": "M752U/counter",
+          "control": true
+        },
+        {
+          "source": "M752U/clock",
+          "destination": "M752U/select",
+          "control": false
+        },
+        {
+          "source": "M752U/counter",
+          "destination": "M752U/select",
+          "control": false
+        },
+        {
+          "source": "M752U/select",
+          "destination": "M752U/encode",
+          "control": false
+        },
+        {
+          "source": "M752U/encode",
+          "destination": "M752U/flows",
+          "control": false
+        },
+        {
+          "source": "M752U/select",
+          "destination": "M752U/screen",
+          "control": false
+        },
+        {
+          "source": "M752U/counter",
+          "destination": "M752U/events",
+          "control": false
+        },
+        {
+          "source": "M752U/events",
+          "destination": "M752U/tallies",
+          "control": false
+        },
+        {
+          "source": "M752U/clock",
+          "destination": "M752U/counter",
+          "control": true
+        },
+        {
+          "source": "M752S-C/keys",
+          "destination": "M752S-C/game",
+          "control": true
+        },
+        {
+          "source": "M752S-C/game",
+          "destination": "M752S-C/records",
+          "control": false
+        },
+        {
+          "source": "M752S-C/records",
+          "destination": "M752S-C/send",
+          "control": false
+        },
+        {
+          "source": "M752S BOARD/pick",
+          "destination": "M752S BOARD/receive",
+          "control": true
+        },
+        {
+          "source": "M752S-C/send",
+          "destination": "M752S BOARD/receive",
+          "control": false
+        },
+        {
+          "source": "M752S BOARD/receive",
+          "destination": "M752S BOARD/decode",
+          "control": false
+        },
+        {
+          "source": "M752S BOARD/decode",
+          "destination": "M752S BOARD/fresh",
+          "control": false
+        },
+        {
+          "source": "M752S BOARD/fresh",
+          "destination": "M752S BOARD/board",
+          "control": false
+        },
+        {
+          "source": "SPORTS/keys",
+          "destination": "SPORTS/game",
+          "control": true
+        },
+        {
+          "source": "SPORTS/game",
+          "destination": "SPORTS/post",
+          "control": false
+        },
+        {
+          "source": "SPORTS/post",
+          "destination": "SPORTS/records",
+          "control": false
+        },
+        {
+          "source": "SPORTS/records",
+          "destination": "SPORTS/send",
+          "control": false
+        },
+        {
+          "source": "SPORTS/post",
+          "destination": "SPORTS/sound",
+          "control": false
+        },
+        {
+          "source": "SPORTS/sound",
+          "destination": "SPORTS/flow",
+          "control": false
+        },
+        {
+          "source": "SPORTS/game",
+          "destination": "S770/event",
+          "control": false
+        },
+        {
+          "source": "S770/event",
+          "destination": "S770/match",
+          "control": false
+        },
+        {
+          "source": "S770/match",
+          "destination": "S770/fire",
+          "control": false
+        },
+        {
+          "source": "S770/match",
+          "destination": "S770/preview",
+          "control": false
+        },
+        {
+          "source": "S770/event",
+          "destination": "S770/preview",
+          "control": false
+        },
+        {
+          "source": "M752U-S/keys",
+          "destination": "M752U-S/timer",
+          "control": true
+        },
+        {
+          "source": "M752U-S/timer",
+          "destination": "M752U-S/lamp",
+          "control": false
+        },
+        {
+          "source": "M752U-S/lamp",
+          "destination": "M752U-S/lights",
+          "control": false
+        },
+        {
+          "source": "M752U-S/subscribe",
+          "destination": "M752U-S/lights",
+          "control": true
+        },
+        {
+          "source": "M752U-S/lamp",
+          "destination": "M752U-S/publish",
+          "control": false
         }
       ]
     }
