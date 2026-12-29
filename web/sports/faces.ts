@@ -102,7 +102,7 @@ function roomHtml(room: CrewGroup['room'], production: Production): string {
   return crewGroups().filter((crewGroup) => crewGroup.room === room).map((crewGroup) => `<div class="sp-room-row" data-crew-group="${escapeMarkup(crewGroup.name)}"><span class="sp-legend">${escapeMarkup(crewGroup.row.toUpperCase())}</span>${ROOM_ORDER.map((place) => {
     const position = crewGroup.positions[place - 1]!;
     return `<label class="sp-seat" title="${escapeMarkup(`${production.name} · group ${crewGroup.name} · ${position.title || 'SPARE'}`)}"><span class="sp-seat-title">${escapeMarkup(position.mnemonic || '----')}</span>
-      <input type="text" class="sp-tape" maxlength="20" data-sp-input="seat:${position.seat}" value="${escapeMarkup(names[position.seat] ?? '')}" placeholder="${escapeMarkup(position.title || 'SPARE')}" aria-label="${escapeMarkup(`${position.title || 'Spare'} ${crewGroup.name}`)}"/></label>`;
+      <input type="text" class="sp-tape" maxlength="20" data-sp-input="seat:${escapeMarkup(position.seat)}" value="${escapeMarkup(names[position.seat] ?? '')}" placeholder="${escapeMarkup(position.title || 'SPARE')}" aria-label="${escapeMarkup(`${position.title || 'Spare'} ${crewGroup.name}`)}"/></label>`;
   }).join('')}</div>`).join('');
 }
 
@@ -113,7 +113,7 @@ function productionsHtml(chosen: Production): string {
     `<i title="${escapeMarkup(`${position.title}: ${names[position.seat] ?? 'nobody'}`)}">${escapeMarkup(position.mnemonic)}${names[position.seat] ? `<b class="sp-tape">${escapeMarkup(names[position.seat]!)}</b>` : ''}</i>`).join('')}</div>`).join('');
   // the eight venues, and the field of SPORTS or PLACES when that is the pick
   const listed: [string, string][] = CREW_PLACES.some(([place]) => place === chosen.key) ? CREW_PLACES : [[chosen.key, chosen.name], ...CREW_PLACES];
-  const productions = listed.map(([place, name]) => `<div class="sp-production">${key('production', name, `${name}: choose this venue in PLACEMENT`, { value: place, lit: place === chosen.key })}${place === chosen.key ? groups : ''}</div>`).join('');
+  const productions = listed.map(([place, name]) => `<div class="sp-production">${key('production', escapeMarkup(name), `${name}: choose this venue in PLACEMENT`, { value: place, lit: place === chosen.key })}${place === chosen.key ? groups : ''}</div>`).join('');
   return moduleHtml('S757', 'Productions', 4, 'PRODUCTIONS · CREW', `<div class="sp-productions">${productions}</div>`, 'sp-room-mod');
 }
 
@@ -121,7 +121,7 @@ function productionsHtml(chosen: Production): string {
 function crewEditorHtml(): string {
   const names = crewNames(), groups = crewGroups();
   const rooms: [CrewGroup['room'], string][] = [['main', 'CONTROL'], ['replay', 'REPLAY'], ['acquisitions', 'ACQUISITIONS']];
-  const field = (input: string, value: string, label: string, length: number) => `<input type="text" maxlength="${length}" data-sp-input="${input}" value="${escapeMarkup(value)}" placeholder="${label}" aria-label="${escapeMarkup(label)}">`;
+  const field = (input: string, value: string, label: string, length: number) => `<input type="text" maxlength="${length}" data-sp-input="${escapeMarkup(input)}" value="${escapeMarkup(value)}" placeholder="${label}" aria-label="${escapeMarkup(label)}">`;
   const rows = groups.map((crewGroup, groupNumber) => `<div class="sp-edit-row">
       <div class="sp-edit-head">${field(`crewgroup:${groupNumber}.name`, crewGroup.name, 'ROW NAME', 24)}${key('crew-room', rooms.find(([room]) => room === crewGroup.room)![1], 'The room of this row: push for the next', { value: groupNumber })}${key('crew-remove', 'REMOVE', `Remove ${crewGroup.name}`, { value: groupNumber })}</div>
       <div class="sp-edit-seats">${crewGroup.positions.map((position, place) => `<div class="sp-seat">
