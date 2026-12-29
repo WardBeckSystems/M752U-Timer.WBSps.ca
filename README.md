@@ -1,5 +1,120 @@
 # M752U-Timer.WBSps.ca: the M752U UP/DOWN TIMER
 
+<!-- made:blocks -->
+## Block diagrams
+
+Solid lines: audio or data. Dotted lines: side chain or control. What each block does: [BLOCKS.md](BLOCKS.md).
+
+### M752U Up/Down Timers: M752U-A, -B, -L
+
+```mermaid
+flowchart LR
+    M752U__keys[["KEYS AND RUN"]]
+    M752U__clock(["MXL CLOCK INPUT"])
+    M752U__counter["COUNTERS A AND B"]
+    M752U__select{{"COUNT OR INPUT"}}
+    M752U__encode(["LTC ENCODERS"])
+    M752U__flows(["TIMER LTC FLOWS"])
+    M752U__screen(["SCREENS"])
+    M752U__events>"TIMER EVENTS"]
+    M752U__tallies(["TALLIES"])
+    M752U__keys -.-> M752U__counter
+    M752U__clock --> M752U__select
+    M752U__counter --> M752U__select
+    M752U__select --> M752U__encode
+    M752U__encode --> M752U__flows
+    M752U__select --> M752U__screen
+    M752U__counter --> M752U__events
+    M752U__events --> M752U__tallies
+    M752U__clock -.-> M752U__counter
+```
+
+### M752S-C Scoreboard Controllers: M752S-C, -GH, -GV, S751
+
+```mermaid
+flowchart LR
+    M752S_C__keys[["CONTROLLER KEYS"]]
+    M752S_C__game["GAME STATE"]
+    M752S_C__records["PART RECORDS"]
+    M752S_C__send(["ST 2110-40 SEND"])
+    M752S_C__keys -.-> M752S_C__game
+    M752S_C__game --> M752S_C__records
+    M752S_C__records --> M752S_C__send
+```
+
+### M752S BOARD M752S Arena Scoreboard
+
+```mermaid
+flowchart LR
+    M752S_BOARD__pick{{"STREAM PICKS"}}
+    M752S_BOARD__receive(["ST 2110-40 RECEIVE"])
+    M752S_BOARD__decode["RECORD DECODE"]
+    M752S_BOARD__fresh>"FRESH CHECK"]
+    M752S_BOARD__board(["BOARD"])
+    M752S_BOARD__pick -.-> M752S_BOARD__receive
+    M752S_C__send --> M752S_BOARD__receive
+    M752S_BOARD__receive --> M752S_BOARD__decode
+    M752S_BOARD__decode --> M752S_BOARD__fresh
+    M752S_BOARD__fresh --> M752S_BOARD__board
+    M752S_C__send["M752S-C · ST 2110-40 SEND"]:::outside
+    classDef outside stroke-dasharray: 4 4
+```
+
+### SPORTS Sports controller and game desks: S750, S751, S752 to S763 (game desks), S772
+
+```mermaid
+flowchart LR
+    SPORTS__keys[["DESK KEYS"]]
+    SPORTS__game["GAME STATE"]
+    SPORTS__post["GAME POST"]
+    SPORTS__records["GAME RECORDS"]
+    SPORTS__send(["ST 2110-40 SEND"])
+    SPORTS__sound(["GAME SOUNDS"])
+    SPORTS__flow(["SOUND FLOWS"])
+    SPORTS__keys -.-> SPORTS__game
+    SPORTS__game --> SPORTS__post
+    SPORTS__post --> SPORTS__records
+    SPORTS__records --> SPORTS__send
+    SPORTS__post --> SPORTS__sound
+    SPORTS__sound --> SPORTS__flow
+```
+
+### S770 Triggers and Video Writer: S770, S771
+
+```mermaid
+flowchart LR
+    S770__event(["GAME EVENT"])
+    S770__match>"TRIGGER MATCH"]
+    S770__fire(["TRIGGER EVENT"])
+    S770__preview(["VIDEO PREVIEW"])
+    SPORTS__game --> S770__event
+    S770__event --> S770__match
+    S770__match --> S770__fire
+    S770__match --> S770__preview
+    S770__event --> S770__preview
+    SPORTS__game["SPORTS · GAME STATE"]:::outside
+    classDef outside stroke-dasharray: 4 4
+```
+
+### M752U-S Speaker Timer: M752U-S, -R, -Q, -T
+
+```mermaid
+flowchart LR
+    M752U_S__keys[["KEYS AND RUNDOWN"]]
+    M752U_S__timer["SPEAKER COUNT"]
+    M752U_S__lamp>"LAMP LOGIC"]
+    M752U_S__subscribe(["TALLY SUBSCRIBE"])
+    M752U_S__lights(["CUE LIGHTS"])
+    M752U_S__publish(["PUBLISH TALLIES"])
+    M752U_S__keys -.-> M752U_S__timer
+    M752U_S__timer --> M752U_S__lamp
+    M752U_S__lamp --> M752U_S__lights
+    M752U_S__subscribe -.-> M752U_S__lights
+    M752U_S__lamp --> M752U_S__publish
+```
+
+<!-- /made:blocks -->
+
 <!-- made:top -->
 | Module | What it does | Live module | Archive document | Core code |
 |---|---|---|---|---|

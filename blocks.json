@@ -1,0 +1,443 @@
+{
+ "format": 1,
+ "devices": [
+  {
+   "device": "M752U",
+   "title": "Up/Down Timers: M752U-A, -B, -L",
+   "plugin": "timer",
+   "source": [
+    "rust/src/engine.rs",
+    "rust/src/lib.rs",
+    "rust/src/ltc.rs",
+    "rust/src/clock.rs",
+    "rust/src/events.rs",
+    "web/timer.ts"
+   ],
+   "blocks": [
+    {
+     "id": "keys",
+     "label": "KEYS AND RUN",
+     "role": "control",
+     "does": "the face keys and /api/timer; digits, presets (20), add and subtract, backtime, follow"
+    },
+    {
+     "id": "clock",
+     "label": "MXL CLOCK INPUT",
+     "role": "generator",
+     "does": "TAI (International Atomic Time) at 48 kHz as time of day: A local, B UTC (SHIFT 2 swaps)"
+    },
+    {
+     "id": "counter",
+     "label": "COUNTERS A AND B",
+     "role": "processor",
+     "does": "counts up or down in samples; at zero takes the next follow count, returns to input or counts over",
+     "parameters": [
+      "timer/a/running",
+      "timer/b/running"
+     ]
+    },
+    {
+     "id": "select",
+     "label": "COUNT OR INPUT",
+     "role": "switch",
+     "does": "the count, or the time of day while INPUT is shown"
+    },
+    {
+     "id": "encode",
+     "label": "LTC ENCODERS",
+     "role": "generator",
+     "does": "SMPTE 12M at 24, 25 or 30 fps, default 30"
+    },
+    {
+     "id": "flows",
+     "label": "TIMER LTC FLOWS",
+     "role": "output",
+     "does": "mono wbs-ltc-timer-a and -b, and the pair wbs-ltc-timer-ab (A left, B right)"
+    },
+    {
+     "id": "screen",
+     "label": "SCREENS",
+     "role": "output",
+     "does": "HH:MM:SS or MM:SS.FF"
+    },
+    {
+     "id": "events",
+     "label": "TIMER EVENTS",
+     "role": "detector",
+     "does": "every 100 ms: running, up, warning at 10 s, zero, overtime, seconds"
+    },
+    {
+     "id": "tallies",
+     "label": "TALLIES",
+     "role": "output",
+     "does": "timer/a and timer/b in the Tap"
+    }
+   ],
+   "connections": [
+    [
+     "keys",
+     "counter",
+     "control"
+    ],
+    [
+     "clock",
+     "select"
+    ],
+    [
+     "counter",
+     "select"
+    ],
+    [
+     "select",
+     "encode"
+    ],
+    [
+     "encode",
+     "flows"
+    ],
+    [
+     "select",
+     "screen"
+    ],
+    [
+     "counter",
+     "events"
+    ],
+    [
+     "events",
+     "tallies"
+    ],
+    [
+     "clock",
+     "counter",
+     "control"
+    ]
+   ]
+  },
+  {
+   "device": "M752S-C",
+   "title": "Scoreboard Controllers: M752S-C, -GH, -GV, S751",
+   "plugin": "timer",
+   "source": [
+    "rust/src/scoreboard.rs",
+    "rust/src/scoreboard_send.rs",
+    "web/scoreboard.ts"
+   ],
+   "blocks": [
+    {
+     "id": "keys",
+     "label": "CONTROLLER KEYS",
+     "role": "control",
+     "does": "clock, scores, period, horn and penalties, by /api/scoreboard"
+    },
+    {
+     "id": "game",
+     "label": "GAME STATE",
+     "role": "processor",
+     "does": "20 minute periods; scores 0 to 199, period 0 to 9; penalties run with the game clock; the horn sounds 1.1 s at zero"
+    },
+    {
+     "id": "records",
+     "label": "PART RECORDS",
+     "role": "processor",
+     "does": "nine parts, each its own record, 10 a second"
+    },
+    {
+     "id": "send",
+     "label": "ST 2110-40 SEND",
+     "role": "output",
+     "does": "RTP (Real-time Transport Protocol) to 239.41.host.1 to 9, ports 5041 up; announced by SAP (Session Announcement Protocol)"
+    }
+   ],
+   "connections": [
+    [
+     "keys",
+     "game",
+     "control"
+    ],
+    [
+     "game",
+     "records"
+    ],
+    [
+     "records",
+     "send"
+    ]
+   ]
+  },
+  {
+   "device": "M752S BOARD",
+   "title": "M752S Arena Scoreboard",
+   "plugin": "timer",
+   "source": [
+    "rust/src/scoreboard_receive.rs",
+    "rust/src/scoreboard.rs",
+    "web/scoreboard.ts"
+   ],
+   "blocks": [
+    {
+     "id": "pick",
+     "label": "STREAM PICKS",
+     "role": "switch",
+     "does": "for each of nine parts its own stream, or another announced ancillary data stream"
+    },
+    {
+     "id": "receive",
+     "label": "ST 2110-40 RECEIVE",
+     "role": "input",
+     "does": "joins each multicast group on every interface"
+    },
+    {
+     "id": "decode",
+     "label": "RECORD DECODE",
+     "role": "processor",
+     "does": "takes the DID 50 SDID 03 record out of the packet"
+    },
+    {
+     "id": "fresh",
+     "label": "FRESH CHECK",
+     "role": "detector",
+     "does": "a part older than 2 s goes blank"
+    },
+    {
+     "id": "board",
+     "label": "BOARD",
+     "role": "output",
+     "does": "the LED digits, in /api/scoreboard"
+    }
+   ],
+   "connections": [
+    [
+     "pick",
+     "receive",
+     "control"
+    ],
+    [
+     "M752S-C:send",
+     "receive"
+    ],
+    [
+     "receive",
+     "decode"
+    ],
+    [
+     "decode",
+     "fresh"
+    ],
+    [
+     "fresh",
+     "board"
+    ]
+   ]
+  },
+  {
+   "device": "SPORTS",
+   "title": "Sports controller and game desks: S750, S751, S752 to S763 (game desks), S772",
+   "plugin": "timer",
+   "source": [
+    "web/sports/view.ts",
+    "web/sports/game.ts",
+    "web/sports/outputs.ts",
+    "rust/src/sports_outputs.rs"
+   ],
+   "blocks": [
+    {
+     "id": "keys",
+     "label": "DESK KEYS",
+     "role": "control",
+     "does": "the sports, show and quiz desks; one handler for the keys"
+    },
+    {
+     "id": "game",
+     "label": "GAME STATE",
+     "role": "processor",
+     "does": "one game for each sport at a venue, run and kept in the page"
+    },
+    {
+     "id": "post",
+     "label": "GAME POST",
+     "role": "processor",
+     "does": "the page tells the Tap the games and sounds; a game not told for 30 s is removed; at most 64"
+    },
+    {
+     "id": "records",
+     "label": "GAME RECORDS",
+     "role": "processor",
+     "does": "clock, home, visitor, period, possession, goal and period end lights, 10 a second"
+    },
+    {
+     "id": "send",
+     "label": "ST 2110-40 SEND",
+     "role": "output",
+     "does": "RTP to 239.42.host.slot, ports 5060 up; announced by SAP"
+    },
+    {
+     "id": "sound",
+     "label": "GAME SOUNDS",
+     "role": "generator",
+     "does": "horn or buzzer (146.8 and 220 Hz saws), 0.1 to 10 s, or a 0.58 s two-tone chime; level 0.2"
+    },
+    {
+     "id": "flow",
+     "label": "SOUND FLOWS",
+     "role": "output",
+     "does": "mono wbs-score-sound-<venue>-<sport>-mono"
+    }
+   ],
+   "connections": [
+    [
+     "keys",
+     "game",
+     "control"
+    ],
+    [
+     "game",
+     "post"
+    ],
+    [
+     "post",
+     "records"
+    ],
+    [
+     "records",
+     "send"
+    ],
+    [
+     "post",
+     "sound"
+    ],
+    [
+     "sound",
+     "flow"
+    ]
+   ]
+  },
+  {
+   "device": "S770",
+   "title": "Triggers and Video Writer: S770, S771",
+   "plugin": "timer",
+   "source": [
+    "web/sports/game.ts",
+    "web/sports/faces.ts"
+   ],
+   "blocks": [
+    {
+     "id": "event",
+     "label": "GAME EVENT",
+     "role": "input",
+     "does": "each key that changes the game records an event"
+    },
+    {
+     "id": "match",
+     "label": "TRIGGER MATCH",
+     "role": "detector",
+     "does": "only an armed trigger of the same kind fires, for its set seconds"
+    },
+    {
+     "id": "fire",
+     "label": "TRIGGER EVENT",
+     "role": "output",
+     "does": "the page event wbs-sports-trigger with the OBS (Open Broadcaster Software) scene and graphic"
+    },
+    {
+     "id": "preview",
+     "label": "VIDEO PREVIEW",
+     "role": "output",
+     "does": "score bug and lower third drawn in the page; the Tap writes no video flow yet"
+    }
+   ],
+   "connections": [
+    [
+     "SPORTS:game",
+     "event"
+    ],
+    [
+     "event",
+     "match"
+    ],
+    [
+     "match",
+     "fire"
+    ],
+    [
+     "match",
+     "preview"
+    ],
+    [
+     "event",
+     "preview"
+    ]
+   ]
+  },
+  {
+   "device": "M752U-S",
+   "title": "Speaker Timer: M752U-S, -R, -Q, -T",
+   "plugin": "timer",
+   "source": [
+    "web/speaker.ts"
+   ],
+   "blocks": [
+    {
+     "id": "keys",
+     "label": "KEYS AND RUNDOWN",
+     "role": "control",
+     "does": "the speakers with their length (default 600 s), yellow (120 s) and red (30 s) points"
+    },
+    {
+     "id": "timer",
+     "label": "SPEAKER COUNT",
+     "role": "processor",
+     "does": "runs in the page and is kept in this browser"
+    },
+    {
+     "id": "lamp",
+     "label": "LAMP LOGIC",
+     "role": "detector",
+     "does": "green, yellow, red, over by the seconds left"
+    },
+    {
+     "id": "subscribe",
+     "label": "TALLY SUBSCRIBE",
+     "role": "input",
+     "does": "a lamp can take a tally of the Tap (/api/is07)"
+    },
+    {
+     "id": "lights",
+     "label": "CUE LIGHTS",
+     "role": "output",
+     "does": "the lamps and the countdown; red flashes over time"
+    },
+    {
+     "id": "publish",
+     "label": "PUBLISH TALLIES",
+     "role": "output",
+     "does": "running, over, lamp colours and seconds left as IS-07 tallies"
+    }
+   ],
+   "connections": [
+    [
+     "keys",
+     "timer",
+     "control"
+    ],
+    [
+     "timer",
+     "lamp"
+    ],
+    [
+     "lamp",
+     "lights"
+    ],
+    [
+     "subscribe",
+     "lights",
+     "control"
+    ],
+    [
+     "lamp",
+     "publish"
+    ]
+   ]
+  }
+ ]
+}
