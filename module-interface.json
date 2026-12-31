@@ -8,11 +8,11 @@
   },
   "takes": {
     "shell": [
-      "--test",
       "src/app/api-hover",
       "src/core/crew",
       "src/core/escape-markup",
       "src/core/placement-console",
+      "src/core/show-sync",
       "src/core/shows",
       "src/core/tap-base",
       "src/modules/flow-listen",
