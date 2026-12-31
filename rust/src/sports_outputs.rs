@@ -34,6 +34,11 @@ use crate::SAMPLE_RATE;
 
 /// The most games with outputs. Why: each has a multicast group and a flow; eight venues rarely run more.
 const MOST_GAMES: usize = 64;
+/// The most different sound flows while the Tap runs: each one is declared for the life of the Tap. Why: the page has
+/// eight venues and about a hundred sports.
+const MOST_DECLARED: usize = 1024;
+/// The most characters of a text of a game.
+const LONGEST_TEXT: usize = 64;
 /// The RTP (Real-time Transport Protocol) payload type of a score stream (as the scoreboard's).
 const PAYLOAD_TYPE: u8 = 100;
 /// The port of the first game's stream; the game in slot n sends on this port + n.
@@ -87,6 +92,18 @@ struct PostedSound {
     podium: u32,
 }
 
+impl PostedGame {
+    /// Checks the texts: short, and one line each. Why: they go into the SDP (one line for each field), the labels and
+    /// the flow id.
+    fn check(&self) -> Result<(), String> {
+        let texts = [("id", &self.id), ("venue", &self.venue), ("sport", &self.sport), ("name", &self.name), ("category", &self.category)];
+        match texts.iter().find(|(_, text)| text.chars().count() > LONGEST_TEXT || text.chars().any(char::is_control)) {
+            Some((field, _)) => Err(format!("games: {field}: one line of at most {LONGEST_TEXT} characters")),
+            None => Ok(()),
+        }
+    }
+}
+
 /// One game with outputs.
 struct Output {
     game: PostedGame,
@@ -94,6 +111,8 @@ struct Output {
     told: Instant,
     slot: usize,
     flow_id: &'static str,
+    /// The emblem of the game's place, declared with its flow.
+    place: &'static PlaceShape,
     /// True once the horn has sounded for this run of the clock to zero.
     horned: bool,
     /// The samples of the sound still to be written.
@@ -106,7 +125,7 @@ impl Output {
     fn clock_milliseconds(&self, now: Instant) -> u64 {
         let elapsed = if self.game.running { now.saturating_duration_since(self.told).as_millis() as u64 } else { 0 };
         if self.game.count_up {
-            self.game.clock_milliseconds + elapsed
+            self.game.clock_milliseconds.saturating_add(elapsed)
         } else {
             self.game.clock_milliseconds.saturating_sub(elapsed)
         }
@@ -179,22 +198,26 @@ fn place_shape(name: &str, ordinal: usize, category: &str) -> PlaceShape {
     }
 }
 
-/// Declares the application of one game's sound flow, once for each flow, and gives the flow id.
+/// Declares the application of one game's sound flow, once for each flow, and gives the flow id and the emblem. None:
+/// there are `MOST_DECLARED` flows already.
 ///
 /// Why: the Tap asks for a 'static App; a flow declared once is kept for the life of the Tap.
-fn declare(game: &PostedGame) -> &'static str {
-    static DECLARED: Mutex<Vec<&'static str>> = Mutex::new(Vec::new());
+fn declare(game: &PostedGame) -> Option<(&'static str, &'static PlaceShape)> {
+    static DECLARED: Mutex<Vec<(&'static str, &'static PlaceShape)>> = Mutex::new(Vec::new());
     let flow_id = format!("wbs-score-sound-{}-{}-mono", plain(&game.venue), plain(&game.sport));
     let mut declared = DECLARED.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
-    if let Some(known) = declared.iter().find(|known| **known == flow_id) {
-        return known;
+    if let Some(known) = declared.iter().find(|(known, _)| *known == flow_id) {
+        return Some(*known);
+    }
+    if declared.len() >= MOST_DECLARED {
+        return None;
     }
     let flow_id: &'static str = Box::leak(flow_id.into_boxed_str());
     let place: &'static PlaceShape = Box::leak(Box::new(place_shape(&game.name, game.ordinal, &game.category)));
     let flows: &'static [&'static str] = Box::leak(Box::new([flow_id]));
     shape::declare(Box::leak(Box::new(App { name: "SCORES", model: "M752S", domain: Domain::Place(place), flows })));
-    declared.push(flow_id);
-    flow_id
+    declared.push((flow_id, place));
+    Some((flow_id, place))
 }
 
 /// Gives the samples of a sound at 48 kHz: the horn and the buzzer two sawtooth tones, the chime a rising pair.
@@ -232,7 +255,7 @@ fn sdp(output: &Output) -> String {
     let (group, port) = destination(output.slot);
     let session = wbs_sdp::fnv(&format!("{group}{port}"));
     let reference_clock = wbs_net::reference_clock(services::aoip().ptp_leader());
-    let domain = Domain::Place(Box::leak(Box::new(place_shape(&output.game.name, output.game.ordinal, &output.game.category))));
+    let domain = Domain::Place(output.place);
     format!(
         "v=0\r\no=- {session} 1 IN IP4 {host}\r\ns={label}\r\n\
          i={label}: clock, home, visitor, period, possession and the goal and end-of-period lights as SMPTE ST 2110-40 ancillary data (DID 50 SDID 03 records)\r\n\
@@ -286,6 +309,7 @@ pub(crate) fn post(body: &Map<String, Value>) -> Result<Value, String> {
         if games.len() > MOST_GAMES {
             return Err(format!("games: {} (at most {MOST_GAMES})", games.len()));
         }
+        games.iter().try_for_each(PostedGame::check)?;
         let changed = take(games);
         if changed {
             announce();
@@ -319,8 +343,8 @@ fn take(games: Vec<PostedGame>) -> bool {
             continue;
         }
         let Some(slot) = (0..MOST_GAMES).find(|slot| all.iter().all(|output| output.slot != *slot)) else { continue };
-        let flow_id = declare(&game);
-        all.push(Output { game, told: now, slot, flow_id, horned: false, waiting: Vec::new(), sequence: 0 });
+        let Some((flow_id, place)) = declare(&game) else { continue };
+        all.push(Output { game, told: now, slot, flow_id, place, horned: false, waiting: Vec::new(), sequence: 0 });
         changed = true;
     }
     changed
@@ -507,5 +531,18 @@ mod tests {
         assert!(expire(told + Duration::from_secs(31)));
         assert!(outputs().is_empty());
         assert_eq!(status(), json!({"games": []}));
+        // a text of two lines would be a second line of the SDP
+        let mut two_lines = game("arena:hockey", 4);
+        two_lines.name = "HOCKEY\r\nc=IN IP4 239.1.1.1".into();
+        assert!(post(json!({"games": [two_lines]}).as_object().unwrap()).is_err());
+        assert!(post(json!({"games": [game(&"a".repeat(65), 4)]}).as_object().unwrap()).is_err());
+        assert!(outputs().is_empty());
+        // each announcement uses the emblem of the first time, and the flows have a limit
+        let emblem = declare(&game("arena:hockey", 4)).unwrap().1;
+        assert!(std::ptr::eq(emblem, declare(&game("arena:hockey", 4)).unwrap().1));
+        let mut one = game("many", 4);
+        let declared = (0..MOST_DECLARED + 10).filter(|number| { one.sport = format!("sport-{number}"); declare(&one).is_some() }).count();
+        assert!((MOST_DECLARED - 10..MOST_DECLARED).contains(&declared), "{declared}");
+        assert!(declare(&game("arena:hockey", 4)).is_some(), "a known one stays");
     }
 }
