@@ -723,6 +723,33 @@
       ]
     },
     {
+      "model": "S751",
+      "name": "Penalties",
+      "does": "THE PENALTIES OF THE TWO SIDES, RUN WITH THE GAME CLOCK",
+      "view": "show1",
+      "archive": null,
+      "from": "M752",
+      "core": {
+        "repo": "WardBeckSystems/M752U-Timer.WBSps.ca",
+        "path": "web/sports",
+        "crate": null
+      },
+      "engine": {
+        "plugin": "timer",
+        "device": null
+      },
+      "io": {
+        "in": "none",
+        "out": "data"
+      },
+      "guide": [
+        "PUSH PICK for the player on the sheet.",
+        "PUSH the time in the column of the side.",
+        "WATCH the time run with the game clock.",
+        "PUSH CLR to take the penalties of a side off."
+      ]
+    },
+    {
       "model": "S752",
       "name": "Game Desk",
       "does": "CLOCK SPORTS: CLOCK, SCORES, PERIOD, SHOT CLOCK, FOULS, TIME-OUTS",

@@ -1,0 +1,4560 @@
+{
+  "modules": [
+    {
+      "model": "M752U-A",
+      "name": "Up/Down Timer",
+      "purpose": "The M752U-A counts up or down and sends its count as LTC (Linear Timecode). Use it for the time to a break, the length of an item, or a time that other equipment must follow. It is timer A of a pair. Its input is the local time of this computer.",
+      "works": "The Audio Tap holds the count and makes the timecode, so the count goes on when you close the page. The timecode is mono audio in the flow M752U-A TIMER. It always has the same time as the screen. A count that stands still sends the same frame again and again. A down count that gets to zero goes on upward as overtime. The frame rate, the brightness and the presets are common to timer A and timer B.",
+      "controls": [
+        {
+          "name": "Small line",
+          "does": "Shows the direction, the frame rate and what the last key did. It shows OVER in overtime and NO TAP without the Audio Tap.",
+          "match": [
+            ".udt-line"
+          ]
+        },
+        {
+          "name": "Count screen",
+          "does": "Shows the count, with a minus sign while it runs down. The first colon blinks from 10 seconds left, the second also from 5 seconds.",
+          "match": [
+            ".udt-count"
+          ]
+        },
+        {
+          "name": "SEC/FRM",
+          "does": "Changes the screen between hours, minutes and seconds, and minutes, seconds and frames. SHIFT and this key (GPI) do nothing: no contact is connected.",
+          "match": [
+            "[data-udt-key=\"secfrm\"]"
+          ]
+        },
+        {
+          "name": "UP/DN",
+          "does": "Sets the direction of the count. It starts at down. The small line shows UP or DN.",
+          "match": [
+            "[data-udt-key=\"updn\"]"
+          ]
+        },
+        {
+          "name": "INPUT",
+          "does": "Shows and sends the time of day in place of the count. Timer A shows the local time. The lamp lights while it is on. With SHIFT (RTN-IN), the time of day comes back when a down count gets to zero.",
+          "match": [
+            "[data-udt-key=\"input\"]"
+          ]
+        },
+        {
+          "name": "CLEAR",
+          "does": "Takes off the last digit that you typed. With SHIFT (CLR ALL), it stops the count, empties the queue and shows dashes.",
+          "match": [
+            "[data-udt-key=\"clear\"]"
+          ]
+        },
+        {
+          "name": "0 to 9",
+          "does": "Type a time from the right, as on a calculator, at most six digits. 1 3 0 0 is 13 minutes.",
+          "match": [
+            ".udt-digit"
+          ]
+        },
+        {
+          "name": "PRESET",
+          "does": "Stores or recalls a time in one of 20 places. Type a time, then PRESET and a digit: it stores. PRESET and a digit alone: it recalls. SHIFT before the digit gives places 10 to 19.",
+          "match": [
+            "[data-udt-key=\"preset\"]"
+          ]
+        },
+        {
+          "name": "+",
+          "does": "Adds: type a time, push +, type the second time, push START/STOP for the sum. With SHIFT (INC), the count gets one second more, or one frame more on the frames screen.",
+          "match": [
+            "[data-udt-key=\"plus\"]"
+          ]
+        },
+        {
+          "name": "−",
+          "does": "Subtracts in the same way. With SHIFT (DEC), the count gets one second or one frame less.",
+          "match": [
+            "[data-udt-key=\"minus\"]"
+          ]
+        },
+        {
+          "name": "SHIFT",
+          "does": "Gives the next key its small legend. The lamp lights while it waits. SHIFT 0 steps the frame rate, SHIFT 1 the brightness. SHIFT 2 swaps the two inputs, SHIFT 4 swaps the two timers. SHIFT 9 hides the zeros at the front.",
+          "match": [
+            "[data-udt-key=\"shift\"]"
+          ]
+        },
+        {
+          "name": "START/STOP",
+          "does": "Takes the typed time and runs it. With nothing typed, it runs or stops the count. The lamp lights while the count runs. With SHIFT (FOLLOW), the count runs and then runs one more time, with no gap. FOLLOW starts both timers.",
+          "match": [
+            "[data-udt-key=\"startstop\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "count down to the end of a break",
+          "steps": [
+            "Push UP/DN until the small line shows DN.",
+            "Type 2 0 0 for two minutes.",
+            "Push START/STOP at the start of the break.",
+            "Watch the colons: they blink in the last 10 seconds."
+          ],
+          "result": "The count gets to zero at the end of the break. Then it counts upward and shows how late you are."
+        },
+        {
+          "title": "store the usual length of a break",
+          "steps": [
+            "Type the length, such as 2 0 0.",
+            "Push PRESET, then 1.",
+            "Push PRESET, then 1 again when you need the length.",
+            "Push START/STOP to run it."
+          ],
+          "result": "Place 1 holds the time and its direction. It stays there after a restart of the Audio Tap."
+        },
+        {
+          "title": "send the count to a timecode reader",
+          "steps": [
+            "Push SHIFT, then 0, until the small line shows the frame rate of the reader.",
+            "Open the source list of the reader.",
+            "Pick the flow M752U-A TIMER.",
+            "Push START/STOP."
+          ],
+          "result": "The reader shows the same time as the count screen."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The small line shows NO TAP and the keys are dim.",
+          "cause": "The Audio Tap does not run on this computer. It holds the counts.",
+          "remedy": "Start the Ward-Beck Audio Tap."
+        },
+        {
+          "sign": "The count jumps while it runs.",
+          "cause": "You typed a digit. A digit replaces the running count at once, and the timecode follows.",
+          "remedy": "Do not type on a timer that is in use. Prepare the next time on the M752U-B."
+        },
+        {
+          "sign": "START/STOP does not run the timer, but shows a sum.",
+          "cause": "You pushed + or − before. Then START/STOP is the equals key.",
+          "remedy": "Push START/STOP one more time to run the result."
+        },
+        {
+          "sign": "The screen shows the time of day.",
+          "cause": "INPUT is on.",
+          "remedy": "Push INPUT until its lamp is off."
+        }
+      ],
+      "notes": [
+        "The computer keyboard drives the timer that glows. Enter is START/STOP, Delete is CLEAR, / is UP/DN, and * goes to the other timer.",
+        "The two timers also give tallies: running, 10 seconds left, at zero and overtime. A cue light M752U-Q can follow them."
+      ]
+    },
+    {
+      "model": "M752U-B",
+      "name": "Up/Down Timer",
+      "purpose": "The M752U-B is timer B of the pair: a second count that is independent of the M752U-A. Use it to prepare the next time while timer A is in use, or to show UTC (Coordinated Universal Time).",
+      "works": "The keys are the same as on timer A, but the input of timer B is UTC, not the local time. The Audio Tap holds the count and sends it as LTC (Linear Timecode) in the mono flow M752U-B TIMER. A stereo flow, M752U-AB TIMERS, has timer A on the left and timer B on the right. A setting that you change with SHIFT and a digit changes for the two timers.",
+      "controls": [
+        {
+          "name": "Small line",
+          "does": "Shows the direction, the frame rate and what the last key did on timer B.",
+          "match": [
+            ".udt-line"
+          ]
+        },
+        {
+          "name": "Count screen",
+          "does": "Shows the count of timer B, with a minus sign while it runs down. The colons blink near zero: one from 10 seconds, two from 5 seconds.",
+          "match": [
+            ".udt-count"
+          ]
+        },
+        {
+          "name": "SEC/FRM",
+          "does": "Changes the screen between hours, minutes and seconds, and minutes, seconds and frames. SHIFT and this key (GPI) do nothing: no contact is connected.",
+          "match": [
+            "[data-udt-key=\"secfrm\"]"
+          ]
+        },
+        {
+          "name": "UP/DN",
+          "does": "Sets the direction of the count. It starts at down. The small line shows UP or DN.",
+          "match": [
+            "[data-udt-key=\"updn\"]"
+          ]
+        },
+        {
+          "name": "INPUT",
+          "does": "Shows and sends the time of day in place of the count. Timer B shows UTC. The lamp lights while it is on. With SHIFT (RTN-IN), the time of day comes back when a down count gets to zero.",
+          "match": [
+            "[data-udt-key=\"input\"]"
+          ]
+        },
+        {
+          "name": "CLEAR",
+          "does": "Takes off the last digit that you typed. With SHIFT (CLR ALL), it stops the count, empties the queue and shows dashes.",
+          "match": [
+            "[data-udt-key=\"clear\"]"
+          ]
+        },
+        {
+          "name": "0 to 9",
+          "does": "Type a time from the right, as on a calculator, at most six digits. 1 3 0 0 is 13 minutes.",
+          "match": [
+            ".udt-digit"
+          ]
+        },
+        {
+          "name": "PRESET",
+          "does": "Stores or recalls a time in one of 20 places. Type a time, then PRESET and a digit: it stores. PRESET and a digit alone: it recalls. SHIFT before the digit gives places 10 to 19.",
+          "match": [
+            "[data-udt-key=\"preset\"]"
+          ]
+        },
+        {
+          "name": "+",
+          "does": "Adds: type a time, push +, type the second time, push START/STOP for the sum. With SHIFT (INC), the count gets one second more, or one frame more on the frames screen.",
+          "match": [
+            "[data-udt-key=\"plus\"]"
+          ]
+        },
+        {
+          "name": "−",
+          "does": "Subtracts in the same way. With SHIFT (DEC), the count gets one second or one frame less.",
+          "match": [
+            "[data-udt-key=\"minus\"]"
+          ]
+        },
+        {
+          "name": "SHIFT",
+          "does": "Gives the next key its small legend. The lamp lights while it waits. SHIFT 0 steps the frame rate, SHIFT 1 the brightness. SHIFT 2 swaps the two inputs, SHIFT 4 swaps the two timers. SHIFT 9 hides the zeros at the front.",
+          "match": [
+            "[data-udt-key=\"shift\"]"
+          ]
+        },
+        {
+          "name": "START/STOP",
+          "does": "Takes the typed time and runs it. With nothing typed, it runs or stops the count. The lamp lights while the count runs. With SHIFT (FOLLOW), the count runs and then runs one more time, with no gap. FOLLOW starts both timers.",
+          "match": [
+            "[data-udt-key=\"startstop\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "send UTC as timecode",
+          "steps": [
+            "Push INPUT until its lamp lights.",
+            "Push SEC/FRM if you want to see the frames.",
+            "Pick the flow M752U-B TIMER at the equipment that needs the time."
+          ],
+          "result": "The screen and the timecode show UTC."
+        },
+        {
+          "title": "find the length that is left in a programme",
+          "steps": [
+            "Type the full length, such as 2 8 3 0.",
+            "Push −.",
+            "Type the length that you used.",
+            "Push START/STOP for the result.",
+            "Push START/STOP again to run it."
+          ],
+          "result": "The screen shows the time that is left, and counts it down when DN is set."
+        },
+        {
+          "title": "run the same count two times with no gap",
+          "steps": [
+            "Push UP/DN until the small line shows DN.",
+            "Type the length of one part.",
+            "Push SHIFT, then START/STOP.",
+            "Watch the small line: it shows FOLLOW and the number in the queue."
+          ],
+          "result": "At zero the count starts again at the full length. Timer A also starts when you do this."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The small line shows NO TAP and the keys are dim.",
+          "cause": "The Audio Tap does not run on this computer. It holds the counts.",
+          "remedy": "Start the Ward-Beck Audio Tap."
+        },
+        {
+          "sign": "INPUT shows the local time, not UTC.",
+          "cause": "SHIFT 2 swapped the inputs of the two timers.",
+          "remedy": "Push SHIFT, then 2. The small line shows INPUT A LOCAL B UTC."
+        },
+        {
+          "sign": "Timer A started when you pushed a key on timer B.",
+          "cause": "SHIFT and START/STOP is FOLLOW, and FOLLOW runs the two timers.",
+          "remedy": "Stop timer A with its own START/STOP."
+        },
+        {
+          "sign": "The screen shows dashes.",
+          "cause": "CLR ALL emptied the timer.",
+          "remedy": "Type a time, or recall one with PRESET and a digit."
+        }
+      ],
+      "notes": [
+        "A push on this module makes it glow. The computer keyboard then drives timer B."
+      ]
+    },
+    {
+      "model": "M752U-L",
+      "name": "UDT-5701 Up / Down Timer",
+      "purpose": "The M752U-L puts timer A and timer B on one face with one set of keys. Use it when one operator runs the two counts. It is the same pair of timers as the M752U-A and the M752U-B, shown in the LEITCH look.",
+      "works": "CHAN selects the timer that the keys drive. The two screens always show the two counts. The Audio Tap holds the counts and sends each one as LTC (Linear Timecode): M752U-A TIMER, M752U-B TIMER, and the stereo pair M752U-AB TIMERS. LISTEN plays the pair on this computer. Input A is the local time and input B is UTC (Coordinated Universal Time).",
+      "controls": [
+        {
+          "name": "Screens A and B",
+          "does": "Show the two counts, A above B. A minus sign shows a down count. The colons blink in the last 10 seconds.",
+          "match": [
+            ".u57-screen"
+          ]
+        },
+        {
+          "name": "DISPLAY",
+          "does": "Dims one of the two screens. The next push dims the other one. The lamps A and B show the bright screen.",
+          "match": [
+            "[data-udt-key=\"display\"]"
+          ]
+        },
+        {
+          "name": "CHAN",
+          "does": "Selects timer A or timer B for all keys below. The lamps A and B show which one.",
+          "match": [
+            "[data-udt-key=\"chan\"]"
+          ]
+        },
+        {
+          "name": "SEC/FRM",
+          "does": "Changes the selected screen between seconds and frames. Its GPI function has no contact.",
+          "match": [
+            "[data-udt-key=\"secfrm\"]"
+          ]
+        },
+        {
+          "name": "UP DN",
+          "does": "Sets the direction. The left lamp lights for up, the right lamp for down.",
+          "match": [
+            "[data-udt-key=\"updn\"]"
+          ]
+        },
+        {
+          "name": "INPUT",
+          "does": "Shows and sends the time of day on the selected timer. The lamps A and B show where it is on. With SHIFT, the time of day comes back after a down count.",
+          "match": [
+            "[data-udt-key=\"input\"]"
+          ]
+        },
+        {
+          "name": "CLEAR",
+          "does": "Takes off the last digit. With SHIFT (CLR ALL), it stops the selected timer and shows dashes.",
+          "match": [
+            "[data-udt-key=\"clear\"]"
+          ]
+        },
+        {
+          "name": "0 to 9",
+          "does": "Type the time from the right, at most six digits.",
+          "match": [
+            ".udt-digit"
+          ]
+        },
+        {
+          "name": "PRESET",
+          "does": "Stores a typed time under the next digit, or recalls it when nothing is typed. The lamp lights while it waits for the digit.",
+          "match": [
+            "[data-udt-key=\"preset\"]"
+          ]
+        },
+        {
+          "name": "+",
+          "does": "Adds a second time. START/STOP gives the sum. With SHIFT (INC), one step more.",
+          "match": [
+            "[data-udt-key=\"plus\"]"
+          ]
+        },
+        {
+          "name": "−",
+          "does": "Subtracts a second time. With SHIFT (DEC), one step less.",
+          "match": [
+            "[data-udt-key=\"minus\"]"
+          ]
+        },
+        {
+          "name": "SHIFT",
+          "does": "Gives the next key the blue legend. SHIFT 0 steps the frame rate, SHIFT 1 the brightness, SHIFT 2 swaps the inputs, SHIFT 4 swaps the timers.",
+          "match": [
+            "[data-udt-key=\"shift\"]"
+          ]
+        },
+        {
+          "name": "START/STOP",
+          "does": "Runs a typed time, else runs or stops the selected timer. With SHIFT (FOLLOW DUAL), the selected count runs two times and both timers start.",
+          "match": [
+            "[data-udt-key=\"startstop\"]"
+          ]
+        },
+        {
+          "name": "LISTEN",
+          "does": "Plays the two timecodes on the sound card of this computer, A left and B right. A second push stops them.",
+          "match": [
+            "[data-udt-key=\"listen\"]"
+          ]
+        },
+        {
+          "name": "Input label",
+          "does": "Shows which input each timer has: A LOCAL · B UTC, or the reverse.",
+          "match": [
+            ".u57-norm"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "run a programme time and an item time together",
+          "steps": [
+            "Push CHAN until lamp A lights.",
+            "Type the length of the programme and push START/STOP.",
+            "Push CHAN until lamp B lights.",
+            "Type the length of the item and push START/STOP."
+          ],
+          "result": "Screen A counts down the programme. Screen B counts down the item."
+        },
+        {
+          "title": "check the timecode by ear",
+          "steps": [
+            "Push START/STOP on the two timers.",
+            "Push LISTEN.",
+            "Listen to the left side for A and to the right side for B.",
+            "Push LISTEN again to stop."
+          ],
+          "result": "You hear the timecode signal on each side while LISTEN is on."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The keys change the wrong timer.",
+          "cause": "CHAN is on the other timer.",
+          "remedy": "Look at the lamps of CHAN and push it one time."
+        },
+        {
+          "sign": "One screen is hard to read.",
+          "cause": "DISPLAY dimmed it.",
+          "remedy": "Push DISPLAY."
+        },
+        {
+          "sign": "The keys are dim.",
+          "cause": "The Audio Tap does not run on this computer.",
+          "remedy": "Start the Ward-Beck Audio Tap."
+        }
+      ],
+      "notes": [
+        "This face shows in the LEITCH look, in place of the M752U-A and the M752U-B.",
+        "On the computer keyboard, * does the same as CHAN."
+      ]
+    },
+    {
+      "model": "M752S-C",
+      "name": "Scoreboard Game Clock",
+      "purpose": "The M752S-C is the desk of the timekeeper in an arena. It runs the game clock, the period and the horn lamp of the M752S scoreboard. Its times are for ice hockey: a period of 20:00 that runs down.",
+      "works": "The Audio Tap holds the game. Each part goes out as its own data stream, SMPTE ST 2110-40 (ancillary data on the network), ten times a second. The clock, the period and the horn are three of these streams. The penalties on the S751-H and the S751-V run only while this clock runs. At 0:00 the clock stops and the horn part is on for 1.1 seconds.",
+      "controls": [
+        {
+          "name": "Clock screen",
+          "does": "Shows the game clock of the Audio Tap, minutes and seconds.",
+          "match": [
+            "[data-sb-game=\"clock\"]"
+          ]
+        },
+        {
+          "name": "START",
+          "does": "Runs the clock. The key shows STOP while the clock runs, and the next push stops it.",
+          "match": [
+            "[data-sb-key=\"clock-toggle\"]"
+          ]
+        },
+        {
+          "name": "RESET 20:00",
+          "does": "Stops the clock and sets it to 20:00.",
+          "match": [
+            "[data-sb-key=\"clock-reset\"]"
+          ]
+        },
+        {
+          "name": "Time box",
+          "does": "Holds the time for SET, as minutes and seconds. A number with no colon is seconds. It starts at 20:00 and takes 99:59 at most.",
+          "match": [
+            "[data-sb-input=\"clock-set\"]"
+          ]
+        },
+        {
+          "name": "SET",
+          "does": "Puts the typed time on the clock. A clock that runs goes on from the new time.",
+          "match": [
+            "[data-sb-key=\"clock-set\"]"
+          ]
+        },
+        {
+          "name": "PERIOD −",
+          "does": "Goes back one period.",
+          "match": [
+            "[data-sb-key=\"period--1\"]"
+          ]
+        },
+        {
+          "name": "PERIOD +",
+          "does": "Goes to the next period, 9 at most. It does not change the clock.",
+          "match": [
+            "[data-sb-key=\"period-1\"]"
+          ]
+        },
+        {
+          "name": "Period screen",
+          "does": "Shows the period.",
+          "match": [
+            "[data-sb-game=\"period\"]"
+          ]
+        },
+        {
+          "name": "HORN",
+          "does": "Puts the horn part on for 1.1 seconds. It is a lamp and a data stream; this module makes no sound.",
+          "match": [
+            "[data-sb-key=\"horn\"]"
+          ]
+        },
+        {
+          "name": "Horn lamp",
+          "does": "Lights while the horn part is on.",
+          "match": [
+            "[data-sb-game-horn]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "keep the time of a hockey period",
+          "steps": [
+            "Push RESET 20:00 before the face-off.",
+            "Push START when the referee drops the puck.",
+            "Push STOP at each whistle.",
+            "Push START at the next face-off.",
+            "Let the clock run to 0:00 at the end."
+          ],
+          "result": "The clock stops at 0:00 and the horn lamp lights. The penalties lost time only while the clock ran."
+        },
+        {
+          "title": "correct the clock after a late stop",
+          "steps": [
+            "Push STOP.",
+            "Ask the referee for the correct time.",
+            "Type the time in the box, such as 12:34.",
+            "Push SET.",
+            "Push START at the face-off."
+          ],
+          "result": "The clock goes on from the time that the referee gave."
+        },
+        {
+          "title": "prepare the next period",
+          "steps": [
+            "Push PERIOD + one time.",
+            "Push RESET 20:00.",
+            "Look at the M752S to see the new period and 20:00."
+          ],
+          "result": "The board shows the new period with a full clock that stands still."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The keys are dim and the clock does not run.",
+          "cause": "The Audio Tap does not run on this computer.",
+          "remedy": "Start the Ward-Beck Audio Tap."
+        },
+        {
+          "sign": "START does nothing at 0:00.",
+          "cause": "A clock at zero cannot run.",
+          "remedy": "Push RESET 20:00, or type a time and push SET."
+        },
+        {
+          "sign": "SET does nothing.",
+          "cause": "The typed text is not a time, such as 1:75.",
+          "remedy": "Type minutes and seconds, with 59 seconds at most."
+        }
+      ],
+      "notes": [
+        "This clock belongs to the M752S and its desks. A game that you make on the S750 has a clock of its own."
+      ]
+    },
+    {
+      "model": "M752S-GH",
+      "name": "Scoreboard Home Score",
+      "purpose": "The M752S-GH keeps the score of the home team on the arena scoreboard. The scorekeeper pushes a key when the referee confirms a goal for HOME.",
+      "works": "Each push goes to the Audio Tap, which holds the score. The Tap sends it as the stream HOME, SMPTE ST 2110-40 (ancillary data on the network). The M752S and other receivers take that stream alone, without the clock or the other team. The score is from 0 to 199.",
+      "controls": [
+        {
+          "name": "Score screen",
+          "does": "Shows the HOME score that the Audio Tap holds.",
+          "match": [
+            "[data-sb-game=\"home\"]"
+          ]
+        },
+        {
+          "name": "+1",
+          "does": "Adds one: a goal in hockey.",
+          "match": [
+            "[data-sb-key=\"home-1\"]"
+          ]
+        },
+        {
+          "name": "+2",
+          "does": "Adds two, for a sport that gives two points.",
+          "match": [
+            "[data-sb-key=\"home-2\"]"
+          ]
+        },
+        {
+          "name": "+3",
+          "does": "Adds three, for a sport that gives three points.",
+          "match": [
+            "[data-sb-key=\"home-3\"]"
+          ]
+        },
+        {
+          "name": "−1",
+          "does": "Takes one off. The score does not go below 0.",
+          "match": [
+            "[data-sb-key=\"home--1\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "put a home goal on the board",
+          "steps": [
+            "Wait until the referee points at the net.",
+            "Push +1.",
+            "Look at HOME on the M752S."
+          ],
+          "result": "The two screens show the new score."
+        },
+        {
+          "title": "take a goal off after a video review",
+          "steps": [
+            "Wait for the decision of the referee.",
+            "Push −1 on the team that lost the goal.",
+            "Correct the time on the M752S-C if the referee gives a new time."
+          ],
+          "result": "The score is back, and the clock has the time of the restart."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The screen shows the new score, but the scoreboard does not.",
+          "cause": "HOME on the M752S takes another stream.",
+          "remedy": "Push HOME on the M752S and pick OWN: SCOREBOARD HOME."
+        },
+        {
+          "sign": "The keys are dim.",
+          "cause": "The Audio Tap does not run on this computer.",
+          "remedy": "Start the Ward-Beck Audio Tap."
+        },
+        {
+          "sign": "−1 does nothing.",
+          "cause": "The score is 0.",
+          "remedy": "Check that you want this team and not VISITOR."
+        }
+      ],
+      "notes": [
+        "The module keeps no names. To give a goal to a player, use the S752 with the S760 or the S761."
+      ]
+    },
+    {
+      "model": "M752S-GV",
+      "name": "Scoreboard Visitor Score",
+      "purpose": "The M752S-GV keeps the score of the visiting team. Keep it beside the M752S-GH, so that the scorekeeper has one module for each team.",
+      "works": "The Audio Tap adds each push to the visitor score, from 0 to 199. The score leaves as its own stream, VISITOR, in SMPTE ST 2110-40 (ancillary data on the network). A graphics machine can thus take the visitor score without the home score.",
+      "controls": [
+        {
+          "name": "Score screen",
+          "does": "Shows the VISITOR score that the Audio Tap holds.",
+          "match": [
+            "[data-sb-game=\"visitor\"]"
+          ]
+        },
+        {
+          "name": "+1",
+          "does": "Adds one: a goal in hockey.",
+          "match": [
+            "[data-sb-key=\"visitor-1\"]"
+          ]
+        },
+        {
+          "name": "+2",
+          "does": "Adds two, for a sport that gives two points.",
+          "match": [
+            "[data-sb-key=\"visitor-2\"]"
+          ]
+        },
+        {
+          "name": "+3",
+          "does": "Adds three, for a sport that gives three points.",
+          "match": [
+            "[data-sb-key=\"visitor-3\"]"
+          ]
+        },
+        {
+          "name": "−1",
+          "does": "Takes one off. The score does not go below 0.",
+          "match": [
+            "[data-sb-key=\"visitor--1\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "put a visitor goal on the board",
+          "steps": [
+            "Watch the signal of the referee.",
+            "Push +1.",
+            "Look at VISITOR on the M752S."
+          ],
+          "result": "VISITOR on the board has the new score."
+        },
+        {
+          "title": "move a goal from HOME to VISITOR",
+          "steps": [
+            "Push −1 on the M752S-GH.",
+            "Push +1 on the M752S-GV.",
+            "Read the two scores aloud to the announcer."
+          ],
+          "result": "Each team has the correct score."
+        },
+        {
+          "title": "start a new game at zero",
+          "steps": [
+            "Push −1 until the screen shows 00.",
+            "Do the same on the M752S-GH.",
+            "Push RESET 20:00 on the M752S-C."
+          ],
+          "result": "The board is ready for the first period."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The screen shows the new score, but the scoreboard does not.",
+          "cause": "VISITOR on the M752S takes another stream.",
+          "remedy": "Push VISITOR on the M752S and pick OWN: SCOREBOARD VISITOR."
+        },
+        {
+          "sign": "The keys are dim.",
+          "cause": "The Audio Tap does not run on this computer.",
+          "remedy": "Start the Ward-Beck Audio Tap."
+        },
+        {
+          "sign": "The wrong team got the goal.",
+          "cause": "The key of the other module was pushed.",
+          "remedy": "Push −1 there, then +1 here."
+        }
+      ]
+    },
+    {
+      "model": "S751-H",
+      "name": "Scoreboard Home Penalties",
+      "purpose": "The S751-H puts the penalties of the home team on the arena scoreboard and counts them down. The penalty timekeeper uses it when a HOME player goes to the penalty box.",
+      "works": "A penalty runs only while the game clock of the M752S-C runs. The board has two rows for each team, PEN 1 and PEN 2. At 0:00 a penalty goes off the board. The Audio Tap sends each row as its own stream, SMPTE ST 2110-40 (ancillary data on the network). A third penalty waits in this page until a row is free.",
+      "controls": [
+        {
+          "name": "Number box",
+          "does": "Takes the number of the player, two digits at most.",
+          "match": [
+            "[data-sb-input=\"home-penalty-1-player\"], [data-sb-input=\"home-penalty-2-player\"]"
+          ]
+        },
+        {
+          "name": "Time box",
+          "does": "Takes the length as minutes and seconds. It starts at 2:00.",
+          "match": [
+            "[data-sb-input=\"home-penalty-1-time\"], [data-sb-input=\"home-penalty-2-time\"]"
+          ]
+        },
+        {
+          "name": "2:00",
+          "does": "Writes 2:00 in the time box of its row: a minor penalty.",
+          "match": [
+            "[data-sb-key=\"home-penalty-1-2:00\"], [data-sb-key=\"home-penalty-2-2:00\"]"
+          ]
+        },
+        {
+          "name": "5:00",
+          "does": "Writes 5:00 in the time box of its row: a major penalty.",
+          "match": [
+            "[data-sb-key=\"home-penalty-1-5:00\"], [data-sb-key=\"home-penalty-2-5:00\"]"
+          ]
+        },
+        {
+          "name": "ON",
+          "does": "Puts the number and the time on the board. The key lights while the penalty is on. Enter in one of the boxes does the same.",
+          "match": [
+            "[data-sb-key=\"home-penalty-1-on\"], [data-sb-key=\"home-penalty-2-on\"]"
+          ]
+        },
+        {
+          "name": "CLR",
+          "does": "Takes the penalty off the board and empties the number box.",
+          "match": [
+            "[data-sb-key=\"home-penalty-1-clear\"], [data-sb-key=\"home-penalty-2-clear\"]"
+          ]
+        },
+        {
+          "name": "Time left",
+          "does": "Shows the player and the time that is left, beside each row that is on.",
+          "match": [
+            "[data-sb-left^=\"home\"]"
+          ]
+        },
+        {
+          "name": "WAIT",
+          "does": "Puts the number and the time of PEN 1 in the line. They go on when a row is free.",
+          "match": [
+            "[data-sb-key=\"home-wait\"]"
+          ]
+        },
+        {
+          "name": "Line",
+          "does": "Lists the penalties that wait.",
+          "match": [
+            "[data-sb-waiting=\"home\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "give a home player a minor penalty",
+          "steps": [
+            "Stop the game clock on the M752S-C at the whistle.",
+            "Type the number of the player in PEN 1.",
+            "Push 2:00.",
+            "Push ON.",
+            "Start the game clock at the face-off."
+          ],
+          "result": "The M752S shows the number and 2:00 under HOME. The time runs down with the clock."
+        },
+        {
+          "title": "end a minor penalty after a goal against HOME",
+          "steps": [
+            "Stop the game clock.",
+            "Add the goal on the M752S-GV.",
+            "Push CLR on the row that the referee names.",
+            "Start the clock at the face-off."
+          ],
+          "result": "The row is dark and the player can go back on the ice."
+        },
+        {
+          "title": "put on a third penalty",
+          "steps": [
+            "Type the number and the time in PEN 1.",
+            "Push WAIT.",
+            "Look at the line beside WAIT."
+          ],
+          "result": "The penalty goes on when PEN 1 or PEN 2 ends."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The penalty does not count down.",
+          "cause": "The game clock stands still.",
+          "remedy": "Push START on the M752S-C."
+        },
+        {
+          "sign": "ON makes the time full again.",
+          "cause": "ON sends the number and the time from the boxes, also for a row that is on.",
+          "remedy": "Type the time that is left, then push ON again."
+        },
+        {
+          "sign": "A penalty that waited is lost.",
+          "cause": "You loaded the page again. The line is only in the page.",
+          "remedy": "Type it again and push WAIT."
+        }
+      ]
+    },
+    {
+      "model": "S751-V",
+      "name": "Scoreboard Visitor Penalties",
+      "purpose": "The S751-V does for the visiting team what the S751-H does for HOME. It shows two penalties at a time and keeps more in a line. The penalty timekeeper uses the two modules side by side.",
+      "works": "PEN 1 and PEN 2 are the two visitor rows of the M752S. The Audio Tap counts them with the game clock and sends each row as its own stream, SMPTE ST 2110-40 (ancillary data on the network). When a row ends, the first penalty behind WAIT goes on in its place. That line is only in this page.",
+      "controls": [
+        {
+          "name": "Number box",
+          "does": "Takes the number of the player, two digits at most.",
+          "match": [
+            "[data-sb-input=\"visitor-penalty-1-player\"], [data-sb-input=\"visitor-penalty-2-player\"]"
+          ]
+        },
+        {
+          "name": "Time box",
+          "does": "Takes the length as minutes and seconds. It starts at 2:00.",
+          "match": [
+            "[data-sb-input=\"visitor-penalty-1-time\"], [data-sb-input=\"visitor-penalty-2-time\"]"
+          ]
+        },
+        {
+          "name": "2:00",
+          "does": "Writes 2:00 in the time box of its row: a minor penalty.",
+          "match": [
+            "[data-sb-key=\"visitor-penalty-1-2:00\"], [data-sb-key=\"visitor-penalty-2-2:00\"]"
+          ]
+        },
+        {
+          "name": "5:00",
+          "does": "Writes 5:00 in the time box of its row: a major penalty.",
+          "match": [
+            "[data-sb-key=\"visitor-penalty-1-5:00\"], [data-sb-key=\"visitor-penalty-2-5:00\"]"
+          ]
+        },
+        {
+          "name": "ON",
+          "does": "Puts the number and the time on the board. The key lights while the penalty is on. Enter in one of the boxes does the same.",
+          "match": [
+            "[data-sb-key=\"visitor-penalty-1-on\"], [data-sb-key=\"visitor-penalty-2-on\"]"
+          ]
+        },
+        {
+          "name": "CLR",
+          "does": "Takes the penalty off the board and empties the number box.",
+          "match": [
+            "[data-sb-key=\"visitor-penalty-1-clear\"], [data-sb-key=\"visitor-penalty-2-clear\"]"
+          ]
+        },
+        {
+          "name": "Time left",
+          "does": "Shows the player and the time that is left, beside each row that is on.",
+          "match": [
+            "[data-sb-left^=\"visitor\"]"
+          ]
+        },
+        {
+          "name": "WAIT",
+          "does": "Puts the number and the time of PEN 1 in the line. They go on when a row is free.",
+          "match": [
+            "[data-sb-key=\"visitor-wait\"]"
+          ]
+        },
+        {
+          "name": "Line",
+          "does": "Lists the penalties that wait.",
+          "match": [
+            "[data-sb-waiting=\"visitor\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "give a visitor a major penalty",
+          "steps": [
+            "Stop the game clock at the whistle.",
+            "Type the number of the player in a row that is free.",
+            "Push 5:00, then ON.",
+            "Start the clock at the face-off."
+          ],
+          "result": "The M752S shows the number and 5:00 under VISITOR."
+        },
+        {
+          "title": "correct the number of a player",
+          "steps": [
+            "Type the correct number in the same row.",
+            "Read the time that is left and type it in the time box.",
+            "Push ON."
+          ],
+          "result": "The row shows the new number and goes on from the typed time."
+        },
+        {
+          "title": "keep two players of the same team in the box",
+          "steps": [
+            "Put the first player in PEN 1 and push ON.",
+            "Put the second player in PEN 2 and push ON.",
+            "Watch the time beside each row."
+          ],
+          "result": "The two penalties run together with the clock."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The penalty does not count down.",
+          "cause": "The game clock stands still.",
+          "remedy": "Push START on the M752S-C."
+        },
+        {
+          "sign": "ON makes the time full again.",
+          "cause": "ON sends the number and the time from the boxes, also for a row that is on.",
+          "remedy": "Type the time that is left, then push ON again."
+        },
+        {
+          "sign": "WAIT puts the penalty on at once.",
+          "cause": "One of the two rows was free.",
+          "remedy": "Use WAIT only when PEN 1 and PEN 2 are on."
+        }
+      ],
+      "notes": [
+        "WAIT always reads the boxes of PEN 1, also when PEN 2 will be free first."
+      ]
+    },
+    {
+      "model": "M752S",
+      "name": "Arena Scoreboard",
+      "purpose": "The M752S is the arena scoreboard: game clock, scores, period, penalties and horn. Use it to see what the audience and the graphics receive. It shows only what comes in on the network, so it is also a check of the streams.",
+      "works": "Each part of the board receives its own data stream, SMPTE ST 2110-40 (ancillary data on the network). At the start each part takes the stream of this Audio Tap, which the M752S-C, M752S-GH, M752S-GV, S751-H and S751-V drive. You can give a part the stream of another machine. A part with no stream for two seconds goes dark.",
+      "controls": [
+        {
+          "name": "Game clock",
+          "does": "Shows minutes and seconds. A push opens the list of streams for the clock.",
+          "match": [
+            "[data-sb-part=\"clock\"]"
+          ]
+        },
+        {
+          "name": "HOME",
+          "does": "Shows the home score. A push picks its stream.",
+          "match": [
+            "[data-sb-part=\"home\"]"
+          ]
+        },
+        {
+          "name": "PENALTY under HOME",
+          "does": "Two rows: the number of the player and the time that is left. A push on a row picks its stream.",
+          "match": [
+            "[data-sb-part^=\"home-penalty\"]"
+          ]
+        },
+        {
+          "name": "PERIOD",
+          "does": "Shows the period. A push picks its stream.",
+          "match": [
+            "[data-sb-part=\"period\"]"
+          ]
+        },
+        {
+          "name": "HORN",
+          "does": "The lamp lights while the horn part is on. A push picks its stream.",
+          "match": [
+            "[data-sb-part=\"horn\"]"
+          ]
+        },
+        {
+          "name": "VISITOR",
+          "does": "Shows the visitor score. A push picks its stream.",
+          "match": [
+            "[data-sb-part=\"visitor\"]"
+          ]
+        },
+        {
+          "name": "PENALTY under VISITOR",
+          "does": "Two rows for the visiting team.",
+          "match": [
+            "[data-sb-part^=\"visitor-penalty\"]"
+          ]
+        },
+        {
+          "name": "Status line",
+          "does": "Shows ALL 9 STREAMS IN, or the names of the parts that receive nothing. It shows NO TAP without the Audio Tap.",
+          "match": [
+            "[data-sb-status]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "check the board before the game",
+          "steps": [
+            "Read the status line until it shows ALL 9 STREAMS IN.",
+            "Push HORN on the M752S-C and watch the lamp here.",
+            "Push +1, then −1, on the M752S-GH and on the M752S-GV.",
+            "Push PERIOD + and −, and look at PERIOD."
+          ],
+          "result": "Each part changes when its desk changes."
+        },
+        {
+          "title": "show the clock of another scoreboard",
+          "steps": [
+            "Push the game clock.",
+            "Find the stream under ST 2110-40 ON THE NETWORK.",
+            "Pick it.",
+            "Compare the time with the other board."
+          ],
+          "result": "The clock comes from the other machine. The scores still come from this one."
+        },
+        {
+          "title": "go back to your own stream",
+          "steps": [
+            "Push the part.",
+            "Pick the first line of the list, which starts with OWN."
+          ],
+          "result": "The part follows the desks of this console again."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "A part is dark and the status line names it.",
+          "cause": "Its stream stopped, or the part takes a stream that is gone.",
+          "remedy": "Push the part and pick its OWN stream."
+        },
+        {
+          "sign": "The status line shows NO TAP.",
+          "cause": "The Audio Tap does not run on this computer.",
+          "remedy": "Start the Ward-Beck Audio Tap."
+        },
+        {
+          "sign": "The penalty rows are dark, but no part is missing.",
+          "cause": "No penalty is on. That is correct.",
+          "remedy": "Push ON on the S751-H or the S751-V to put one on."
+        }
+      ],
+      "notes": [
+        "The games of the S750 have a board of their own, the S763. They do not drive the M752S."
+      ]
+    },
+    {
+      "model": "M752U-S",
+      "name": "Speaker Timer",
+      "purpose": "The M752U-S counts down the time of a speaker at a conference or in a debate. The operator loads a speaker, starts the time and gives more or less time. It has the keys of the M752U-B, but with functions for speakers.",
+      "works": "The timer takes the length, the yellow point and the red point of each speaker from the M752U-R. It runs in this page, and this browser keeps it. The count also goes to the M752U-T, and the colour goes to the lamps of the M752U-T and the M752U-Q. After zero the count goes on as overtime with a plus sign. With the Audio Tap, the state also goes out as tallies for other equipment.",
+      "controls": [
+        {
+          "name": "Small line",
+          "does": "Shows DN or UP and the name of the speaker, or what the last key did. With INPUT on, it shows who is next.",
+          "match": [
+            "[data-speaker-line]"
+          ]
+        },
+        {
+          "name": "Count screen",
+          "does": "Shows minutes and seconds in the colour of the lamp. While you type, it shows the typed time.",
+          "match": [
+            "[data-speaker-count]"
+          ]
+        },
+        {
+          "name": "SEC/FRM",
+          "does": "With SHIFT (YEL): the time that you typed becomes the yellow point of this speaker, in time left.",
+          "match": [
+            "[data-speaker-key=\"secfrm\"]"
+          ]
+        },
+        {
+          "name": "UP/DN",
+          "does": "Shows the time that is used in place of the time that is left. The lamps do not change.",
+          "match": [
+            "[data-speaker-key=\"updn\"]"
+          ]
+        },
+        {
+          "name": "INPUT",
+          "does": "Shows the name of the next speaker. The lamp lights while it is on. With SHIFT (RED), the typed time becomes the red point.",
+          "match": [
+            "[data-speaker-key=\"input\"]"
+          ]
+        },
+        {
+          "name": "CLEAR",
+          "does": "Empties what you typed. With nothing typed, it stops the count and goes back to the full length. With SHIFT (CLR ALL), it loads the first speaker.",
+          "match": [
+            "[data-speaker-key=\"clear\"]"
+          ]
+        },
+        {
+          "name": "0 to 9",
+          "does": "Type minutes and seconds from the right, four digits at most.",
+          "match": [
+            ".udt-digit"
+          ]
+        },
+        {
+          "name": "PRESET",
+          "does": "Stops the count and loads the length of this speaker from the M752U-R.",
+          "match": [
+            "[data-speaker-key=\"preset\"]"
+          ]
+        },
+        {
+          "name": "+",
+          "does": "Adds 30 seconds, also while the count runs. With SHIFT (NEXT), it loads the next speaker.",
+          "match": [
+            "[data-speaker-key=\"plus\"]"
+          ]
+        },
+        {
+          "name": "−",
+          "does": "Takes 30 seconds off. With SHIFT (PREV), it loads the speaker before.",
+          "match": [
+            "[data-speaker-key=\"minus\"]"
+          ]
+        },
+        {
+          "name": "SHIFT",
+          "does": "Gives the next key its small legend. The lamp lights while it waits.",
+          "match": [
+            "[data-speaker-key=\"shift\"]"
+          ]
+        },
+        {
+          "name": "START/STOP",
+          "does": "Runs or stops the count. With a typed time, it takes that time and runs it. The lamp lights while the count runs.",
+          "match": [
+            "[data-speaker-key=\"startstop\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "time one speaker",
+          "steps": [
+            "Push GO beside the speaker on the M752U-R.",
+            "Read the name on the small line.",
+            "Push START/STOP at the first word.",
+            "Push + to give 30 seconds more.",
+            "Push START/STOP at the end."
+          ],
+          "result": "The speaker sees green, then yellow, then red. The count shows how long the talk was late or early."
+        },
+        {
+          "title": "go to the next speaker",
+          "steps": [
+            "Push INPUT and read who is next.",
+            "Push INPUT again.",
+            "Push SHIFT, then +.",
+            "Push START/STOP when the speaker starts."
+          ],
+          "result": "The timer has the length and the points of the new speaker."
+        },
+        {
+          "title": "set a yellow point during the event",
+          "steps": [
+            "Type the time left, such as 1 3 0.",
+            "Push SHIFT.",
+            "Push SEC/FRM."
+          ],
+          "result": "The small line shows YEL 01:30. The M752U-R keeps it for this speaker."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The count stopped and shows the full length.",
+          "cause": "CLEAR was pushed with nothing typed.",
+          "remedy": "Type the time that is left and push START/STOP."
+        },
+        {
+          "sign": "The yellow point did not change.",
+          "cause": "SHIFT came before the digits. A digit ends SHIFT.",
+          "remedy": "Type the time first, then push SHIFT, then SEC/FRM."
+        },
+        {
+          "sign": "The green lamp lights before the speaker starts.",
+          "cause": "You loaded the speaker with PRESET, + or −.",
+          "remedy": "Push GO on the M752U-R. The lamps then stay dark until the start."
+        }
+      ],
+      "notes": [
+        "A load of the page stops the count. The rundown stays in this browser."
+      ]
+    },
+    {
+      "model": "M752U-T",
+      "name": "Cue Timer",
+      "purpose": "The M752U-T shows a speaker the three cue lights and the count on one module. Put it on a screen in front of the stage. It has no keys: the operator works on the M752U-S.",
+      "works": "The count and the lamps come from the M752U-S. Green is on while there is time. Yellow comes on at the yellow point and red at the red point of the speaker on the M752U-R. After zero the red lamp flashes and the count goes up with a plus sign. A tally that you pick on an M752U-Q also lights the same colour here.",
+      "controls": [
+        {
+          "name": "Count screen",
+          "does": "Shows the time left, or the time used when UP/DN is on up. Its colour is the colour of the lamp.",
+          "match": [
+            "[data-speaker-count]"
+          ]
+        },
+        {
+          "name": "GREEN",
+          "does": "Lights while the speaker has time.",
+          "match": [
+            ".spk-cue-green"
+          ]
+        },
+        {
+          "name": "YELLOW",
+          "does": "Lights from the yellow point. For a new speaker this is 2:00 left.",
+          "match": [
+            ".spk-cue-yellow"
+          ]
+        },
+        {
+          "name": "RED",
+          "does": "Lights from the red point. For a new speaker this is 0:30 left. It flashes in overtime.",
+          "match": [
+            ".spk-cue-red"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "show the time to a speaker on stage",
+          "steps": [
+            "Open TURRETS, then SPEAKER TIMING, on the screen of the stage computer.",
+            "Push GO for the speaker on the M752U-R.",
+            "Tell the speaker what yellow and red mean.",
+            "Push START/STOP on the M752U-S at the first word."
+          ],
+          "result": "The speaker reads the time and sees the colour change."
+        },
+        {
+          "title": "check the lamps before the event",
+          "steps": [
+            "Type 1 on the M752U-S and push START/STOP.",
+            "Watch red for one second, then the flash.",
+            "Push SHIFT, then CLEAR, on the M752U-S."
+          ],
+          "result": "Red lights and then flashes. The timer is back at the first speaker."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "No lamp is on.",
+          "cause": "The speaker is loaded, but the count did not start.",
+          "remedy": "Push START/STOP on the M752U-S."
+        },
+        {
+          "sign": "Two lamps are on.",
+          "cause": "One lamp follows the count, and one follows a tally.",
+          "remedy": "Open the tally list on that M752U-Q and pick NONE."
+        },
+        {
+          "sign": "The count on another computer is different.",
+          "cause": "Each browser runs its own speaker timer.",
+          "remedy": "Use the same browser for the M752U-S and this screen."
+        }
+      ],
+      "notes": [
+        "To light a lamp from a tally, use the M752U-Q of that colour."
+      ]
+    },
+    {
+      "model": "M752U-R",
+      "name": "Speaker Rundown",
+      "purpose": "The M752U-R is the running order of a conference or a debate. Write each speaker, the length of the talk and the points for the yellow and the red light. The producer sees who is on now and who is next.",
+      "works": "Each row is one speaker. GO loads the row into the M752U-S with its length and points. The first row on the list is on now at the start. The next speaker does not start by itself: the operator loads each one. The list is kept in this browser.",
+      "controls": [
+        {
+          "name": "ON NOW",
+          "does": "Shows the name, the organization and the title of the speaker who is loaded.",
+          "match": [
+            ".spk-billboard .spk-tape"
+          ]
+        },
+        {
+          "name": "NEXT",
+          "does": "Shows the name and the organization of the speaker in the row below.",
+          "match": [
+            ".spk-next-label"
+          ]
+        },
+        {
+          "name": "NAME",
+          "does": "The name of the speaker, 32 characters at most.",
+          "match": [
+            "[data-speaker-field=\"name\"]"
+          ]
+        },
+        {
+          "name": "ORGANIZATION",
+          "does": "The organization of the speaker.",
+          "match": [
+            "[data-speaker-field=\"organization\"]"
+          ]
+        },
+        {
+          "name": "TITLE",
+          "does": "The title of the talk, 40 characters at most.",
+          "match": [
+            "[data-speaker-field=\"title\"]"
+          ]
+        },
+        {
+          "name": "LENGTH",
+          "does": "The length of the talk, minutes and seconds. A number with no colon is minutes. A new row has 10:00.",
+          "match": [
+            "[data-speaker-field=\"seconds\"]"
+          ]
+        },
+        {
+          "name": "YELLOW",
+          "does": "The time left when the yellow light comes on. A new row has 2:00.",
+          "match": [
+            "[data-speaker-field=\"yellow\"]"
+          ]
+        },
+        {
+          "name": "RED",
+          "does": "The time left when the red light comes on. A new row has 0:30.",
+          "match": [
+            "[data-speaker-field=\"red\"]"
+          ]
+        },
+        {
+          "name": "GO",
+          "does": "Loads this speaker into the M752U-S and stops the count.",
+          "match": [
+            "[data-speaker-action=\"go\"]"
+          ]
+        },
+        {
+          "name": "▲",
+          "does": "Moves the row up one place.",
+          "match": [
+            "[data-speaker-action=\"up\"]"
+          ]
+        },
+        {
+          "name": "✕",
+          "does": "Takes the row out. The last row stays.",
+          "match": [
+            "[data-speaker-action=\"remove\"]"
+          ]
+        },
+        {
+          "name": "+ SPEAKER",
+          "does": "Adds a row at the end.",
+          "match": [
+            "[data-speaker-action=\"add\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "write a running order",
+          "steps": [
+            "Type the name, the organization and the title in the first row.",
+            "Type 15 in LENGTH for 15 minutes.",
+            "Type 3:00 in YELLOW and 1:00 in RED.",
+            "Push + SPEAKER for each speaker more.",
+            "Fill in the new rows."
+          ],
+          "result": "Each row has a speaker with a length and two points."
+        },
+        {
+          "title": "change the order during the event",
+          "steps": [
+            "Find the row of the speaker who must come earlier.",
+            "Push ▲ until the row is directly below ON NOW.",
+            "Read NEXT to check the name."
+          ],
+          "result": "The speaker is next. The speaker who talks now does not change."
+        },
+        {
+          "title": "bring a speaker on",
+          "steps": [
+            "Push GO in the row of the speaker.",
+            "Read ON NOW.",
+            "Push START/STOP on the M752U-S at the first word."
+          ],
+          "result": "The timer counts the length of that row."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The talk stopped when you pushed GO.",
+          "cause": "GO loads a speaker and stops the count.",
+          "remedy": "Push GO only between two talks."
+        },
+        {
+          "sign": "A time goes back to its old value.",
+          "cause": "The text was not a time.",
+          "remedy": "Type minutes, or minutes and seconds with a colon, such as 12:30."
+        },
+        {
+          "sign": "A new length does not change the count.",
+          "cause": "The count of this speaker already runs.",
+          "remedy": "Use + and − on the M752U-S. They change it by 30 seconds."
+        }
+      ],
+      "notes": [
+        "The yellow and the red point are time left, not time used."
+      ]
+    },
+    {
+      "model": "M752U-Q",
+      "name": "Cue Light",
+      "purpose": "The M752U-Q is one cue lamp on one module. The bucket has three: GREEN, YELLOW and RED. Use them as large lights for a speaker, or as lamps that follow another event, such as an open fader.",
+      "works": "A lamp has two sources. The first is the M752U-S: the lamp of the present colour is on, and red flashes in overtime. The second is a tally, a signal that says on or off, which you pick on the module. The lamp is on when one of the two is on. The tallies come from the Audio Tap as NMOS IS-07 (Networked Media Open Specifications, event and tally).",
+      "controls": [
+        {
+          "name": "Lamp",
+          "does": "Lights in its colour: green, yellow or red. The red lamp flashes when the speaker is over time.",
+          "match": [
+            ".spk-lamp"
+          ]
+        },
+        {
+          "name": "SUBSCRIBE TO A TALLY",
+          "does": "Opens the list of tallies. The timers come first in the list. The key then shows the name of the tally. NONE takes it off.",
+          "match": [
+            ".spk-tally"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "use the three lights for a speaker",
+          "steps": [
+            "Put the three modules where the speaker can see them.",
+            "Set the yellow and the red point on the M752U-R.",
+            "Push GO, then START/STOP on the M752U-S."
+          ],
+          "result": "Green lights at the start, then yellow, then red. Only one is on at a time."
+        },
+        {
+          "title": "light the red lamp when timer A is in overtime",
+          "steps": [
+            "Push SUBSCRIBE TO A TALLY on the red module.",
+            "Find TIMER A · OVERTIME in the list.",
+            "Pick it.",
+            "Run a short down count on the M752U-A."
+          ],
+          "result": "The red lamp comes on when timer A goes past zero."
+        },
+        {
+          "title": "light a lamp while a microphone is open",
+          "steps": [
+            "Push the tally key of the lamp.",
+            "Pick the CH ON tally of the fader.",
+            "Open the fader channel."
+          ],
+          "result": "The lamp is on while the channel is on."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The list has only NONE.",
+          "cause": "The Audio Tap does not run, so there are no tallies.",
+          "remedy": "Start the Ward-Beck Audio Tap and open the list again."
+        },
+        {
+          "sign": "The lamp stays on after the talk.",
+          "cause": "It follows a tally that is on.",
+          "remedy": "Open the list and pick NONE."
+        },
+        {
+          "sign": "No lamp lights when a speaker is loaded.",
+          "cause": "The count did not start.",
+          "remedy": "Push START/STOP on the M752U-S."
+        }
+      ]
+    },
+    {
+      "model": "S750",
+      "name": "Sports Controller",
+      "purpose": "The S750 is the desk of the person who runs the whole event. Make the shows and the games here, pick the venue, put a game on the air and guard the dangerous keys. Each game then has its own bucket with its own desks.",
+      "works": "You make a game with a key of the modules S750-1 to S750-8. The game is in the one venue that VENUE shows. At the start there is one game, HOCKEY in the ARENA. HORN, START and STOP drive the game on the air, or the picked game when none is on the air. The games are kept in this browser. With the Audio Tap, each game also sends its score as a data stream and its horn as sound.",
+      "controls": [
+        {
+          "name": "HORN",
+          "does": "Sounds the horn of the game for 1.1 seconds, here and in the sound flow of the game.",
+          "match": [
+            "[data-sp-action=\"horn\"]"
+          ]
+        },
+        {
+          "name": "START",
+          "does": "Starts the clock of the game on the air.",
+          "match": [
+            "[data-sp-action=\"start\"]"
+          ]
+        },
+        {
+          "name": "STOP",
+          "does": "Stops that clock.",
+          "match": [
+            "[data-sp-action=\"stop\"]"
+          ]
+        },
+        {
+          "name": "PGM LOCK",
+          "does": "While it is on, the keys that show LOCK are refused: resets, RED flag, disqualify and END. It is on at the start.",
+          "match": [
+            "[data-sp-action=\"lock\"]"
+          ]
+        },
+        {
+          "name": "COLLECTION",
+          "does": "While it is on, each event goes into the log and the scores add up for each person. It is off at the start.",
+          "match": [
+            "[data-sp-action=\"collection\"]"
+          ]
+        },
+        {
+          "name": "VENUE",
+          "does": "Eight keys pick the venue: STAGE, ARENA, STADIUM, STUDIO, GATHERING, AUDIENCE, CONCERT HALL, OPEN FIELD. All shows move to it. A number shows how many it has.",
+          "match": [
+            "[data-sp-action=\"venue\"]"
+          ]
+        },
+        {
+          "name": "TITLE",
+          "does": "Takes the title for the next show, 24 characters at most. It is necessary when a show of the same type is there. The text beside it says why a show was refused.",
+          "match": [
+            "[data-sp-input=\"show-title\"]"
+          ]
+        },
+        {
+          "name": "SHOWS",
+          "does": "One key for each show. A push picks it for the event log.",
+          "match": [
+            "[data-sp-action=\"show\"]"
+          ]
+        },
+        {
+          "name": "ON AIR",
+          "does": "Puts the show on the air, or takes it off. Two shows at most are on the air. The first one also loads the console that you saved for the venue.",
+          "match": [
+            "[data-sp-action=\"air\"]"
+          ]
+        },
+        {
+          "name": "END",
+          "does": "Ends the show and removes its bucket. Push it three times, with less than 4 seconds between. PGM LOCK guards it.",
+          "match": [
+            "[data-sp-action=\"end\"]"
+          ]
+        },
+        {
+          "name": "EVENT LOG",
+          "does": "Lists the last 40 events of the picked show: time of day, game clock, period, kind and text.",
+          "match": [
+            ".sp-log"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "prepare a hockey game",
+          "steps": [
+            "Push ARENA at VENUE.",
+            "Push the key HOCKEY at SHOWS.",
+            "Push COLLECTION until it shows ON.",
+            "Push ON AIR beside HOCKEY.",
+            "Open the HOCKEY bucket in the SHOWS menu."
+          ],
+          "result": "HOCKEY is on the air. The log keeps each goal and each penalty."
+        },
+        {
+          "title": "run two games of the same sport",
+          "steps": [
+            "Type a title, such as COURT 2, in TITLE.",
+            "Push the key of the sport on its S750 module.",
+            "Look at SHOWS for the new key.",
+            "Push ON AIR for each game that you send."
+          ],
+          "result": "Each game has its own clock, score and people."
+        },
+        {
+          "title": "end a game after the event",
+          "steps": [
+            "Push ON AIR to take the game off the air.",
+            "Push PGM LOCK until it shows OFF.",
+            "Push END three times.",
+            "Push PGM LOCK again."
+          ],
+          "result": "The key and the bucket of the game are gone."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "TITLE IT shows beside the title.",
+          "cause": "A show of this type is there already.",
+          "remedy": "Type a different title, then push the type again."
+        },
+        {
+          "sign": "The log stays empty.",
+          "cause": "COLLECTION is off, or another show is picked.",
+          "remedy": "Push COLLECTION to ON and push the key of the show."
+        },
+        {
+          "sign": "START does not move the clock that you see.",
+          "cause": "Another game is on the air.",
+          "remedy": "Use the START key on the desk of your game, or change ON AIR."
+        },
+        {
+          "sign": "HOCKEY comes back after END.",
+          "cause": "The console always keeps one hockey game.",
+          "remedy": "Leave it off the air when you do not need it."
+        }
+      ],
+      "notes": [
+        "The event log does not work backward: events before COLLECTION ON are not there.",
+        "A game takes no more than 199 points a side."
+      ]
+    },
+    {
+      "model": "S750-1",
+      "name": "Shows",
+      "purpose": "The S750-1 makes the programmes that are not a sport: two quizzes and five talk formats. Use it when the studio must time segments, or run buzzers and points.",
+      "works": "A push makes the show in the venue that the S750 shows. The show gets its own bucket in the SHOWS menu, and the S750 lists it. A quiz has a round clock: 60 seconds for GAME SHOW, 10 seconds for QUIZ BOWL. A talk format has a segment clock: 8 minutes, 12 for INTERVIEW and 5 for COMEDY SHOW. A lit key has a show already, and the number says how many. ● ON AIR marks one that is on the air.",
+      "controls": [
+        {
+          "name": "GAME SHOW and QUIZ BOWL",
+          "does": "Makes a show with the S759 QUIZ DESK: buzzers, a round clock and clue columns.",
+          "match": [
+            "[data-sp-action=\"assign\"][data-sp-value=\"gameshow\"], [data-sp-action=\"assign\"][data-sp-value=\"quizbowl\"]"
+          ]
+        },
+        {
+          "name": "Talk shows",
+          "does": "Makes a show with the S772 SHOW DESK: a segment clock and the names on the set. The keys are TALK SHOW, CALL-IN SHOW, INTERVIEW, ENTERTAINMENT SHOW and COMEDY SHOW.",
+          "match": [
+            "[data-sp-action=\"assign\"][data-sp-value=\"talkshow\"], [data-sp-action=\"assign\"][data-sp-value=\"callinshow\"], [data-sp-action=\"assign\"][data-sp-value=\"interview\"], [data-sp-action=\"assign\"][data-sp-value=\"entertainment\"], [data-sp-action=\"assign\"][data-sp-value=\"comedy\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "prepare a talk show",
+          "steps": [
+            "Push STUDIO at VENUE on the S750.",
+            "Push TALK SHOW here.",
+            "Open TALK SHOW in the SHOWS menu.",
+            "Type the names of the guests on the S760.",
+            "Push START on the S772 when the first segment starts."
+          ],
+          "result": "The board shows SEGMENT 1, the clock and the guests."
+        },
+        {
+          "title": "prepare two rounds of a game show with separate points",
+          "steps": [
+            "Type SEMIFINAL at NEW SHOW on the S750.",
+            "Push GAME SHOW here.",
+            "Type FINAL at NEW SHOW.",
+            "Push GAME SHOW again."
+          ],
+          "result": "The SHOWS menu has two game shows. Each one has its own podiums and points."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "A second push on GAME SHOW makes nothing.",
+          "cause": "The first show of that type is there, so the next one must have a title.",
+          "remedy": "Type a title at NEW SHOW on the S750, then push the key again."
+        },
+        {
+          "sign": "A push on a lit key does not take the show off.",
+          "cause": "This module only makes shows.",
+          "remedy": "Push END three times beside the show on the S750, with PGM LOCK off."
+        }
+      ]
+    },
+    {
+      "model": "S750-2",
+      "name": "Indoor Sports",
+      "purpose": "The S750-2 makes the games of an arena or a sports hall, from hockey and basketball to boxing and curling. HOCKEY is there from the start.",
+      "works": "Each sport brings its own rules to its desk. HOCKEY has three periods of 20:00 and timed penalties. BASKETBALL has quarters of 12:00 and a shot clock of 24 or 14 seconds. BOXING has 12 rounds of 3:00. CURLING has 10 ends and a clock of 38:00. The game goes into the venue on the S750 and gets its own bucket. A lit key has a show already, and the number says how many. ● ON AIR marks one that is on the air.",
+      "controls": [
+        {
+          "name": "Rally sports",
+          "does": "Makes a game with the S753 RALLY DESK: points, sets and the serve. The keys are PING PONG, BADMINTON, VOLLEYBALL and SQUASH.",
+          "match": [
+            "[data-sp-action=\"assign\"][data-sp-value=\"pingpong\"], [data-sp-action=\"assign\"][data-sp-value=\"badminton\"], [data-sp-action=\"assign\"][data-sp-value=\"volleyball\"], [data-sp-action=\"assign\"][data-sp-value=\"squash\"]"
+          ]
+        },
+        {
+          "name": "HOCKEY, BASKETBALL and HANDBALL",
+          "does": "Makes a game with the S752 GAME DESK: a game clock, scores and a period.",
+          "match": [
+            "[data-sp-action=\"assign\"][data-sp-value=\"hockey\"], [data-sp-action=\"assign\"][data-sp-value=\"basketball\"], [data-sp-action=\"assign\"][data-sp-value=\"handball\"]"
+          ]
+        },
+        {
+          "name": "Bouts",
+          "does": "Makes a game with the S754 BOUT DESK: rounds, points and warnings. The keys are BOXING, FENCING, JUDO, TAEKWONDO and WRESTLING.",
+          "match": [
+            "[data-sp-action=\"assign\"][data-sp-value=\"boxing\"], [data-sp-action=\"assign\"][data-sp-value=\"fencing\"], [data-sp-action=\"assign\"][data-sp-value=\"judo\"], [data-sp-action=\"assign\"][data-sp-value=\"taekwondo\"], [data-sp-action=\"assign\"][data-sp-value=\"wrestling\"]"
+          ]
+        },
+        {
+          "name": "GYMNASTICS, WEIGHTLIFTING and FIGURE SKATING",
+          "does": "Makes a game with the S756 JUDGES: the marks of five judges.",
+          "match": [
+            "[data-sp-action=\"assign\"][data-sp-value=\"gymnastics\"], [data-sp-action=\"assign\"][data-sp-value=\"weightlift\"], [data-sp-action=\"assign\"][data-sp-value=\"skating\"]"
+          ]
+        },
+        {
+          "name": "SPEED SKATING and TRACK CYCLING",
+          "does": "Makes a game with the S755 TIMING GATE: a time to the thousandth, laps and flags.",
+          "match": [
+            "[data-sp-action=\"assign\"][data-sp-value=\"speedskate\"], [data-sp-action=\"assign\"][data-sp-value=\"velodrome\"]"
+          ]
+        },
+        {
+          "name": "CURLING",
+          "does": "Makes a game with the S757 END CARD: a card of ends or holes.",
+          "match": [
+            "[data-sp-action=\"assign\"][data-sp-value=\"curling\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "prepare a basketball game",
+          "steps": [
+            "Push ARENA at VENUE on the S750.",
+            "Push BASKETBALL here.",
+            "Open BASKETBALL in the SHOWS menu.",
+            "Type the names and numbers on the S760.",
+            "Check that the S752 has the keys SHOT 24 and SHOT 14."
+          ],
+          "result": "The board shows 12:00, QUARTER 1 and a shot clock of 24."
+        },
+        {
+          "title": "prepare a boxing evening",
+          "steps": [
+            "Type the name of the bout at NEW SHOW on the S750.",
+            "Push BOXING here.",
+            "Do this again for each bout, with another title.",
+            "Put the first bout on the air on the S750."
+          ],
+          "result": "Each bout has its own rounds, points and warnings."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "A second push on HOCKEY makes nothing.",
+          "cause": "The first show of that type is there, so the next one must have a title.",
+          "remedy": "Type a title at NEW SHOW on the S750, then push the key again."
+        },
+        {
+          "sign": "The desk has no shot clock.",
+          "cause": "Of the indoor sports, only BASKETBALL has one.",
+          "remedy": "Check that you opened the correct game in the SHOWS menu."
+        }
+      ]
+    },
+    {
+      "model": "S750-3",
+      "name": "Fields Sports",
+      "purpose": "The S750-3 makes the games on grass, track and range: football, soccer, baseball, tennis, athletics, golf and more.",
+      "works": "The desk follows the sport. FOOTBALL has quarters of 15:00, a play clock of 40 or 25 seconds and scores of 1, 2, 3 and 6. RUGBY SEVENS scores 5, 2 and 3 in halves of 7:00. SOCCER counts its halves upward. BASEBALL and SOFTBALL have innings and no clock. GOLF has a card of 18 holes for a group of four. A lit key has a show already, and the number says how many. ● ON AIR marks one that is on the air.",
+      "controls": [
+        {
+          "name": "Rally sports",
+          "does": "Makes a game with the S753 RALLY DESK: points, sets and the serve. The keys are TENNIS, BASEBALL, SOFTBALL and CRICKET.",
+          "match": [
+            "[data-sp-action=\"assign\"][data-sp-value=\"tennis\"], [data-sp-action=\"assign\"][data-sp-value=\"baseball\"], [data-sp-action=\"assign\"][data-sp-value=\"softball\"], [data-sp-action=\"assign\"][data-sp-value=\"cricket\"]"
+          ]
+        },
+        {
+          "name": "ATHLETICS and MODERN PENTATHLON",
+          "does": "Makes a game with the S755 TIMING GATE: a time to the thousandth, laps and flags.",
+          "match": [
+            "[data-sp-action=\"assign\"][data-sp-value=\"athletics\"], [data-sp-action=\"assign\"][data-sp-value=\"pentathlon\"]"
+          ]
+        },
+        {
+          "name": "Clock sports",
+          "does": "Makes a game with the S752 GAME DESK: a game clock, scores and a period. The keys are FOOTBALL, SOCCER, FIELD HOCKEY, RUGBY SEVENS, LACROSSE and FLAG FOOTBALL.",
+          "match": [
+            "[data-sp-action=\"assign\"][data-sp-value=\"football\"], [data-sp-action=\"assign\"][data-sp-value=\"soccer\"], [data-sp-action=\"assign\"][data-sp-value=\"fieldhockey\"], [data-sp-action=\"assign\"][data-sp-value=\"rugby\"], [data-sp-action=\"assign\"][data-sp-value=\"lacrosse\"], [data-sp-action=\"assign\"][data-sp-value=\"flagfootball\"]"
+          ]
+        },
+        {
+          "name": "ARCHERY and GOLF",
+          "does": "Makes a game with the S757 END CARD: a card of ends or holes.",
+          "match": [
+            "[data-sp-action=\"assign\"][data-sp-value=\"archery\"], [data-sp-action=\"assign\"][data-sp-value=\"golf\"]"
+          ]
+        },
+        {
+          "name": "EQUESTRIAN and SHOOTING",
+          "does": "Makes a game with the S756 JUDGES: the marks of five judges.",
+          "match": [
+            "[data-sp-action=\"assign\"][data-sp-value=\"equestrian\"], [data-sp-action=\"assign\"][data-sp-value=\"shooting\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "prepare a soccer match",
+          "steps": [
+            "Push STADIUM at VENUE on the S750.",
+            "Push SOCCER here.",
+            "Open SOCCER in the SHOWS menu.",
+            "Check that the board shows 0:00.",
+            "Push START at the kick-off."
+          ],
+          "result": "The clock counts upward from 0:00 in HALF 1."
+        },
+        {
+          "title": "prepare a football game",
+          "steps": [
+            "Push FOOTBALL here.",
+            "Open FOOTBALL in the SHOWS menu.",
+            "Type the two teams on the S760.",
+            "Check 15:00 and QUARTER 1 on the board."
+          ],
+          "result": "The S752 has +1, +2, +3 and +6 for each team, and SHOT 40 and SHOT 25."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The soccer clock starts at 45:00.",
+          "cause": "The game was made before the soccer clock started at 0:00.",
+          "remedy": "Push RESET on the S752 in the first half."
+        },
+        {
+          "sign": "A second push on TENNIS makes nothing.",
+          "cause": "The first show of that type is there, so the next one must have a title.",
+          "remedy": "Type a title at NEW SHOW on the S750, then push the key again."
+        }
+      ],
+      "notes": [
+        "For baseball, softball and cricket, read the note on innings in the manual of the S753."
+      ]
+    },
+    {
+      "model": "S750-4",
+      "name": "Water Sports",
+      "purpose": "The S750-4 makes the races, the judged events and the water polo games of a pool, a lake or the sea.",
+      "works": "Most of these sports are races against the clock, with a sheet of swimmers, crews or boats in place of two teams. SWIMMING counts heats with eight swimmers. SAILING has a countdown of 5:00 to the start. WATER POLO has quarters of 8:00, a shot clock of 30 or 20 seconds and exclusions of 20 seconds. SURFING has heats of 30:00. A lit key has a show already, and the number says how many. ● ON AIR marks one that is on the air.",
+      "controls": [
+        {
+          "name": "Races",
+          "does": "Makes a game with the S755 TIMING GATE: a time to the thousandth, laps and flags. The keys are SWIMMING, ROWING, CANOE SLALOM, COASTAL ROWING, SAILING, OPEN WATER SWIMMING, TRIATHLON, MOTORBOAT, POWERBOAT and PERSONAL WATERCRAFT.",
+          "match": [
+            "[data-sp-action=\"assign\"][data-sp-value=\"swimming\"], [data-sp-action=\"assign\"][data-sp-value=\"rowing\"], [data-sp-action=\"assign\"][data-sp-value=\"canoeslalom\"], [data-sp-action=\"assign\"][data-sp-value=\"coastalrow\"], [data-sp-action=\"assign\"][data-sp-value=\"sailing\"], [data-sp-action=\"assign\"][data-sp-value=\"openwater\"], [data-sp-action=\"assign\"][data-sp-value=\"triathlon\"], [data-sp-action=\"assign\"][data-sp-value=\"motorboat\"], [data-sp-action=\"assign\"][data-sp-value=\"powerboat\"], [data-sp-action=\"assign\"][data-sp-value=\"jetski\"]"
+          ]
+        },
+        {
+          "name": "DIVING, ARTISTIC SWIMMING and SURFING",
+          "does": "Makes a game with the S756 JUDGES: the marks of five judges.",
+          "match": [
+            "[data-sp-action=\"assign\"][data-sp-value=\"diving\"], [data-sp-action=\"assign\"][data-sp-value=\"artisticswim\"], [data-sp-action=\"assign\"][data-sp-value=\"surfing\"]"
+          ]
+        },
+        {
+          "name": "WATER POLO",
+          "does": "Makes a game with the S752 GAME DESK: a game clock, scores and a period.",
+          "match": [
+            "[data-sp-action=\"assign\"][data-sp-value=\"waterpolo\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "prepare a swimming heat",
+          "steps": [
+            "Push SWIMMING here.",
+            "Open SWIMMING in the SHOWS menu.",
+            "Type the swimmer and the country of each lane on the S760.",
+            "Push START on the S755 at the start signal."
+          ],
+          "result": "The board counts to the thousandth of a second, and LAP / SPLIT takes the times."
+        },
+        {
+          "title": "prepare a diving event",
+          "steps": [
+            "Push DIVING here.",
+            "Open DIVING in the SHOWS menu.",
+            "Type the divers in start order on the S760.",
+            "Type the difficulty of the first dive in DD on the S756."
+          ],
+          "result": "The S756 is ready for the five marks of the first dive."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "A second push on SWIMMING makes nothing.",
+          "cause": "The first show of that type is there, so the next one must have a title.",
+          "remedy": "Type a title at NEW SHOW on the S750, then push the key again."
+        },
+        {
+          "sign": "The sailing clock counts down, not up.",
+          "cause": "SAILING starts with the 5:00 before the start of the race.",
+          "remedy": "Let it run to 0:00. For the race time, type a longer time at SET."
+        }
+      ]
+    },
+    {
+      "model": "S750-5",
+      "name": "Street Sports",
+      "purpose": "The S750-5 makes the games of the city and the park: three by three basketball, beach volleyball, marathon, cycling, skateboarding and climbing.",
+      "works": "THREE BY THREE is one game of 10:00 with a shot clock of 12 seconds and scores of 1 and 2. BEACH VOLLEYBALL has three sets. The judged sports have a clock for the run: 0:45 for SKATEBOARDING, 1:00 for BMX FREESTYLE and 4:00 for SPORT CLIMBING. The races count upward and keep splits. A lit key has a show already, and the number says how many. ● ON AIR marks one that is on the air.",
+      "controls": [
+        {
+          "name": "THREE BY THREE",
+          "does": "Makes a game with the S752 GAME DESK: a game clock, scores and a period.",
+          "match": [
+            "[data-sp-action=\"assign\"][data-sp-value=\"threebythree\"]"
+          ]
+        },
+        {
+          "name": "BEACH VOLLEYBALL",
+          "does": "Makes a game with the S753 RALLY DESK: points, sets and the serve.",
+          "match": [
+            "[data-sp-action=\"assign\"][data-sp-value=\"beachvolley\"]"
+          ]
+        },
+        {
+          "name": "Judged sports",
+          "does": "Makes a game with the S756 JUDGES: the marks of five judges. The keys are BMX FREESTYLE, BREAKING, SKATEBOARDING and SPORT CLIMBING.",
+          "match": [
+            "[data-sp-action=\"assign\"][data-sp-value=\"bmxfreestyle\"], [data-sp-action=\"assign\"][data-sp-value=\"breaking\"], [data-sp-action=\"assign\"][data-sp-value=\"skateboard\"], [data-sp-action=\"assign\"][data-sp-value=\"climbing\"]"
+          ]
+        },
+        {
+          "name": "Races",
+          "does": "Makes a game with the S755 TIMING GATE: a time to the thousandth, laps and flags. The keys are BMX RACING, MARATHON, ROAD CYCLING and MOUNTAIN BIKE.",
+          "match": [
+            "[data-sp-action=\"assign\"][data-sp-value=\"bmxracing\"], [data-sp-action=\"assign\"][data-sp-value=\"marathon\"], [data-sp-action=\"assign\"][data-sp-value=\"roadcycling\"], [data-sp-action=\"assign\"][data-sp-value=\"mountainbike\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "prepare a marathon",
+          "steps": [
+            "Push OPEN FIELD at VENUE on the S750.",
+            "Push MARATHON here.",
+            "Open MARATHON in the SHOWS menu.",
+            "Type the runners and their countries on the S760.",
+            "Push START on the S755 at the gun."
+          ],
+          "result": "The race time runs, and each LAP / SPLIT keeps the time at a point of the course."
+        },
+        {
+          "title": "prepare a three by three game",
+          "steps": [
+            "Push THREE BY THREE here.",
+            "Open its bucket in the SHOWS menu.",
+            "Type the four players of each team on the S760.",
+            "Push SHOT 12 on the S752 at the first possession."
+          ],
+          "result": "The board shows 10:00 and a shot clock of 12."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "A second push on MARATHON makes nothing.",
+          "cause": "The first show of that type is there, so the next one must have a title.",
+          "remedy": "Type a title at NEW SHOW on the S750, then push the key again."
+        },
+        {
+          "sign": "The game is in the wrong venue.",
+          "cause": "A game goes into the venue that is lit on the S750.",
+          "remedy": "Push the correct venue on the S750. All games move to it."
+        }
+      ]
+    },
+    {
+      "model": "S750-6",
+      "name": "Mountain Sports",
+      "purpose": "The S750-6 makes the events on snow and ice: bobsleigh, skiing, biathlon and the judged jumps and runs.",
+      "works": "The races use a clock to the thousandth of a second. BOBSLEIGH has four runs and ALPINE SKIING has two. BIATHLON keeps misses and penalty loops as tallies. SKI JUMPING, SNOWBOARD and FREESTYLE SKIING go to five judges, with the high and the low mark dropped. A lit key has a show already, and the number says how many. ● ON AIR marks one that is on the air.",
+      "controls": [
+        {
+          "name": "Races",
+          "does": "Makes a game with the S755 TIMING GATE: a time to the thousandth, laps and flags. The keys are BOBSLEIGH, ALPINE SKIING, CROSS-COUNTRY SKIING, BIATHLON, SKI MOUNTAINEERING and SNOWCROSS.",
+          "match": [
+            "[data-sp-action=\"assign\"][data-sp-value=\"bobsleigh\"], [data-sp-action=\"assign\"][data-sp-value=\"alpine\"], [data-sp-action=\"assign\"][data-sp-value=\"crosscountry\"], [data-sp-action=\"assign\"][data-sp-value=\"biathlon\"], [data-sp-action=\"assign\"][data-sp-value=\"skimo\"], [data-sp-action=\"assign\"][data-sp-value=\"snowcross\"]"
+          ]
+        },
+        {
+          "name": "FREESTYLE SKIING, SNOWBOARD and SKI JUMPING",
+          "does": "Makes a game with the S756 JUDGES: the marks of five judges.",
+          "match": [
+            "[data-sp-action=\"assign\"][data-sp-value=\"freestyle\"], [data-sp-action=\"assign\"][data-sp-value=\"snowboard\"], [data-sp-action=\"assign\"][data-sp-value=\"skijump\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "prepare a bobsleigh run",
+          "steps": [
+            "Push BOBSLEIGH here.",
+            "Open BOBSLEIGH in the SHOWS menu.",
+            "Type the sleds and their countries on the S760.",
+            "Push PICK for the first sled.",
+            "Push START on the S755 when the sled crosses the start line."
+          ],
+          "result": "The time runs. LAP / SPLIT takes the time at each point of the track."
+        },
+        {
+          "title": "prepare a ski jumping event",
+          "steps": [
+            "Push SKI JUMPING here.",
+            "Open its bucket in the SHOWS menu.",
+            "Type the jumpers in start order on the S760.",
+            "Set DD to 1.0 on the S756 when the event has no difficulty."
+          ],
+          "result": "The S756 waits for the five style marks of the first jump."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "A second push on BOBSLEIGH makes nothing.",
+          "cause": "The first show of that type is there, so the next one must have a title.",
+          "remedy": "Type a title at NEW SHOW on the S750, then push the key again."
+        },
+        {
+          "sign": "The board does not show the distance of a jump.",
+          "cause": "The desk has marks and a difficulty, but no field for metres.",
+          "remedy": "Record it with DIST M on the S758, and show the number in your own graphic."
+        }
+      ]
+    },
+    {
+      "model": "S750-7",
+      "name": "Motorsport Sports",
+      "purpose": "The S750-7 makes the races and the judged events on wheels, from open wheel and rally to drag racing and drifting.",
+      "works": "The races go to the timing desk with laps, splits, time penalties and race control flags. OPEN WHEEL starts with 20 drivers on the sheet and DRAG RACING with two. TRIAL and DRIFTING go to the judges. TRIAL has 1:30 for each section. The RED flag is a guarded key in all of them. A lit key has a show already, and the number says how many. ● ON AIR marks one that is on the air.",
+      "controls": [
+        {
+          "name": "Races",
+          "does": "Makes a game with the S755 TIMING GATE: a time to the thousandth, laps and flags. The keys are OPEN WHEEL, ELECTRIC RACING, ENDURANCE RACING, STOCK CAR, SPEEDWAY, RALLY, RALLYCROSS, HILLCLIMB, OFF-ROAD and MOTORCYCLE ROAD RACING. Then come MOTOCROSS, SUPERCROSS, DRAG RACING, KARTING and TIME ATTACK.",
+          "match": [
+            "[data-sp-action=\"assign\"][data-sp-value=\"openwheel\"], [data-sp-action=\"assign\"][data-sp-value=\"electric\"], [data-sp-action=\"assign\"][data-sp-value=\"endurance\"], [data-sp-action=\"assign\"][data-sp-value=\"stockcar\"], [data-sp-action=\"assign\"][data-sp-value=\"speedway\"], [data-sp-action=\"assign\"][data-sp-value=\"rally\"], [data-sp-action=\"assign\"][data-sp-value=\"rallycross\"], [data-sp-action=\"assign\"][data-sp-value=\"hillclimb\"], [data-sp-action=\"assign\"][data-sp-value=\"offroad\"], [data-sp-action=\"assign\"][data-sp-value=\"motoroad\"], [data-sp-action=\"assign\"][data-sp-value=\"motocross\"], [data-sp-action=\"assign\"][data-sp-value=\"supercross\"], [data-sp-action=\"assign\"][data-sp-value=\"dragrace\"], [data-sp-action=\"assign\"][data-sp-value=\"karting\"], [data-sp-action=\"assign\"][data-sp-value=\"timeattack\"]"
+          ]
+        },
+        {
+          "name": "TRIAL and DRIFTING",
+          "does": "Makes a game with the S756 JUDGES: the marks of five judges.",
+          "match": [
+            "[data-sp-action=\"assign\"][data-sp-value=\"trial\"], [data-sp-action=\"assign\"][data-sp-value=\"drifting\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "prepare an open wheel race",
+          "steps": [
+            "Push OPEN WHEEL here.",
+            "Open OPEN WHEEL in the SHOWS menu.",
+            "Type the number, the driver and the team on the S760.",
+            "Push GREEN on the S755.",
+            "Push START when the lights go out."
+          ],
+          "result": "The board is green, shows LAP 1 and counts the race time."
+        },
+        {
+          "title": "prepare a drag race",
+          "steps": [
+            "Push DRAG RACING here.",
+            "Open its bucket in the SHOWS menu.",
+            "Type the two drivers on the S760.",
+            "Check that the clock on the S763 is at zero."
+          ],
+          "result": "The two drivers are on the sheet and the desk is ready for the start."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "A second push on RALLY makes nothing.",
+          "cause": "The first show of that type is there, so the next one must have a title.",
+          "remedy": "Type a title at NEW SHOW on the S750, then push the key again."
+        },
+        {
+          "sign": "The desk shows one race time, not a time for each car.",
+          "cause": "The timing desk has one clock and one list of laps.",
+          "remedy": "Push PICK for a car before LAP / SPLIT, so that its lap adds to that driver."
+        }
+      ],
+      "notes": [
+        "PICK stays on the same driver after a lap. Push PICK again to take it off."
+      ]
+    },
+    {
+      "model": "S750-8",
+      "name": "Historic Sports",
+      "purpose": "The S750-8 makes the sports that are old or rare: karate, pelota, croquet, real tennis, polo, rackets, roque and tug of war.",
+      "works": "KARATE is one bout of 3:00 between AKA and AO, with 1, 2 or 3 points. POLO has six chukkas of 7:00. CROQUET has 12 hoops and ROQUE has 14 arches on a card. TUG OF WAR has three ends and no clock. PELOTA, REAL TENNIS and RACKETS count points and games. A lit key has a show already, and the number says how many. ● ON AIR marks one that is on the air.",
+      "controls": [
+        {
+          "name": "KARATE",
+          "does": "Makes a game with the S754 BOUT DESK: rounds, points and warnings.",
+          "match": [
+            "[data-sp-action=\"assign\"][data-sp-value=\"karate\"]"
+          ]
+        },
+        {
+          "name": "PELOTA, REAL TENNIS and RACKETS",
+          "does": "Makes a game with the S753 RALLY DESK: points, sets and the serve.",
+          "match": [
+            "[data-sp-action=\"assign\"][data-sp-value=\"pelota\"], [data-sp-action=\"assign\"][data-sp-value=\"jeudepaume\"], [data-sp-action=\"assign\"][data-sp-value=\"rackets\"]"
+          ]
+        },
+        {
+          "name": "CROQUET and ROQUE",
+          "does": "Makes a game with the S757 END CARD: a card of ends or holes.",
+          "match": [
+            "[data-sp-action=\"assign\"][data-sp-value=\"croquet\"], [data-sp-action=\"assign\"][data-sp-value=\"roque\"]"
+          ]
+        },
+        {
+          "name": "POLO and TUG OF WAR",
+          "does": "Makes a game with the S752 GAME DESK: a game clock, scores and a period.",
+          "match": [
+            "[data-sp-action=\"assign\"][data-sp-value=\"polo\"], [data-sp-action=\"assign\"][data-sp-value=\"tugofwar\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "prepare a karate bout",
+          "steps": [
+            "Push KARATE here.",
+            "Open KARATE in the SHOWS menu.",
+            "Type the two names on the S760.",
+            "Check that the board shows AKA, AO and 3:00."
+          ],
+          "result": "The S754 has +1, +2 and +3 for each side: yuko, waza-ari and ippon."
+        },
+        {
+          "title": "prepare a polo match",
+          "steps": [
+            "Push OPEN FIELD at VENUE on the S750.",
+            "Push POLO here.",
+            "Open POLO in the SHOWS menu.",
+            "Type the four players of each team on the S760."
+          ],
+          "result": "The board shows CHUKKA 1 and 7:00."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "A second push on KARATE makes nothing.",
+          "cause": "The first show of that type is there, so the next one must have a title.",
+          "remedy": "Type a title at NEW SHOW on the S750, then push the key again."
+        },
+        {
+          "sign": "The tug of war desk has no START key.",
+          "cause": "This sport has no game clock.",
+          "remedy": "Push + when an end is won. Give the end to a team with +1."
+        }
+      ]
+    },
+    {
+      "model": "S757",
+      "name": "Productions",
+      "purpose": "The S757 shows the venues, and the crew of the venue that is chosen. Use it to go to another venue, and to see at one look who sits at each position. The end card for curling and golf has the same model number, but is another module.",
+      "works": "A push chooses the venue in PLACEMENT. The intercom loads the show of that venue. There is one crew for all venues, so the names stay when the venue changes. Below the lit key is a list of each row of the crew with its short names and the names on tape. When a sport is on the map, its key stands first.",
+      "controls": [
+        {
+          "name": "Venue keys",
+          "does": "Eight keys: STAGE, ARENA, STADIUM, STUDIO, GATHERING, STUDIO AUDIENCE, CONCERT HALL and OPEN FIELD. The lit key is the choice.",
+          "match": [
+            "[data-sp-action=\"production\"]"
+          ]
+        },
+        {
+          "name": "Crew list",
+          "does": "One block for each row, such as CONTROL FRONT. Each entry is a short name and the name on its tape. Spare seats are not in the list.",
+          "match": [
+            ".sp-crew-group"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "move the crew to another venue",
+          "steps": [
+            "Push the key of the venue.",
+            "Wait until the key lights.",
+            "Read the crew list below it.",
+            "Look at the foot of the S753: it names the venue."
+          ],
+          "result": "The placement and the intercom are those of the new venue. The names are the same."
+        },
+        {
+          "title": "find a seat with no name",
+          "steps": [
+            "Read the entries of each row.",
+            "Look for a short name with no tape beside it.",
+            "Type the name on the S773, the S753, the S754 or the S755."
+          ],
+          "result": "The name shows on its tape in the list."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "A name is not in the list.",
+          "cause": "Its seat has no title, so it is a spare seat.",
+          "remedy": "Type a title for the seat on the S773."
+        },
+        {
+          "sign": "The games stay in the old venue.",
+          "cause": "The venue of the games is on the S750.",
+          "remedy": "Push the venue on the S750 also."
+        }
+      ]
+    },
+    {
+      "model": "S773",
+      "name": "Crew Editor",
+      "purpose": "The S773 edits the crew: the rows, the seats and the names. Use it when your production has other positions than the built-in ones, such as a second graphics operator.",
+      "works": "Each row has four seats and belongs to one room: CONTROL, REPLAY or ACQUISITIONS. A seat has a mnemonic for the intercom, a title and a name. The rooms S753, S754 and S755 draw the rows from here. The intercom matrix of this page takes the first 30 seats. The Audio Tap keeps the built-in crew. All of it is kept in this browser.",
+      "controls": [
+        {
+          "name": "ADD ROW",
+          "does": "Adds an empty row of four seats at the end, in the room CONTROL.",
+          "match": [
+            "[data-sp-action=\"crew-add\"]"
+          ]
+        },
+        {
+          "name": "BUILT-IN ROWS",
+          "does": "Puts the nine built-in rows back. The names on the tapes of those seats stay.",
+          "match": [
+            "[data-sp-action=\"crew-reset\"]"
+          ]
+        },
+        {
+          "name": "State line",
+          "does": "Shows BUILT-IN ROWS or EDITED.",
+          "match": [
+            ".sp-editor > .sp-row .sp-small"
+          ]
+        },
+        {
+          "name": "ROW NAME",
+          "does": "The name of the row and of its intercom group, 24 characters at most.",
+          "match": [
+            "[data-sp-input^=\"crewgroup:\"]"
+          ]
+        },
+        {
+          "name": "Room key",
+          "does": "Shows the room of the row. A push gives it to the next room.",
+          "match": [
+            "[data-sp-action=\"crew-room\"]"
+          ]
+        },
+        {
+          "name": "REMOVE",
+          "does": "Takes the row away, with its names. There is no question first.",
+          "match": [
+            "[data-sp-action=\"crew-remove\"]"
+          ]
+        },
+        {
+          "name": "MNEMONIC",
+          "does": "The short name of the seat, four characters at most.",
+          "match": [
+            "[data-sp-input^=\"crew:\"][data-sp-input$=\".mnemonic\"]"
+          ]
+        },
+        {
+          "name": "TITLE",
+          "does": "What the person at the seat does. With no title, the seat is spare.",
+          "match": [
+            "[data-sp-input^=\"crew:\"][data-sp-input$=\".title\"]"
+          ]
+        },
+        {
+          "name": "NAME",
+          "does": "The person at the seat, 20 characters at most.",
+          "match": [
+            "[data-sp-input^=\"seat:\"]"
+          ]
+        },
+        {
+          "name": "◀ and ▶",
+          "does": "Swap the seat with the one before or after it. Mnemonic, title and name move together.",
+          "match": [
+            "[data-sp-action=\"crew-move\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "add a position to the crew",
+          "steps": [
+            "Find a row with a spare seat.",
+            "Type a mnemonic of four characters, such as STAT.",
+            "Type the title, such as STATISTICS.",
+            "Type the name of the person."
+          ],
+          "result": "The seat shows in its room and on the S757."
+        },
+        {
+          "title": "add a row for a second replay team",
+          "steps": [
+            "Push ADD ROW.",
+            "Type the name of the row.",
+            "Push the room key until it shows REPLAY.",
+            "Fill in the seats."
+          ],
+          "result": "The S754 has one more row."
+        },
+        {
+          "title": "go back to the standard crew",
+          "steps": [
+            "Push BUILT-IN ROWS.",
+            "Read the state line.",
+            "Check the names on the S757."
+          ],
+          "result": "The nine standard rows are back."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "A new position does not show on the intercom.",
+          "cause": "It is after the first 30 seats, or you look at the matrix of the Audio Tap.",
+          "remedy": "Put the row in place of one that you do not use."
+        },
+        {
+          "sign": "A seat shows ---- in its room.",
+          "cause": "It has no mnemonic.",
+          "remedy": "Type a mnemonic for the seat."
+        },
+        {
+          "sign": "A row went away by mistake.",
+          "cause": "REMOVE works at once.",
+          "remedy": "Push ADD ROW and type it again. BUILT-IN ROWS brings back a standard row, but not its names."
+        }
+      ],
+      "notes": [
+        "All text changes to capitals."
+      ]
+    },
+    {
+      "model": "S753",
+      "name": "Control Room",
+      "purpose": "The S753 shows who sits where in the main control room: director, switcher, graphics, camera shading, producers and executive. Write a name at each seat before the show. The desk for tennis and volleyball has the same model number, but is another module.",
+      "works": "The room has three rows of four seats. The seats stand from the middle outward, so the first seat of the row is second from the left. The standard front row is CGFX, CDIR, SWIT and SHAD, from left to right. The names belong to the one crew and stay when you go to another venue. Each row is a group of the intercom, and the seat has the same mnemonic there.",
+      "controls": [
+        {
+          "name": "Seats",
+          "does": "Takes the name of the person, 20 characters at most. The grey text is the title of the seat.",
+          "match": [
+            ".sp-seat input"
+          ]
+        },
+        {
+          "name": "Mnemonic",
+          "does": "The short name of the seat, four characters at most. The intercom uses the same one. ---- is a spare seat.",
+          "match": [
+            ".sp-seat-title"
+          ]
+        },
+        {
+          "name": "Row name",
+          "does": "FRONT, MIDDLE or BACK. Each row is one intercom group.",
+          "match": [
+            ".sp-room-row .sp-legend"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "write the crew of the control room",
+          "steps": [
+            "Find the seat DIRECTOR in the front row.",
+            "Type the name and push Enter.",
+            "Go on with SWITCHER, GRAPHICS and CAMERA SHADING.",
+            "Fill in the producers in the rows behind."
+          ],
+          "result": "Each seat has a name on tape. The S757 shows the same names."
+        },
+        {
+          "title": "change one person at a shift change",
+          "steps": [
+            "Push in the name at the seat.",
+            "Type the name of the new person.",
+            "Push Enter."
+          ],
+          "result": "The new name shows here, on the S757 and on the S773."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The seat shows SPARE.",
+          "cause": "It has no title.",
+          "remedy": "Type a title and a mnemonic on the S773."
+        },
+        {
+          "sign": "The names are the same in each venue.",
+          "cause": "There is one crew for all venues.",
+          "remedy": "Type the new names when another crew comes in."
+        }
+      ],
+      "notes": [
+        "To add a row or to move a seat, use the S773."
+      ]
+    },
+    {
+      "model": "S754",
+      "name": "Replay Room",
+      "purpose": "The S754 shows who sits in the replay room: four replay operators, four playout positions, a producer and a director. The director uses it to call the correct operator by name. The desk for boxing and judo has the same model number, but is another module.",
+      "works": "The front row has RPL1 to RPL4, the middle row PLY1 to PLY4. The back row has the producer RPRD and the director RDIR, with two spare seats. The seats stand from the middle outward: 3, 1, 2, 4. The rows are the intercom groups REPLAY FRONT, REPLAY MIDDLE and REPLAY BACK.",
+      "controls": [
+        {
+          "name": "Seats",
+          "does": "Takes the name of the operator, 20 characters at most. The grey text is the title, such as REPLAY OPERATOR 1.",
+          "match": [
+            ".sp-seat input"
+          ]
+        },
+        {
+          "name": "Mnemonic",
+          "does": "The short name of the seat, four characters at most. The intercom uses the same one. ---- is a spare seat.",
+          "match": [
+            ".sp-seat-title"
+          ]
+        },
+        {
+          "name": "Row name",
+          "does": "FRONT, MIDDLE or BACK. Each row is one intercom group.",
+          "match": [
+            ".sp-room-row .sp-legend"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "assign the replay operators",
+          "steps": [
+            "Decide which operator has which cameras.",
+            "Type each name at RPL1 to RPL4.",
+            "Type the playout operators at PLY1 to PLY4.",
+            "Read the names to the director."
+          ],
+          "result": "The director can call each operator by the name and the number."
+        },
+        {
+          "title": "use a spare seat for a fifth operator",
+          "steps": [
+            "Open the S773.",
+            "Find REPLAY BACK and a seat with no title.",
+            "Type RPL5 and REPLAY OPERATOR 5.",
+            "Come back here and type the name."
+          ],
+          "result": "The back row has a seat RPL5."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The seat order looks wrong: 3 comes before 1.",
+          "cause": "The seats are counted from the middle outward.",
+          "remedy": "Read the mnemonic above the seat."
+        },
+        {
+          "sign": "A name is gone.",
+          "cause": "The row was removed on the S773, or the site data of the browser was cleared.",
+          "remedy": "Type the name again."
+        }
+      ]
+    },
+    {
+      "model": "S755",
+      "name": "Acquisitions Room",
+      "purpose": "The S755 shows who takes in the signals: four ingest seats, two remote feeds, two satellite feeds, a producer and an engineer. Use it to know who answers for a feed that is missing. The timing desk for races has the same model number, but is another module.",
+      "works": "The front row has ING1 to ING4. The middle row has the feeds FED1, FED2, SAT1 and SAT2: type the person or the place at the other end. The back row has the producer APRD and the engineer AENG. The seats are names for the crew and the intercom. They do not switch a feed.",
+      "controls": [
+        {
+          "name": "Seats",
+          "does": "Takes a name, 20 characters at most. The grey text is the title, such as SATELLITE FEED 1.",
+          "match": [
+            ".sp-seat input"
+          ]
+        },
+        {
+          "name": "Mnemonic",
+          "does": "The short name of the seat, four characters at most. The intercom uses the same one. ---- is a spare seat.",
+          "match": [
+            ".sp-seat-title"
+          ]
+        },
+        {
+          "name": "Row name",
+          "does": "FRONT, MIDDLE or BACK. Each row is one intercom group.",
+          "match": [
+            ".sp-room-row .sp-legend"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "prepare the room for a remote",
+          "steps": [
+            "Type the ingest operators at ING1 to ING4.",
+            "Type the name of the remote truck at FED1.",
+            "Type the satellite operator at SAT1.",
+            "Type the engineer at AENG."
+          ],
+          "result": "Each feed has a person or a place that you can call."
+        },
+        {
+          "title": "find the person for a feed that is lost",
+          "steps": [
+            "Read which feed is lost.",
+            "Find its seat in the middle row.",
+            "Call the seat on the intercom by its mnemonic."
+          ],
+          "result": "You speak to the person who can bring the feed back."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "A name does not change the feed.",
+          "cause": "The seat is only a label.",
+          "remedy": "Pick the feed in the ROUTER or at the receiver."
+        },
+        {
+          "sign": "You see other rows than these.",
+          "cause": "The crew was edited on the S773.",
+          "remedy": "Push BUILT-IN ROWS on the S773 if you want the standard rows."
+        }
+      ]
+    },
+    {
+      "model": "S756",
+      "name": "Cinema Monitor",
+      "purpose": "The S756 keeps the monitor level of the cinema speakers for each venue, as a number in decibels. It also names the programme that is on. The judges desk has the same model number, but is another module.",
+      "works": "The face shows the name of the sport on the air, or of the picked game when none is on the air. The level belongs to the venue on the S750 and is kept in this browser. In this version the level is only a number on the face: it does not change a sound output. The picture is a sign, not a video signal.",
+      "controls": [
+        {
+          "name": "PROGRAMME",
+          "does": "Shows the sport on the air, or NO GAME.",
+          "match": [
+            ".sp-cinema-picture"
+          ]
+        },
+        {
+          "name": "Speakers",
+          "does": "Show the layout: L, C, R, LS, RS and SUB. They are signs, not keys.",
+          "match": [
+            ".sp-cinema-speakers"
+          ]
+        },
+        {
+          "name": "−",
+          "does": "Takes 1 dB off, down to −40 dB.",
+          "match": [
+            "[data-sp-action=\"monitor\"][data-sp-value=\"-1\"]"
+          ]
+        },
+        {
+          "name": "Level",
+          "does": "Shows the level. 0 dB is the reference.",
+          "match": [
+            ".sp-monitor-level"
+          ]
+        },
+        {
+          "name": "+",
+          "does": "Adds 1 dB, up to +12 dB.",
+          "match": [
+            "[data-sp-action=\"monitor\"][data-sp-value=\"1\"]"
+          ]
+        },
+        {
+          "name": "0",
+          "does": "Goes back to 0 dB.",
+          "match": [
+            "[data-sp-action=\"monitor\"][data-sp-value=\"0\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "write down the monitor level of a venue",
+          "steps": [
+            "Set the level at the real monitor controller of the room.",
+            "Pick the venue on the S750.",
+            "Push − or + here until the same number shows.",
+            "Push 0 when the room is at reference."
+          ],
+          "result": "The number comes back each time you pick this venue."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "You push +, but the speakers do not get louder.",
+          "cause": "The level here has no connection to a sound output.",
+          "remedy": "Use the monitor controls in MONITORING, then CINEMA."
+        },
+        {
+          "sign": "The level is different from yesterday.",
+          "cause": "Another venue is picked.",
+          "remedy": "Pick your venue on the S750."
+        }
+      ]
+    },
+    {
+      "model": "S763",
+      "name": "Sports Scoreboard",
+      "purpose": "The S763 is the scoreboard of one game. It has six different faces, and a face for quizzes and for talk shows: the sport decides which one you see. Use it to check what the desk did before the audience sees it.",
+      "works": "The board draws the game that the desk of the same bucket keeps. It has no keys. A clock on the board moves four times a second. The Audio Tap sends the clock, the scores and the period of the game. They go out as SMPTE ST 2110-40 (ancillary data on the network). In OBS (Open Broadcaster Software), the source Ward-Beck Score draws that game.",
+      "controls": [
+        {
+          "name": "Clock",
+          "where": "On the board of a sport with a clock",
+          "does": "Shows minutes and seconds.",
+          "match": [
+            "[data-sp-clock]"
+          ]
+        },
+        {
+          "name": "SHOT",
+          "where": "On the board of a sport with a shot clock, such as basketball",
+          "does": "Shows the seconds of the shot clock.",
+          "match": [
+            ".sp-shot"
+          ]
+        },
+        {
+          "name": "Team names and scores",
+          "where": "On the boards of team sports, rally sports and bouts",
+          "does": "Show the two sides and their points, 199 at most.",
+          "match": [
+            ".sp-board-clock .sb-team, .sp-duel-side"
+          ]
+        },
+        {
+          "name": "Period",
+          "where": "On all boards; a race shows the lap",
+          "does": "Shows the period, quarter, half, set, round, end or segment.",
+          "match": [
+            ".sb-middle, .sp-board-top .sb-placard"
+          ]
+        },
+        {
+          "name": "◀ and ▶",
+          "where": "On the board of a clock sport",
+          "does": "The lit arrow points to the side with the ball.",
+          "match": [
+            ".sp-possession"
+          ]
+        },
+        {
+          "name": "FOULS and T.O.",
+          "where": "On the board of a clock sport",
+          "does": "Show the team fouls and the time-outs that are left.",
+          "match": [
+            ".sp-board-clock .sb-team > .sp-small"
+          ]
+        },
+        {
+          "name": "Penalty lines",
+          "where": "On the board of a sport with penalties, below the score",
+          "does": "Show the player and the time that is left, two lines for each side.",
+          "match": [
+            ".sp-penalty-line"
+          ]
+        },
+        {
+          "name": "SERVE and sets",
+          "where": "On the board of a rally sport",
+          "does": "Show who serves, and the sets or games that each side won.",
+          "match": [
+            ".sp-architecture-rally .sp-duel-side .sp-small"
+          ]
+        },
+        {
+          "name": "WARNINGS",
+          "where": "On the board of a bout",
+          "does": "Show the warnings of each corner.",
+          "match": [
+            ".sp-architecture-bout .sp-duel-side .sp-small"
+          ]
+        },
+        {
+          "name": "Race time and laps",
+          "where": "On the board of a race",
+          "does": "Show the flag, the time to the thousandth, the last three laps and the time penalty.",
+          "match": [
+            ".sp-precise, .sp-board-timing .sp-laps"
+          ]
+        },
+        {
+          "name": "J1 to J5 and FINAL",
+          "where": "On the board of a judged sport",
+          "does": "Show the five marks and the result. The two marks that do not count are dim. Three lamps show the lights of the judges.",
+          "match": [
+            ".sp-judges, .sp-final"
+          ]
+        },
+        {
+          "name": "Card",
+          "where": "On the board of curling, golf and other end sports",
+          "does": "Shows the points of each end with the total, or the strokes of each hole with the score to par. H marks the side with the hammer.",
+          "match": [
+            ".sp-ends"
+          ]
+        },
+        {
+          "name": "Podiums",
+          "where": "On the board of a quiz",
+          "does": "Show the points of each contestant, who buzzed first and the three cue lamps.",
+          "match": [
+            ".sp-podiums"
+          ]
+        },
+        {
+          "name": "Names",
+          "where": "On the board of a talk show",
+          "does": "Show who is on the set.",
+          "match": [
+            ".sp-board-duel .sp-laps"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "check the board before a game",
+          "steps": [
+            "Open the game in the SHOWS menu.",
+            "Read the two team names and correct them on the S760.",
+            "Give one point on the desk and take it off again.",
+            "Start and stop the clock, then reset it."
+          ],
+          "result": "The board follows each key of the desk."
+        },
+        {
+          "title": "show the score in OBS",
+          "steps": [
+            "Start the Ward-Beck Audio Tap.",
+            "Keep this page open.",
+            "Add the source Ward-Beck Score in OBS.",
+            "Pick the game in its list."
+          ],
+          "result": "OBS draws the clock, the period and the two scores."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The board does not change.",
+          "cause": "The desk that you use is in the bucket of another game.",
+          "remedy": "Read the name at the foot of the board and of the desk."
+        },
+        {
+          "sign": "The game goes away in OBS after half a minute.",
+          "cause": "The page with the game is closed. The Audio Tap removes a game that it does not hear for 30 seconds.",
+          "remedy": "Open the page again and keep it open."
+        },
+        {
+          "sign": "The scores of a tennis match are 1, 2, 3 and not 15, 30, 40.",
+          "cause": "The board counts points.",
+          "remedy": "Say the tennis score aloud, or put it in your own graphic."
+        }
+      ],
+      "notes": [
+        "This board is not the M752S. The M752S has its own desks in the TIMER bucket."
+      ]
+    },
+    {
+      "model": "S751",
+      "name": "Penalties",
+      "view": "show1",
+      "purpose": "The S751 keeps the penalties of a game: hockey, lacrosse, water polo, field hockey, rugby sevens and other sports with timed penalties. It has one column for each side.",
+      "works": "A push on a time starts a penalty. It goes to the player picked on the sheet, or to the side when nobody is picked. The time runs only while the game clock runs. At 0:00 the penalty goes off and the player goes to the bench. The scoreboard shows the first two penalties of each side.",
+      "controls": [
+        {
+          "name": "Penalty times",
+          "does": "Start a penalty of the time on the key, for the side of the column. The times are those of the sport.",
+          "match": [
+            "[data-sp-action=\"penalty\"]"
+          ]
+        },
+        {
+          "name": "Running penalties",
+          "where": "In the column of the side, while a penalty runs",
+          "does": "Show the number of the player and the time left. NONE shows when the side has no penalty.",
+          "match": [
+            ".sp-penalty-running"
+          ]
+        },
+        {
+          "name": "CLR",
+          "does": "Takes all penalties of that side off, and puts the players on the bench. PGM LOCK guards it.",
+          "match": [
+            "[data-sp-action=\"penalties-clear\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "give a player a penalty",
+          "steps": [
+            "Push STOP on the S752 at the whistle.",
+            "Push PICK for the player on the S760 or the S761.",
+            "Push the time in the column of the side.",
+            "Push START at the restart of the game."
+          ],
+          "result": "The number and the time show in the column and on the scoreboard, and the time runs."
+        },
+        {
+          "title": "take the penalties of a side off",
+          "steps": [
+            "Push PGM LOCK on the S750 until it shows OFF.",
+            "Push CLR in the column of the side.",
+            "Push PGM LOCK again."
+          ],
+          "result": "The column shows NONE."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The time of a penalty does not run.",
+          "cause": "The game clock is stopped.",
+          "remedy": "Push START on the S752."
+        },
+        {
+          "sign": "A penalty has no number, only a dash.",
+          "cause": "No player was picked before the push.",
+          "remedy": "Push CLR, pick the player, and push the time again."
+        },
+        {
+          "sign": "CLR shakes and does nothing.",
+          "cause": "PGM LOCK on the S750 is on.",
+          "remedy": "Push PGM LOCK on the S750 to OFF, push CLR, then lock again."
+        }
+      ]
+    },
+    {
+      "model": "S752",
+      "name": "Game Desk",
+      "purpose": "The S752 is the desk of the scorekeeper for sports with a game clock: hockey, basketball, football, soccer, handball, water polo, rugby and others. It runs the clock, the scores, the period, the possession, the fouls and the time-outs.",
+      "works": "The keys follow the sport. Hockey has +1, basketball +1, +2 and +3, football also +6, rugby +5, +2 and +3. A score goes to the team. It also goes to the player that you picked on the S760 or the S761, when COLLECTION is on. The penalties beside the desk run with this clock. With the Audio Tap, the score also goes out as a data stream.",
+      "controls": [
+        {
+          "name": "START",
+          "does": "Runs the game clock; the penalties and the shot clock run with it. The key shows STOP while it runs.",
+          "match": [
+            "[data-sp-action=\"clock\"]"
+          ]
+        },
+        {
+          "name": "RESET",
+          "does": "Stops the clock and sets it to the time on the key. For the first half of soccer that is 0:00, for the second 45:00. PGM LOCK guards it.",
+          "match": [
+            "[data-sp-action=\"clock-reset\"]"
+          ]
+        },
+        {
+          "name": "Time box",
+          "does": "Holds the time for SET, as minutes and seconds. A number with no colon is seconds.",
+          "match": [
+            "[data-sp-input=\"clock-set\"]"
+          ]
+        },
+        {
+          "name": "SET",
+          "does": "Stops the clock and puts the typed time on it.",
+          "match": [
+            "[data-sp-action=\"clock-set\"]"
+          ]
+        },
+        {
+          "name": "+1, +2 …",
+          "does": "Add the points to the side of the row. The pick of the player goes off after it.",
+          "match": [
+            "[data-sp-action=\"score\"]:not([data-sp-value$=\":-1\"])"
+          ]
+        },
+        {
+          "name": "−1",
+          "does": "Takes one point off that side.",
+          "match": [
+            "[data-sp-action=\"score\"][data-sp-value$=\":-1\"]"
+          ]
+        },
+        {
+          "name": "Period −",
+          "does": "Goes back one. The clock does not change.",
+          "match": [
+            "[data-sp-action=\"period\"][data-sp-value=\"-1\"]"
+          ]
+        },
+        {
+          "name": "Period +",
+          "does": "Goes to the next one. When the sport has a clock, it stops and goes to the start of that period. For soccer that is 45:00.",
+          "match": [
+            "[data-sp-action=\"period\"][data-sp-value=\"1\"]"
+          ]
+        },
+        {
+          "name": "HORN",
+          "does": "Sounds the horn for 1.1 seconds, here and in the sound flow of the game.",
+          "match": [
+            "[data-sp-action=\"horn\"]"
+          ]
+        },
+        {
+          "name": "SHOT",
+          "where": "Only in a sport with a shot clock: basketball 24 and 14, water polo 30 and 20, football 40 and 25",
+          "does": "Sets the shot clock or the play clock to the seconds on the key.",
+          "match": [
+            "[data-sp-action=\"shot\"]"
+          ]
+        },
+        {
+          "name": "POSS ◀▶",
+          "does": "Gives the ball to the other side.",
+          "match": [
+            "[data-sp-action=\"possession\"]"
+          ]
+        },
+        {
+          "name": "FOUL H",
+          "does": "Adds one team foul to home, and to the picked player when COLLECTION is on. No key takes a foul off.",
+          "match": [
+            "[data-sp-action=\"foul\"][data-sp-value=\"0\"]"
+          ]
+        },
+        {
+          "name": "FOUL V",
+          "does": "Does the same for the visitor.",
+          "match": [
+            "[data-sp-action=\"foul\"][data-sp-value=\"1\"]"
+          ]
+        },
+        {
+          "name": "T.O. H",
+          "does": "Takes one time-out from home and stops the clock. Each side starts with three.",
+          "match": [
+            "[data-sp-action=\"timeout\"][data-sp-value=\"0\"]"
+          ]
+        },
+        {
+          "name": "T.O. V",
+          "does": "Does the same for the visitor.",
+          "match": [
+            "[data-sp-action=\"timeout\"][data-sp-value=\"1\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "score a goal in hockey",
+          "steps": [
+            "Push STOP when the referee points at the net.",
+            "Wait for the number of the scorer.",
+            "Push PICK for that player on the S760 or the S761.",
+            "Push +1 in the row of the team.",
+            "Push START at the face-off."
+          ],
+          "result": "The board has the goal, and the player has it on the strip when COLLECTION is on."
+        },
+        {
+          "title": "run the shot clock in basketball",
+          "steps": [
+            "Push START at the tip-off.",
+            "Push SHOT 24 when a team gets the ball.",
+            "Push POSS ◀▶ when the ball goes to the other side.",
+            "Push SHOT 14 after a rebound in attack.",
+            "Push +2, +3 or +1 for the basket."
+          ],
+          "result": "The board shows the seconds for the attack and the arrow of the team that has the ball."
+        },
+        {
+          "title": "put a hockey player in the penalty box",
+          "steps": [
+            "Push STOP at the whistle.",
+            "Push PICK for the player.",
+            "Push 2:00 on the penalties module, in the column of the team.",
+            "Push START at the face-off."
+          ],
+          "result": "The player is in the BOX on the S760, and the time runs with the clock."
+        },
+        {
+          "title": "go to the next period",
+          "steps": [
+            "Wait until the clock stops at 0:00.",
+            "Push + in the period row.",
+            "Check the new period and the full clock on the board.",
+            "Push START at the face-off or the kick-off."
+          ],
+          "result": "The new period starts with the full time."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "A key shakes and does nothing.",
+          "cause": "PGM LOCK on the S750 is on, and the key shows LOCK.",
+          "remedy": "Push PGM LOCK on the S750 to OFF, push the key, then lock again."
+        },
+        {
+          "sign": "The clock of a soccer match that was made earlier starts at 45:00.",
+          "cause": "The match was made before the soccer clock started at 0:00.",
+          "remedy": "Push RESET in the first half. The clock goes to 0:00."
+        },
+        {
+          "sign": "The shot clock is at 0, but nothing sounds.",
+          "cause": "The shot clock has no horn of its own.",
+          "remedy": "Push HORN when the attack is too late."
+        },
+        {
+          "sign": "A goal went to no player.",
+          "cause": "No player was picked, or COLLECTION is off.",
+          "remedy": "Push COLLECTION on the S750 to ON. Pick the player before the points."
+        }
+      ],
+      "notes": [
+        "The Audio Tap sounds the horn in the sound flow when a clock that runs down gets to 0:00. This page does not.",
+        "The fouls stay when the period changes."
+      ]
+    },
+    {
+      "model": "S753",
+      "name": "Rally Desk",
+      "purpose": "The S753 is the desk beside the umpire for sports that count points and sets: tennis, volleyball, badminton, ping pong, squash and pelota. Baseball, softball and cricket use it also, for runs and innings.",
+      "works": "There is no clock. Each point goes to a side, and to the picked player when COLLECTION is on. The key SET TO closes a set: it adds one set to the winner, puts the two scores at 0 and goes to the next set. The runs of baseball, softball and cricket stay. The word on the key follows the sport: SET, GAME or INNING. With the Audio Tap, the score also goes out as a data stream.",
+      "controls": [
+        {
+          "name": "+1",
+          "does": "Adds a point to the side of the row. Cricket has also +2, +3, +4 and +6.",
+          "match": [
+            "[data-sp-action=\"score\"]:not([data-sp-value$=\":-1\"])"
+          ]
+        },
+        {
+          "name": "−1",
+          "does": "Takes a point off.",
+          "match": [
+            "[data-sp-action=\"score\"][data-sp-value$=\":-1\"]"
+          ]
+        },
+        {
+          "name": "Set − and +",
+          "does": "Change the number of the set. They do not change the points.",
+          "match": [
+            "[data-sp-action=\"period\"]"
+          ]
+        },
+        {
+          "name": "HORN",
+          "does": "Sounds the horn, for a time-out or a change of ends.",
+          "match": [
+            "[data-sp-action=\"horn\"]"
+          ]
+        },
+        {
+          "name": "SERVE ◀▶",
+          "does": "Gives the serve to the other side. The board marks it.",
+          "match": [
+            "[data-sp-action=\"serve\"]"
+          ]
+        },
+        {
+          "name": "SET TO",
+          "does": "Two keys, one for each side. The set goes to that side, the points go to 0 and the next set starts. With INNING TO or INNINGS TO the runs stay.",
+          "match": [
+            "[data-sp-action=\"set-won\"]"
+          ]
+        },
+        {
+          "name": "FAULT, LET, OUT, CHALLENGE",
+          "does": "Write the call of the umpire in the event log. They change no points.",
+          "match": [
+            "[data-sp-action=\"call\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "keep the score of a volleyball set",
+          "steps": [
+            "Push SERVE ◀▶ until the board marks the team that serves first.",
+            "Push +1 for the team that wins the rally.",
+            "Push SERVE ◀▶ when the other team gets the serve.",
+            "Push SET TO for the winner at the end of the set."
+          ],
+          "result": "The board shows the sets won, two scores of 0 and the next set."
+        },
+        {
+          "title": "keep a tennis game",
+          "steps": [
+            "Push +1 for each point, and say 15, 30, 40 as the umpire does.",
+            "Write the games on your own sheet.",
+            "Push SET TO for the player who wins the set.",
+            "Push SERVE ◀▶ after each game."
+          ],
+          "result": "The board shows the sets and who serves."
+        },
+        {
+          "title": "keep the runs of a baseball game",
+          "steps": [
+            "Push +1 for the team at bat for each run.",
+            "Push BALL, STRIKE and OUT+1 on the S758 to write them in the log.",
+            "Push INNING TO for the team that won the inning.",
+            "Push + in the INNING row in its place when no team won it."
+          ],
+          "result": "The runs of the two teams stay, and the board shows the next inning."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The count of sets or innings is right, but the number of the next one is not.",
+          "cause": "SET TO or INNING TO also goes to the next one, and + was pushed after it.",
+          "remedy": "Push − in the row of the set or the inning."
+        },
+        {
+          "sign": "The set went to the wrong side.",
+          "cause": "The other SET TO key was pushed. No key takes a set off.",
+          "remedy": "Correct the points and the set number. Tell the graphics operator the correct count of sets."
+        },
+        {
+          "sign": "The serve is with the wrong side.",
+          "cause": "A point does not move the serve.",
+          "remedy": "Push SERVE ◀▶ each time that the umpire gives it to the other side."
+        }
+      ],
+      "notes": [
+        "The Control Room of the crew has the same model number, but it is another module."
+      ]
+    },
+    {
+      "model": "S754",
+      "name": "Bout Desk",
+      "purpose": "The S754 is the desk at the ringside or the mat: boxing, judo, karate, taekwondo, wrestling and fencing. The operator runs the round clock, gives points to a corner and counts the warnings.",
+      "works": "Each sport has its own rounds and points. Boxing has 12 rounds of 3:00. Judo has one bout of 4:00, with +1 and +10. Taekwondo has rounds of 2:00, with +1 to +5. Wrestling has two periods, with +1, +2, +4 and +5. REST 60 uses the round clock for the pause. With the Audio Tap, the score also goes out as a data stream.",
+      "controls": [
+        {
+          "name": "START",
+          "does": "Runs the round. It shows STOP while the clock runs.",
+          "match": [
+            "[data-sp-action=\"clock\"]"
+          ]
+        },
+        {
+          "name": "RESET",
+          "does": "Stops the clock and gives it the full round. PGM LOCK guards it.",
+          "match": [
+            "[data-sp-action=\"clock-reset\"]"
+          ]
+        },
+        {
+          "name": "Time box and SET",
+          "does": "Put a typed time on the clock and stop it.",
+          "match": [
+            "[data-sp-input=\"clock-set\"], [data-sp-action=\"clock-set\"]"
+          ]
+        },
+        {
+          "name": "+1, +2 …",
+          "does": "Give points to the corner of the row.",
+          "match": [
+            "[data-sp-action=\"score\"]:not([data-sp-value$=\":-1\"])"
+          ]
+        },
+        {
+          "name": "−1",
+          "does": "Takes one point off that corner.",
+          "match": [
+            "[data-sp-action=\"score\"][data-sp-value$=\":-1\"]"
+          ]
+        },
+        {
+          "name": "Round − and +",
+          "does": "Change the round. + also gives the full time on the clock.",
+          "match": [
+            "[data-sp-action=\"period\"]"
+          ]
+        },
+        {
+          "name": "HORN",
+          "does": "Sounds the end of the round.",
+          "match": [
+            "[data-sp-action=\"horn\"]"
+          ]
+        },
+        {
+          "name": "WARN",
+          "does": "Two keys, one for each corner. Each push adds one warning. It gives no points to the other corner.",
+          "match": [
+            "[data-sp-action=\"warning\"]"
+          ]
+        },
+        {
+          "name": "INJURY 1:30 and BLOOD 5:00",
+          "does": "Write a medical stop in the event log. They do not stop the round, and no screen shows their time.",
+          "match": [
+            "[data-sp-action=\"medical\"]"
+          ]
+        },
+        {
+          "name": "REST 60",
+          "does": "Stops the round and puts 1:00 on the clock for the pause.",
+          "match": [
+            "[data-sp-action=\"rest\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "run a boxing round",
+          "steps": [
+            "Push START at the bell.",
+            "Push WARN for the corner when the referee gives a warning.",
+            "Push HORN when the clock is at 0:00.",
+            "Push REST 60, then START.",
+            "Push + before the next round."
+          ],
+          "result": "The board shows the next round and 3:00."
+        },
+        {
+          "title": "give points in judo",
+          "steps": [
+            "Push STOP when the referee calls matte.",
+            "Push +10 for ippon or +1 for waza-ari, in the row WHITE or BLUE.",
+            "Push WARN for a shido.",
+            "Push START when the bout goes on."
+          ],
+          "result": "The board shows the score and the warnings of the two judoka."
+        },
+        {
+          "title": "stop a bout for an injury",
+          "steps": [
+            "Push STOP.",
+            "Push INJURY 1:30.",
+            "Take the time with a stopwatch.",
+            "Push START when the referee lets the bout go on."
+          ],
+          "result": "The round goes on from the time where it stopped. The log has the medical stop."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "A key shakes and does nothing.",
+          "cause": "PGM LOCK on the S750 is on, and the key shows LOCK.",
+          "remedy": "Push PGM LOCK on the S750 to OFF, push the key, then lock again."
+        },
+        {
+          "sign": "The round goes on during an injury.",
+          "cause": "INJURY and BLOOD do not stop the round clock.",
+          "remedy": "Push STOP first."
+        },
+        {
+          "sign": "The log says END OF ROUND after the pause.",
+          "cause": "The pause uses the round clock.",
+          "remedy": "Push + for the next round. The clock then has the full time."
+        }
+      ],
+      "notes": [
+        "The Replay Room of the crew has the same model number, but it is another module."
+      ]
+    },
+    {
+      "model": "S755",
+      "name": "Timing Gate",
+      "purpose": "The S755 is the desk of the timekeeper and of race control: athletics, swimming, rowing, cycling, skiing, bobsleigh and motorsport. It takes the race time to the thousandth of a second, the laps, the time penalties and the flags.",
+      "works": "There is one race clock. LAP / SPLIT writes the time of that moment and the board shows the last three. The desk does not hear a gate or a transponder: a person pushes each key. A lap goes to the entrant that you picked on the S760 when COLLECTION is on. Each flag changes the colour of the board and goes into the log.",
+      "controls": [
+        {
+          "name": "START",
+          "does": "Runs the race clock. It shows STOP while the clock runs.",
+          "match": [
+            "[data-sp-action=\"clock\"]"
+          ]
+        },
+        {
+          "name": "RESET",
+          "does": "Stops the clock and sets it back. It does not take the laps off. PGM LOCK guards it.",
+          "match": [
+            "[data-sp-action=\"clock-reset\"]"
+          ]
+        },
+        {
+          "name": "Time box and SET",
+          "does": "Put a typed time on the clock and stop it.",
+          "match": [
+            "[data-sp-input=\"clock-set\"], [data-sp-action=\"clock-set\"]"
+          ]
+        },
+        {
+          "name": "ARM GATE",
+          "does": "Marks that the start is ready. The key then shows GATE ARMED. It does not start the clock.",
+          "match": [
+            "[data-sp-action=\"arm\"]"
+          ]
+        },
+        {
+          "name": "LAP / SPLIT",
+          "does": "Takes the time now. When the clock stands still, it also starts it.",
+          "match": [
+            "[data-sp-action=\"lap\"]"
+          ]
+        },
+        {
+          "name": "FALSE START",
+          "does": "Writes a false start in the log. It does not stop the clock.",
+          "match": [
+            "[data-sp-action=\"false-start\"]"
+          ]
+        },
+        {
+          "name": "+2 s, +5 s, +10 s",
+          "does": "Add a time penalty. The board shows the sum. The race time does not change.",
+          "match": [
+            "[data-sp-action=\"time-penalty\"]"
+          ]
+        },
+        {
+          "name": "GREEN, YELLOW, SAFETY CAR, RED, CHEQUERED",
+          "does": "Show the flag of race control on the board. The lit key is the flag now. PGM LOCK guards RED.",
+          "match": [
+            "[data-sp-action=\"flag\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "time a swimming race",
+          "steps": [
+            "Push ARM GATE when the swimmers are on the blocks.",
+            "Push START at the start signal.",
+            "Push LAP / SPLIT when the first swimmer touches the wall.",
+            "Push STOP at the last touch.",
+            "Read the times on the board."
+          ],
+          "result": "The board shows the race time and the last three splits."
+        },
+        {
+          "title": "run race control for a car race",
+          "steps": [
+            "Push GREEN, then START at the start.",
+            "Push PICK for the leader on the S760.",
+            "Push LAP / SPLIT each time that the leader crosses the line.",
+            "Push YELLOW or SAFETY CAR when race control says so.",
+            "Push CHEQUERED for the last lap."
+          ],
+          "result": "The board has the colour of the flag and counts the laps."
+        },
+        {
+          "title": "stop a race with the red flag",
+          "steps": [
+            "Push PGM LOCK on the S750 until it shows OFF.",
+            "Push RED.",
+            "Push STOP.",
+            "Push PGM LOCK again."
+          ],
+          "result": "The board is red, and the race time stands still."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "A key shakes and does nothing.",
+          "cause": "PGM LOCK on the S750 is on, and the key shows LOCK.",
+          "remedy": "Push PGM LOCK on the S750 to OFF, push the key, then lock again."
+        },
+        {
+          "sign": "The first lap is almost 0.",
+          "cause": "LAP / SPLIT was the first key and it started the clock.",
+          "remedy": "Push START at the start, and LAP / SPLIT only at the line."
+        },
+        {
+          "sign": "Old laps are still on the board after RESET.",
+          "cause": "RESET changes only the clock.",
+          "remedy": "Push RST 0 on the S758, with PGM LOCK off. It takes the laps and the penalty off."
+        },
+        {
+          "sign": "Nothing starts when a car goes through the gate.",
+          "cause": "No gate is connected to this desk.",
+          "remedy": "Push START by hand."
+        }
+      ],
+      "notes": [
+        "The Acquisitions Room of the crew has the same model number, but it is another module."
+      ]
+    },
+    {
+      "model": "S756",
+      "name": "Judges",
+      "purpose": "The S756 takes the marks of five judges and makes the result: diving, gymnastics, figure skating, ski jumping, surfing and drifting. The three lights are for weightlifting, where the judges say good lift or no lift.",
+      "works": "The desk drops the highest and the lowest mark. It takes the average of the other three and multiplies it by the difficulty DD. The key COMMIT shows that result. A push gives it to the athlete that you picked on the S760. COLLECTION on the S750 must be on to add it to the person and to the log. The marks stay in the boxes until you type new ones.",
+      "controls": [
+        {
+          "name": "START, RESET, time box and SET",
+          "where": "Only in a sport with a routine clock, such as figure skating 4:00",
+          "does": "Run and set the clock of the routine.",
+          "match": [
+            "[data-sp-action=\"clock\"], [data-sp-action=\"clock-reset\"], [data-sp-input=\"clock-set\"], [data-sp-action=\"clock-set\"]"
+          ]
+        },
+        {
+          "name": "J1 to J5",
+          "does": "Take the marks, from 0 to 10 in steps of 0.1. They start at 0.",
+          "match": [
+            "[data-sp-input^=\"judge-\"]"
+          ]
+        },
+        {
+          "name": "DD",
+          "does": "Takes the difficulty, from 0.1 to 9. It starts at 1.0.",
+          "match": [
+            "[data-sp-input=\"difficulty\"]"
+          ]
+        },
+        {
+          "name": "COMMIT",
+          "does": "Shows the result and gives it to the picked athlete. A best result so far is a new leader in the log.",
+          "match": [
+            "[data-sp-action=\"commit\"]"
+          ]
+        },
+        {
+          "name": "J1 to J3 WHITE or RED",
+          "does": "The lights of three judges. A push changes the colour: WHITE is good, RED is no.",
+          "match": [
+            "[data-sp-action=\"light\"]"
+          ]
+        },
+        {
+          "name": "Routine − and +",
+          "does": "Change the number of the routine, the dive or the run. + also resets a clock.",
+          "match": [
+            "[data-sp-action=\"period\"]"
+          ]
+        },
+        {
+          "name": "HORN",
+          "does": "Sounds the horn.",
+          "match": [
+            "[data-sp-action=\"horn\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "score a dive",
+          "steps": [
+            "Type the difficulty of the dive in DD.",
+            "Push PICK for the diver on the S760.",
+            "Type the five marks when the judges show them.",
+            "Read FINAL on the board and compare it with the referee.",
+            "Push COMMIT."
+          ],
+          "result": "The diver has the result. The two marks that do not count are dim on the board."
+        },
+        {
+          "title": "show the decision for a lift",
+          "steps": [
+            "Watch the lights of the three judges.",
+            "Push J1, J2 and J3 until each shows the correct colour.",
+            "Read the three lamps on the board."
+          ],
+          "result": "Two or three white lights are a good lift. The log says GOOD LIFT or NO LIFT."
+        },
+        {
+          "title": "go to the next athlete",
+          "steps": [
+            "Push PICK for the next athlete. The first one goes off.",
+            "Type the new DD.",
+            "Push + when all athletes finished this round."
+          ],
+          "result": "The next result goes to the correct person."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "A key shakes and does nothing.",
+          "cause": "PGM LOCK on the S750 is on, and the key shows LOCK.",
+          "remedy": "Push PGM LOCK on the S750 to OFF, push the key, then lock again."
+        },
+        {
+          "sign": "COMMIT does not add to the athlete.",
+          "cause": "No athlete was picked, or COLLECTION is off.",
+          "remedy": "Push COLLECTION on the S750 to ON, push PICK, then COMMIT again."
+        },
+        {
+          "sign": "The result has marks of the athlete before.",
+          "cause": "The boxes keep the old marks.",
+          "remedy": "Type all five marks before you push COMMIT."
+        },
+        {
+          "sign": "An athlete has a result two times.",
+          "cause": "COMMIT was pushed two times, and each push adds.",
+          "remedy": "Push COMMIT one time only. Correct the total in your own list."
+        }
+      ],
+      "notes": [
+        "The Cinema Monitor has the same model number, but it is another module."
+      ]
+    },
+    {
+      "model": "S757",
+      "name": "End Card",
+      "purpose": "The S757 keeps the card of sports that have ends, hoops or holes: curling, golf, archery, croquet and roque. In curling it also shows who has the hammer, the last stone of the end.",
+      "works": "In curling, one push gives the points of the end to one side. The other side gets 0, the hammer goes to the side that did not score, and the card goes to the next end. In golf, the keys write the strokes of the picked golfer on this hole, counted from par. The card does not go to the next hole by itself. The clock is 38:00 for curling and 0:40 for golf.",
+      "controls": [
+        {
+          "name": "HAMMER ◀▶",
+          "where": "Not in golf, in the first row",
+          "does": "Gives the hammer to the other side.",
+          "match": [
+            "[data-sp-action=\"hammer\"]"
+          ]
+        },
+        {
+          "name": "BLANK END",
+          "where": "Not in golf, in the first row",
+          "does": "Writes 0 for the two sides and goes to the next end. The hammer stays.",
+          "match": [
+            "[data-sp-action=\"blank-end\"]"
+          ]
+        },
+        {
+          "name": "UNDO END",
+          "where": "Not in golf, in the first row",
+          "does": "Takes the last end written off the card with its points, also the extra end. The hammer does not go back. PGM LOCK guards it.",
+          "match": [
+            "[data-sp-action=\"end-undo\"]"
+          ]
+        },
+        {
+          "name": "+1 to +8",
+          "where": "Not in golf, one row for each side",
+          "does": "Give the points of this end to the side of the row. Archery has +10, +9, +8, +7, +6, +5 and +1. Croquet and roque have only +1.",
+          "match": [
+            "[data-sp-action=\"end-score\"]"
+          ]
+        },
+        {
+          "name": "PREV HOLE and NEXT HOLE",
+          "where": "In golf, in the first row",
+          "does": "Change the hole. NEXT HOLE also puts the clock at 0:40.",
+          "match": [
+            "[data-sp-action=\"period\"]"
+          ]
+        },
+        {
+          "name": "EAGLE, BIRDIE, PAR, BOGEY, DOUBLE",
+          "where": "In golf, in the second row",
+          "does": "Write the strokes: two under par, one under, par, one over, two over.",
+          "match": [
+            "[data-sp-action=\"hole\"]"
+          ]
+        },
+        {
+          "name": "START, RESET, time box and SET",
+          "where": "In a sport with a clock, in the last row",
+          "does": "Run and set the clock.",
+          "match": [
+            "[data-sp-action=\"clock\"], [data-sp-action=\"clock-reset\"], [data-sp-input=\"clock-set\"], [data-sp-action=\"clock-set\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "keep the card of a curling game",
+          "steps": [
+            "Push HAMMER ◀▶ until the card shows H beside the correct team.",
+            "Wait until the two skips agree on the points of the end.",
+            "Push the points in the row of the team that scored.",
+            "Push BLANK END when nobody scored."
+          ],
+          "result": "The card shows the end, the total and the new hammer."
+        },
+        {
+          "title": "correct a curling end",
+          "steps": [
+            "Push PGM LOCK on the S750 until it shows OFF.",
+            "Push UNDO END.",
+            "Push the correct points.",
+            "Read the hammer and correct it with HAMMER ◀▶.",
+            "Push PGM LOCK again."
+          ],
+          "result": "The end has the correct points and the total is right."
+        },
+        {
+          "title": "keep a golf group",
+          "steps": [
+            "Push PICK for the golfer on the S760.",
+            "Push BIRDIE, PAR or BOGEY when the ball is in the hole.",
+            "Do this for each golfer of the group.",
+            "Push NEXT HOLE."
+          ],
+          "result": "The card has the strokes of the hole and TO PAR for each golfer."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "A key shakes and does nothing.",
+          "cause": "PGM LOCK on the S750 is on, and the key shows LOCK.",
+          "remedy": "Push PGM LOCK on the S750 to OFF, push the key, then lock again."
+        },
+        {
+          "sign": "The strokes went to the first golfer.",
+          "cause": "Nobody was picked. Then the desk takes the first golfer.",
+          "remedy": "Go to the hole, pick the correct golfer and push the key again."
+        },
+        {
+          "sign": "The result is three over par, but there is no key for it.",
+          "cause": "The keys go from two under to two over par.",
+          "remedy": "Write DOUBLE and keep the correct score on your own card."
+        }
+      ],
+      "notes": [
+        "The last column of the curling card, EE, is the extra end.",
+        "The Productions module of the crew has the same model number, but it is another module."
+      ]
+    },
+    {
+      "model": "S758",
+      "name": "8-Key Bank",
+      "purpose": "The S758 gives each sport its own eight keys, with the words that its officials use. Use it to write calls in the event log, and for the few keys that the desk does not have, such as CLR and RST.",
+      "works": "Some keys do the work of the desk: points, period, shot clock, possession, serve, laps and horn. All other keys only write their name in the log and can start a trigger of the S770. The log keeps them when COLLECTION on the S750 is on. A key with LOCK is refused while PGM LOCK is on.",
+      "controls": [
+        {
+          "name": "Eight keys",
+          "does": "The keys of this sport. Each push goes to the log and to the triggers.",
+          "match": [
+            ".sp-bank button"
+          ]
+        },
+        {
+          "name": "LOCK keys",
+          "where": "In most sports; basketball and the talk shows have none",
+          "does": "The keys that cannot be undone, such as CLR PEN, RST 0 and RED FLAG.",
+          "match": [
+            ".sp-bank .sp-guarded"
+          ]
+        },
+        {
+          "name": "Point keys",
+          "where": "In sports that have them, such as handball, badminton and fencing",
+          "does": "GOAL H, GOAL V, PT H+1, PT A+1, HIT L and HIT R give one point to that side.",
+          "match": [
+            "[data-sp-action=\"bank\"][data-sp-value^=\"GOAL H\"], [data-sp-action=\"bank\"][data-sp-value^=\"GOAL V\"], [data-sp-action=\"bank\"][data-sp-value^=\"PT H\"], [data-sp-action=\"bank\"][data-sp-value^=\"PT A\"], [data-sp-action=\"bank\"][data-sp-value^=\"HIT \"]"
+          ]
+        },
+        {
+          "name": "ROCK H and ROCK A",
+          "where": "In curling",
+          "does": "Write a stone of that side in the log. They give no points: the points of an end are on the S757.",
+          "match": [
+            "[data-sp-action=\"bank\"][data-sp-value^=\"ROCK\"]"
+          ]
+        },
+        {
+          "name": "Period keys",
+          "where": "In sports that have them",
+          "does": "PER +1, SET +1, GAME +1, RND +1, QTR +1, HALF +1 and END +1 go to the next one. Only HALF +1 of soccer also sets the clock, to 45:00.",
+          "match": [
+            "[data-sp-action=\"bank\"][data-sp-value=\"PER +1\"], [data-sp-action=\"bank\"][data-sp-value=\"SET +1\"], [data-sp-action=\"bank\"][data-sp-value=\"GAME +1\"], [data-sp-action=\"bank\"][data-sp-value=\"RND +1\"], [data-sp-action=\"bank\"][data-sp-value=\"QTR +1\"], [data-sp-action=\"bank\"][data-sp-value=\"HALF +1\"], [data-sp-action=\"bank\"][data-sp-value=\"END +1\"]"
+          ]
+        },
+        {
+          "name": "SHOT keys",
+          "where": "In basketball, water polo, lacrosse and three by three",
+          "does": "SHOT 24, SHOT 14, SHOT 30, SHOT 20 and SHOT 12 set the shot clock.",
+          "match": [
+            "[data-sp-action=\"bank\"][data-sp-value^=\"SHOT 1\"], [data-sp-action=\"bank\"][data-sp-value^=\"SHOT 2\"], [data-sp-action=\"bank\"][data-sp-value^=\"SHOT 3\"]"
+          ]
+        },
+        {
+          "name": "LAP keys",
+          "where": "In races",
+          "does": "Each key with LAP in its name writes a lap at the time now.",
+          "match": [
+            "[data-sp-action=\"bank\"][data-sp-value*=\"LAP\"]"
+          ]
+        },
+        {
+          "name": "CLR and RST keys",
+          "where": "In most sports, with LOCK",
+          "does": "Put the clock back to its start and take the laps and the time penalty off. The scores stay, but CLR SCORES of a quiz sets the points to 0. CLR PEN takes all penalties off.",
+          "match": [
+            "[data-sp-action=\"bank\"][data-sp-value^=\"CLR\"], [data-sp-action=\"bank\"][data-sp-value^=\"RST\"]"
+          ]
+        },
+        {
+          "name": "HORN and BELL",
+          "where": "In hockey, surfing, track cycling, equestrian and polo",
+          "does": "Sound the horn for 0.6 seconds.",
+          "match": [
+            "[data-sp-action=\"bank\"][data-sp-value=\"HORN\"], [data-sp-action=\"bank\"][data-sp-value=\"BELL\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "log the shots of a hockey game",
+          "steps": [
+            "Push COLLECTION on the S750 to ON.",
+            "Push PICK for the player who shoots.",
+            "Push SHOTS.",
+            "Read the event log on the S750."
+          ],
+          "result": "The log has a line SHOTS with the time and the clock."
+        },
+        {
+          "title": "clear a race for the next heat",
+          "steps": [
+            "Push STOP on the desk.",
+            "Push PGM LOCK on the S750 until it shows OFF.",
+            "Push RST 0.",
+            "Push PGM LOCK again."
+          ],
+          "result": "The clock is at its start, and the laps and the penalty are gone."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "A key shakes and does nothing.",
+          "cause": "PGM LOCK on the S750 is on, and the key shows LOCK.",
+          "remedy": "Push PGM LOCK on the S750 to OFF, push the key, then lock again."
+        },
+        {
+          "sign": "PEN H or PEN V in hockey does not start a penalty.",
+          "cause": "These two keys only write in the log.",
+          "remedy": "Pick the player and push the time on the penalties module."
+        },
+        {
+          "sign": "GOAL OFF does not take a goal off.",
+          "cause": "The key only writes in the log.",
+          "remedy": "Push −1 on the S752."
+        },
+        {
+          "sign": "The key leaves no line in the log.",
+          "cause": "COLLECTION is off.",
+          "remedy": "Push COLLECTION on the S750."
+        }
+      ]
+    },
+    {
+      "model": "S760",
+      "name": "Team Sheet",
+      "purpose": "The S760 is the list of people in the game: players, contestants, guests and officials. Fill it in before the game. The scores, the penalties and the graphics take the names from here.",
+      "works": "The list has the form of the sport. Hockey has 20 players a side with ON ICE, BENCH and BOX. A race has one list with the team or the country. PICK marks one person, and the next score or penalty is for that person. Each person has the number of a microphone channel. The S761 makes one strip for each person who is not out. The list is kept in this browser.",
+      "controls": [
+        {
+          "name": "Side name",
+          "does": "The name of the team, 20 characters at most. The board shows it.",
+          "match": [
+            "[data-sp-input^=\"side:\"]"
+          ]
+        },
+        {
+          "name": "PICK",
+          "does": "Marks the person for the next score or penalty. A second push takes the mark off.",
+          "match": [
+            "[data-sp-action=\"pick\"]"
+          ]
+        },
+        {
+          "name": "Number",
+          "does": "The number on the shirt, three digits at most.",
+          "match": [
+            "[data-sp-input^=\"number:\"]"
+          ]
+        },
+        {
+          "name": "NAME",
+          "does": "The name, 24 characters at most. It changes to capitals.",
+          "match": [
+            "[data-sp-input^=\"name:\"]"
+          ]
+        },
+        {
+          "name": "TEAM / COUNTRY",
+          "where": "Only in a list with no two teams, such as a race or a quiz",
+          "does": "The team, the country or the organization.",
+          "match": [
+            "[data-sp-input^=\"organization:\"]"
+          ]
+        },
+        {
+          "name": "Role",
+          "does": "A list with the roles of the sport, such as PLAYER, GOALIE, CAPTAIN and COACH.",
+          "match": [
+            "[data-sp-input^=\"role:\"]"
+          ]
+        },
+        {
+          "name": "Place",
+          "does": "Shows where the person is. Each push goes to the next one: in play, waiting, out.",
+          "match": [
+            "[data-sp-action=\"place\"]"
+          ]
+        },
+        {
+          "name": "MIC",
+          "does": "The microphone channel of the person in this event.",
+          "match": [
+            ".sp-microphone"
+          ]
+        },
+        {
+          "name": "+ PERSON",
+          "does": "Adds a person to the side, with the next microphone channel.",
+          "match": [
+            "[data-sp-action=\"add-person\"]"
+          ]
+        },
+        {
+          "name": "OFFICIALS",
+          "does": "The referees, judges or producers. They have a name and a microphone, but no place.",
+          "match": [
+            ".sp-officials"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "fill in the sheet of a team",
+          "steps": [
+            "Type the name of the team at the top.",
+            "Type the number and the name of each player.",
+            "Pick GOALIE, CAPTAIN or COACH where it is necessary.",
+            "Check that the six players who start show ON ICE.",
+            "Do the same for the other side and for the referees."
+          ],
+          "result": "The board has the team names. The strips have the players."
+        },
+        {
+          "title": "change a player during the game",
+          "steps": [
+            "Push the place of the player who leaves until it shows BENCH.",
+            "Push the place of the player who comes in until it shows ON ICE."
+          ],
+          "result": "The strips show the new place of each player."
+        },
+        {
+          "title": "give a goal to a player",
+          "steps": [
+            "Push PICK for the scorer.",
+            "Push +1 on the desk, in the row of the same team."
+          ],
+          "result": "The goal is on the board, and on the player when COLLECTION is on. The mark goes off."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "A goal is on the board, but not on the player.",
+          "cause": "The player is on the other side, or COLLECTION is off.",
+          "remedy": "Pick the player of the team that scored. Push COLLECTION on the S750 to ON."
+        },
+        {
+          "sign": "A player has no strip on the S761.",
+          "cause": "The place of the player is the last one, out.",
+          "remedy": "Push the place until it shows waiting or in play."
+        },
+        {
+          "sign": "There is no key to remove a person.",
+          "cause": "The sheet only adds people.",
+          "remedy": "Push the place to out and empty the name."
+        }
+      ],
+      "notes": [
+        "The microphone number is a plan for the audio desk. This module does not open a channel."
+      ]
+    },
+    {
+      "model": "S761",
+      "name": "Player Strips",
+      "purpose": "The S761 has one strip for each person of the game, as on a mixing desk: microphone number, tape with the name, and score. Use it to score with one push when you know the player.",
+      "works": "The strips come from the S760. A person with the last place, out, has no strip, except while the person has a penalty. The key with the name of the first tally gives the first score of the sport to that player and the team. In hockey this is one goal. The score line on the strip builds up only while COLLECTION on the S750 is on.",
+      "controls": [
+        {
+          "name": "MIC",
+          "does": "The microphone channel of the person.",
+          "match": [
+            ".sp-strip-channel"
+          ]
+        },
+        {
+          "name": "Tape",
+          "does": "The number and the name from the S760.",
+          "match": [
+            ".sp-strip .sp-tape"
+          ]
+        },
+        {
+          "name": "Score line",
+          "does": "The tallies of the person with the first letters of each, such as G 2 A 1. A dash shows that there are none.",
+          "match": [
+            ".sp-scribble"
+          ]
+        },
+        {
+          "name": "Place",
+          "does": "Where the person is, such as ON ICE, BENCH or BOX. Officials show their role.",
+          "match": [
+            ".sp-strip-place"
+          ]
+        },
+        {
+          "name": "Score key",
+          "does": "Has the name of the first tally, such as GOALS or POINTS. A push scores for this player.",
+          "match": [
+            "[data-sp-action=\"person-score\"]"
+          ]
+        },
+        {
+          "name": "PICK",
+          "does": "Marks the person for the next key on a desk, such as +3 or a penalty.",
+          "match": [
+            ".sp-strip [data-sp-action=\"pick\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "score with one push",
+          "steps": [
+            "Push COLLECTION on the S750 to ON before the game.",
+            "Find the strip of the scorer.",
+            "Push the score key.",
+            "Read the board."
+          ],
+          "result": "The team has the point and the strip shows it."
+        },
+        {
+          "title": "give a penalty to a player",
+          "steps": [
+            "Push PICK on the strip.",
+            "Push the time on the penalties module, in the column of the same team.",
+            "Look at the strip: it shows BOX in hockey."
+          ],
+          "result": "The penalty has the number of the player and runs with the clock."
+        },
+        {
+          "title": "give three points in basketball",
+          "steps": [
+            "Push PICK on the strip of the shooter.",
+            "Push +3 on the S752 in the row of the team."
+          ],
+          "result": "The strip adds three to POINTS."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The score line shows a dash after a goal.",
+          "cause": "COLLECTION is off. The board counts, but the person does not.",
+          "remedy": "Push COLLECTION on the S750 to ON. Goals from before do not come back."
+        },
+        {
+          "sign": "The strip shows PLAYER 7 and no name.",
+          "cause": "The name is empty on the S760.",
+          "remedy": "Type the name there."
+        },
+        {
+          "sign": "A push on the score key was wrong.",
+          "cause": "The point is for the team and for the player.",
+          "remedy": "Push −1 on the desk. The strip keeps its count."
+        }
+      ],
+      "notes": [
+        "The strips do not change the level of a microphone. The faders are in the console."
+      ]
+    },
+    {
+      "model": "S770",
+      "name": "Triggers",
+      "purpose": "The S770 connects an event of the game, such as a goal, to a graphic. Prepare a line for each event before the game, and arm the ones that you want.",
+      "works": "Each line has an event, an OBS (Open Broadcaster Software) scene, a graphic, a time and a state. When the event comes and the state is ARMED, the line fires: FIRED counts up and the S771 shows the graphic. In this version nothing sends the scene to OBS. The scene is a note for the operator who switches.",
+      "controls": [
+        {
+          "name": "PROPOSE",
+          "does": "Fills in a scene, a graphic and a time for each event of the sport. It sets each line to PROPOSED. Armed lines stay as they are.",
+          "match": [
+            "[data-sp-action=\"propose\"]"
+          ]
+        },
+        {
+          "name": "ARM PROPOSED",
+          "does": "Arms all lines that show PROPOSED.",
+          "match": [
+            "[data-sp-action=\"arm-all\"]"
+          ]
+        },
+        {
+          "name": "Collection line",
+          "does": "Says if PROPOSE also uses the events in the log.",
+          "match": [
+            ".sp-triggers-mod .sp-row .sp-small"
+          ]
+        },
+        {
+          "name": "EVENT",
+          "does": "The event of the game, such as GOAL, PENALTY or PERIOD-END.",
+          "match": [
+            ".sp-trigger-kind"
+          ]
+        },
+        {
+          "name": "OBS SCENE",
+          "does": "The name of the scene for this event.",
+          "match": [
+            "[data-sp-input^=\"scene:\"]"
+          ]
+        },
+        {
+          "name": "GRAPHIC",
+          "does": "The words above the name on the S771.",
+          "match": [
+            "[data-sp-input^=\"graphic:\"]"
+          ]
+        },
+        {
+          "name": "SECONDS",
+          "does": "How long the graphic is valid, from 0 to 120. It starts at 8.",
+          "match": [
+            "[data-sp-input^=\"seconds:\"]"
+          ]
+        },
+        {
+          "name": "STATE",
+          "does": "Each push goes to the next state: OFF, PROPOSED, ARMED. Only ARMED fires.",
+          "match": [
+            "[data-sp-action=\"trigger-state\"]"
+          ]
+        },
+        {
+          "name": "FIRED",
+          "does": "Counts how many times the line fired.",
+          "match": [
+            ".sp-fired"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "prepare a graphic for a goal",
+          "steps": [
+            "Push PROPOSE.",
+            "Find the line GOAL.",
+            "Type GOAL in GRAPHIC and 8 in SECONDS.",
+            "Push STATE until it shows ARMED."
+          ],
+          "result": "The next goal adds one to FIRED and shows the graphic on the S771."
+        },
+        {
+          "title": "test the lines before the game",
+          "steps": [
+            "Push ARM PROPOSED.",
+            "Push +1 on the desk, then −1.",
+            "Read FIRED on the line of the score.",
+            "Read the graphic on the S771."
+          ],
+          "result": "FIRED shows 1 and the picture has the lower third."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The event comes, but FIRED does not count.",
+          "cause": "The state is OFF or PROPOSED.",
+          "remedy": "Push STATE until it shows ARMED."
+        },
+        {
+          "sign": "OBS stays on the same scene.",
+          "cause": "No program sends the scene to OBS in this version.",
+          "remedy": "Switch the scene by hand in OBS when FIRED counts."
+        },
+        {
+          "sign": "A line such as POWER-PLAY never fires.",
+          "cause": "No key of the desk makes that event.",
+          "remedy": "Leave it OFF and switch by hand."
+        }
+      ],
+      "notes": [
+        "COLLECTION does not have to be on to fire a line. It only gives PROPOSE more events."
+      ]
+    },
+    {
+      "model": "S771",
+      "name": "Video Writer",
+      "purpose": "The S771 shows the graphic of the game: a small score line, and a lower third when a trigger fires. Use it to see the words and the names before you make them in your graphics program.",
+      "works": "The score line comes from the game: the two sides with their scores, and the clock or the period. A quiz shows the points of each podium. The lower third comes from the last line that fired on the S770. The face names a video flow, MXL (Media eXchange Layer), 1920 × 1080. In this version the picture is a preview: the Audio Tap does not write the flow.",
+      "controls": [
+        {
+          "name": "Score line",
+          "does": "Shows the names, the scores and the clock.",
+          "match": [
+            ".sp-bug"
+          ]
+        },
+        {
+          "name": "Lower third",
+          "where": "Only after a trigger fired, in the lower part of the picture",
+          "does": "Shows the words of the trigger and the person of the event.",
+          "match": [
+            ".sp-lower-third"
+          ]
+        },
+        {
+          "name": "FLOW",
+          "does": "The name that the flow will have: the venue and the sport.",
+          "match": [
+            ".sp-video > .sp-small"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "check the name of a scorer",
+          "steps": [
+            "Arm the line GOAL on the S770.",
+            "Push PICK for a player on the S760.",
+            "Push +1 on the S752 for the same team.",
+            "Read the lower third."
+          ],
+          "result": "The picture shows the graphic and the number and name of the player."
+        },
+        {
+          "title": "get the score into OBS today",
+          "steps": [
+            "Start the Ward-Beck Audio Tap and keep this page open.",
+            "Add the source Ward-Beck Score in OBS (Open Broadcaster Software).",
+            "Pick this game in the list of the source."
+          ],
+          "result": "OBS shows the clock, the period and the scores."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The flow is not in the list of OBS.",
+          "cause": "The Audio Tap does not write this flow yet.",
+          "remedy": "Use the source Ward-Beck Score."
+        },
+        {
+          "sign": "There is no lower third.",
+          "cause": "No armed line fired, or its time is over.",
+          "remedy": "Arm the line on the S770 and make the event again."
+        },
+        {
+          "sign": "The clock in the picture stands still.",
+          "cause": "The picture draws again when a key changes the game, not each second.",
+          "remedy": "Read the running clock on the S763."
+        }
+      ]
+    },
+    {
+      "model": "S772",
+      "name": "Show Desk",
+      "purpose": "The S772 is the desk of the floor director or the producer for a show with no score: talk show, call-in show, interview, entertainment show and comedy show. It times the segments and counts them.",
+      "works": "The clock counts down the segment: 8:00 for most shows, 12:00 for INTERVIEW and 5:00 for COMEDY SHOW. The count is a SEGMENT, a PART or a SET. The board S763 shows the clock and the people who are on the set. Those names come from the S760. At 0:00 the clock stops.",
+      "controls": [
+        {
+          "name": "START",
+          "does": "Runs the segment clock. It shows STOP while it runs.",
+          "match": [
+            "[data-sp-action=\"clock\"]"
+          ]
+        },
+        {
+          "name": "RESET",
+          "does": "Stops the clock and gives it the full segment. PGM LOCK guards it.",
+          "match": [
+            "[data-sp-action=\"clock-reset\"]"
+          ]
+        },
+        {
+          "name": "Time box and SET",
+          "does": "Put another length on the clock, for a short or a long segment.",
+          "match": [
+            "[data-sp-input=\"clock-set\"], [data-sp-action=\"clock-set\"]"
+          ]
+        },
+        {
+          "name": "Segment −",
+          "does": "Goes back one segment.",
+          "match": [
+            "[data-sp-action=\"period\"][data-sp-value=\"-1\"]"
+          ]
+        },
+        {
+          "name": "Segment +",
+          "does": "Goes to the next segment, stops the clock and gives it the full length.",
+          "match": [
+            "[data-sp-action=\"period\"][data-sp-value=\"1\"]"
+          ]
+        },
+        {
+          "name": "HORN",
+          "does": "Sounds the horn. Do not use it while a microphone is open on the set.",
+          "match": [
+            "[data-sp-action=\"horn\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "run a talk show with three segments",
+          "steps": [
+            "Type the host and the guests on the S760.",
+            "Push START when the first segment starts.",
+            "Give the floor a sign at 1:00.",
+            "Push + in the break.",
+            "Push START when the show is back."
+          ],
+          "result": "The board shows the segment and the time that is left."
+        },
+        {
+          "title": "bring the next guest on the set",
+          "steps": [
+            "Push the place of the guest on the S760 until it shows ON SET.",
+            "Push the place of the guest who leaves until it shows GONE.",
+            "Push GUEST IN on the S758."
+          ],
+          "result": "The board has the name of the new guest, and the log has the time when COLLECTION is on."
+        },
+        {
+          "title": "give an interview more time",
+          "steps": [
+            "Push STOP.",
+            "Type the new time that is left.",
+            "Push SET, then START."
+          ],
+          "result": "The clock goes on from the new time."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "A key shakes and does nothing.",
+          "cause": "PGM LOCK on the S750 is on, and the key shows LOCK.",
+          "remedy": "Push PGM LOCK on the S750 to OFF, push the key, then lock again."
+        },
+        {
+          "sign": "The board shows NOBODY NAMED ON THE SHEET YET.",
+          "cause": "No person on the S760 has a name and is on the set.",
+          "remedy": "Type a name and set the place to ON SET."
+        },
+        {
+          "sign": "The break starts and the clock has the old time.",
+          "cause": "The segment did not change.",
+          "remedy": "Push + for the next segment."
+        }
+      ]
+    },
+    {
+      "model": "S759",
+      "name": "Quiz Desk",
+      "purpose": "The S759 is the desk of the quiz operator, beside the host. It opens a question, opens the buzzers, shows who was first and gives or takes the points. There are eight podiums.",
+      "works": "A push on a clue column S762 opens a clue and sets the clock. ARM opens the buzzers and starts the clock. The first podium that buzzes stops the clock and closes the buzzers for the others. CORRECT adds the value of the clue and closes it. WRONG takes the value off and locks that podium for this clue. At 0:00 the buzzers close and the buzzer sounds. The points count also when COLLECTION is off.",
+      "controls": [
+        {
+          "name": "Question and ANSWER",
+          "where": "At the top, when a clue is open",
+          "does": "Show the open clue. You can type a new question or answer.",
+          "match": [
+            "[data-sp-input=\"clue-question\"], [data-sp-input=\"clue-answer\"]"
+          ]
+        },
+        {
+          "name": "REVEAL (A)",
+          "does": "Shows the answer on the desk, or hides it.",
+          "match": [
+            "[data-sp-action=\"reveal\"]"
+          ]
+        },
+        {
+          "name": "CORRECT (Y)",
+          "does": "Gives the value to the podium that buzzed and closes the clue.",
+          "match": [
+            "[data-sp-action=\"correct\"]"
+          ]
+        },
+        {
+          "name": "WRONG (N)",
+          "does": "Takes the value off and locks the podium. The others can buzz after the next ARM.",
+          "match": [
+            "[data-sp-action=\"wrong\"]"
+          ]
+        },
+        {
+          "name": "SKIP / CLOSE",
+          "does": "Closes the clue as played, with no points.",
+          "match": [
+            "[data-sp-action=\"skip\"]"
+          ]
+        },
+        {
+          "name": "ARM (SPACE)",
+          "does": "Opens the buzzers and runs the clock. It then shows BUZZERS OPEN, and a second push closes them.",
+          "match": [
+            "[data-sp-action=\"quiz-arm\"]"
+          ]
+        },
+        {
+          "name": "RESET / LOCK (R)",
+          "does": "Closes the buzzers and gives the clock the full round.",
+          "match": [
+            "[data-sp-action=\"quiz-reset\"]"
+          ]
+        },
+        {
+          "name": "BUZZER (B)",
+          "does": "Sounds the buzzer for 0.8 seconds.",
+          "match": [
+            "[data-sp-action=\"buzzer\"]"
+          ]
+        },
+        {
+          "name": "+10 S",
+          "does": "Adds ten seconds to the clock.",
+          "match": [
+            "[data-sp-action=\"bonus\"]"
+          ]
+        },
+        {
+          "name": "PENALTY",
+          "does": "ON: a wrong answer costs its value. OFF: it costs nothing. It starts at ON.",
+          "match": [
+            "[data-sp-action=\"penalty-toggle\"]"
+          ]
+        },
+        {
+          "name": "ROUND",
+          "does": "Seven keys set the length of the clock, from 5 seconds to 2 minutes. GAME SHOW starts at 60 seconds, QUIZ BOWL at 10.",
+          "match": [
+            "[data-sp-action=\"round-length\"]"
+          ]
+        },
+        {
+          "name": "YEL and RED",
+          "does": "The seconds left when the yellow and the red cue lamp come on. GAME SHOW starts at 15 and 5.",
+          "match": [
+            "[data-sp-input=\"cue-yellow\"], [data-sp-input=\"cue-red\"]"
+          ]
+        },
+        {
+          "name": "BUZZ IN 1 to 8",
+          "does": "The buzzers of the podiums. Keys 1 to 8 of the computer keyboard do the same.",
+          "match": [
+            "[data-sp-action=\"buzz\"]"
+          ]
+        },
+        {
+          "name": "CLEAR LOCKOUT",
+          "does": "Lets all podiums buzz again on this clue.",
+          "match": [
+            "[data-sp-action=\"lockout-clear\"]"
+          ]
+        },
+        {
+          "name": "Round − and +",
+          "does": "Change the number of the round. + also sets the clock.",
+          "match": [
+            "[data-sp-action=\"period\"]"
+          ]
+        },
+        {
+          "name": "HORN",
+          "does": "Sounds the horn.",
+          "match": [
+            "[data-sp-action=\"horn\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "play one question",
+          "steps": [
+            "Push a value on an S762.",
+            "Wait until the host has read the question.",
+            "Push ARM.",
+            "Wait for the first buzz and read the name on the board.",
+            "Push CORRECT or WRONG when the host decides."
+          ],
+          "result": "The podium has the points and the value on the S762 is dark."
+        },
+        {
+          "title": "give the others a chance after a wrong answer",
+          "steps": [
+            "Push WRONG.",
+            "Push ARM again.",
+            "Wait for the next buzz.",
+            "Push CORRECT or WRONG."
+          ],
+          "result": "The clock goes on from where it stopped. The first podium stays locked."
+        },
+        {
+          "title": "set the length of the answer time",
+          "steps": [
+            "Push 30 S at ROUND.",
+            "Type 10 in YEL and 5 in RED.",
+            "Push RESET / LOCK."
+          ],
+          "result": "The clock shows 0:30. The lamps change at 10 and at 5 seconds."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "A push on a podium does nothing.",
+          "cause": "The buzzers are closed, another podium was first, or this podium is locked.",
+          "remedy": "Push ARM. Push CLEAR LOCKOUT if the podium must play again."
+        },
+        {
+          "sign": "CORRECT does nothing.",
+          "cause": "Nobody has buzzed.",
+          "remedy": "Push the number of the podium at BUZZ IN first."
+        },
+        {
+          "sign": "The letters of the keyboard do not work.",
+          "cause": "The cursor is in a text box.",
+          "remedy": "Push on an empty part of the page, then use the keyboard."
+        }
+      ],
+      "notes": [
+        "To set all points to 0, push CLR SCORES on the S758, with PGM LOCK off.",
+        "The scores are for the podiums, not for two teams."
+      ]
+    },
+    {
+      "model": "S762",
+      "name": "Clue Column",
+      "purpose": "The S762 is one category of the clue board of a quiz. The board has five of these modules. The operator writes the clues before the show and opens them when a contestant picks a value.",
+      "works": "The five values go up from the top: 100 to 500 in GAME SHOW and 10 to 50 in QUIZ BOWL. A push opens the clue on the S759, frees all podiums and gives the clock the full round. After CORRECT or SKIP the value goes dark. The board starts with sample questions that you can type over on the S759.",
+      "controls": [
+        {
+          "name": "Category",
+          "does": "The name of the category, 18 characters at most.",
+          "match": [
+            ".sp-category"
+          ]
+        },
+        {
+          "name": "Values",
+          "does": "Five keys. A push opens the clue. The open one is lit, and a played one is dark. A push on a dark key plays it again.",
+          "match": [
+            "[data-sp-action=\"clue\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "write the clues before the show",
+          "steps": [
+            "Type the name of the category at the top.",
+            "Push the first value.",
+            "Type the question and the answer on the S759.",
+            "Go on with the next value."
+          ],
+          "result": "The five clues of the column are ready. The keys keep their values."
+        },
+        {
+          "title": "open a clue in the show",
+          "steps": [
+            "Listen to the category and the value of the contestant.",
+            "Push that value.",
+            "Check the question on the S759.",
+            "Push ARM on the S759 when the host has read it."
+          ],
+          "result": "The clue is open and the buzzers are ready."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The value is dark, but nobody played it.",
+          "cause": "SKIP / CLOSE on the S759 closed it as played.",
+          "remedy": "Push the dark key. It opens and has its value again."
+        },
+        {
+          "sign": "The wrong clue is open.",
+          "cause": "Another value was pushed.",
+          "remedy": "Push the correct value. The first one stays as not played."
+        },
+        {
+          "sign": "The name of the category is too long.",
+          "cause": "The box takes 18 characters.",
+          "remedy": "Use a shorter name."
+        }
+      ]
+    }
+  ]
+}
