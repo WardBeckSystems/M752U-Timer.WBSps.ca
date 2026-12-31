@@ -32,6 +32,10 @@
 .sp-key.sp-amber { background: linear-gradient(180deg, #e2b247 0%, #a77a18 100%); color: #1b1407; }
 .sp-key.sp-red { background: linear-gradient(180deg, #7a1d22 0%, #4a0f13 100%); }
 .sp-key.sp-red.sp-lit { box-shadow: 0 0 0 2px var(--sp-red), 0 0 10px rgba(255, 59, 48, 0.6); }
+/* the three state keys of a show: OFF AIR, REHEARSE (amber), ON AIR (red); the one that holds is lit */
+.sp-state-keys { display: inline-flex; gap: 4px; }
+.sp-key.sp-rehearse { background: linear-gradient(180deg, #6b4a12 0%, #3f2b08 100%); }
+.sp-key.sp-rehearse.sp-lit { box-shadow: 0 0 0 2px var(--sp-amber), 0 0 10px rgba(255, 176, 32, 0.6); }
 .sp-key.sp-green { background: linear-gradient(180deg, #175a36 0%, #0d331f 100%); }
 .sp-key.sp-white-key { background: linear-gradient(180deg, #f5f7fa 0%, #c9d0da 100%); color: #10141a; }
 .sp-key .sp-lock { position: absolute; top: -5px; right: -3px; padding: 0 2px; border-radius: 2px; background: #000; color: #ff94a0; font: 700 6px/1.4 ui-monospace, monospace; font-style: normal; }

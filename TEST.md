@@ -21,6 +21,7 @@ The command uses [test/module-test.json](test/module-test.json). It checks these
 | The XTM, headless, on TIMING ▸ TIMER | 2 modules, M752U-A and M752U-B, and their keys |
 | `cargo test -p wbs-timer`, scoreboard | A record goes out and comes back. The clock runs down and sounds the horn. A penalty runs only with the game clock. |
 | `GET /api/timer` (only when the Tap answers) | The keys `fps`, `chans`, `presets`, `input_s` |
+| `npm run test:shows` in the XTM | The on-air state of the shows: the strictest state wins, joining with the Audio Tap, a Tap that does not answer, the recall of the console only when a show leaves OFF AIR |
 
 ## Test by hand
 
@@ -34,6 +35,15 @@ The command uses [test/module-test.json](test/module-test.json). It checks these
    24 → 25 → 30, and that TC-R reads the new rate.
 5. On the scoreboard modules, start the game clock. Add one point to HOME. Make sure that the M752S shows the two
    changes. This step is not tested.
+6. Open PLACEMENT ▸ SPORTS on two computers that use the same Audio Tap. On the first, push REHEARSE beside a show.
+   Make sure that the second shows REHEARSE lit within two seconds, and that the footer of both shows REHEARSE.
+7. Push ON AIR beside the same show. Make sure that no fader, route or key of the console changes, and that both
+   computers show ON AIR.
+8. Push ON AIR beside a third show while two are ON AIR. Make sure that it is refused with `2 SHOWS ARE ON AIR`.
+9. Stop the Audio Tap. Make sure that the footer shows NOT SHARED after a few seconds. Start it again: make sure that
+   the shows come back with the states that they had.
+10. Send `shows/1/state` = `on_air` from a control protocol (OSC (Open Sound Control), for example). Make sure that both
+    computers show ON AIR for the show in slot 1. Steps 6 to 10 are not tested with two computers.
 
 Last test by hand: not recorded.
 

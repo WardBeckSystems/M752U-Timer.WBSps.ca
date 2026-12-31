@@ -20,7 +20,9 @@ import { clockText } from './game';
 import { boardHtml, contestants, controllerHtml, controllerState, crewRoomsHtml, gameRackHtml, showHeaderHtml, judgesResult, penaltiesHtml } from './faces';
 import { addCrewGroup, crewGroups, moveCrewPosition, removeCrewGroup, resetCrewGroups, setCrewGroup, setCrewName, setCrewPosition } from '../../../src/core/crew';
 import { onPlacement, placementPicked } from '../../../src/modules/venue/current';
-import { addPoints, airedShows, countShutOffClick, goOnAir, profileOfGame, quizOf, shutOffClicks, takeOffAir } from './game';
+import { addPoints, airedShows, countShutOffClick, profileOfGame, quizOf, shutOffClicks, stateOfShow } from './game';
+import { endInTap, recallsConsole, setState } from './show-tap';
+import type { ShowState } from '../../../src/core/shows';
 import { closePeriod, undoEnd, writeEnd } from './periods';
 import { loadConsole, saveConsole } from '../../../src/core/placement-console';
 import { placeOfShow } from '../../../src/core/shows';
@@ -175,27 +177,31 @@ function press(button: HTMLElement): void {
     }
     case 'end': {
       window.clearTimeout(shutOffTimers.get(value));
-      if (countShutOffClick(value)) return endShow(value);
+      if (countShutOffClick(value)) { endInTap(value); return endShow(value); }
       shutOffTimers.set(value, window.setTimeout(() => { shutOffClicks.delete(value); saveSports(); }, SHUT_OFF_SECONDS * 1000));
       return saveSports();
     }
     case 'show': sportsEvent.shown = value; return saveSports();
-    case 'air': {
-      if (airedShows().includes(value)) takeOffAir(value);
-      else {
-        const alone = !airedShows().length;
-        controllerState.refusal = goOnAir(value);
-        if (controllerState.refusal) return saveSports();
-        sportsEvent.shown = value;
-        // The console set-up saved for the venue is recalled only by the first show on the air: a recall sets every
-        // fader and route of the one console, and would reach into the other show.
-        if (alone) void loadConsole(sportsEvent.games[value]!.venue);
-      }
-      // the placement drives: its map, so its intercom and its crew
-      const current = sportsEvent.games[sportsEvent.onAir];
-      if (current) try { localStorage.setItem('xtm.placement.v1', placeOfShow(current.sport, current.venue)); } catch { /* a private window */ }
-      saveSports();
-      return placementPicked();
+    case 'air-off': case 'air-rehearse': case 'air-on': {
+      const state: ShowState = action === 'air-off' ? 'off_air' : action === 'air-rehearse' ? 'rehearse' : 'on_air';
+      const before = stateOfShow(value), alone = !airedShows().length;
+      void setState(value, state).then((refusal) => {
+        controllerState.refusal = refusal;
+        if (refusal) return saveSports();
+        if (state !== 'off_air') {
+          sportsEvent.shown = value;
+          // The console set-up saved for the venue is recalled only when the show leaves OFF AIR, in the window that
+          // was pressed, and only by the first show to leave it: a recall sets every fader and route of the one
+          // console, and would reach into the other show. REHEARSE to ON AIR recalls nothing.
+          if (recallsConsole(before, state, alone) && sportsEvent.games[value]) void loadConsole(sportsEvent.games[value]!.venue);
+        }
+        // the placement drives: its map, so its intercom and its crew
+        const current = sportsEvent.games[sportsEvent.onAir];
+        if (current) try { localStorage.setItem('xtm.placement.v1', placeOfShow(current.sport, current.venue)); } catch { /* a private window */ }
+        saveSports();
+        placementPicked();
+      });
+      return;
     }
     case 'horn': soundHorn(); if (game) record(game, 'horn', -1, '', 'HORN'); return;
     case 'start': if (game && !game.running) toggleClock(game); return;

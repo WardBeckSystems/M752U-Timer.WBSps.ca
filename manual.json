@@ -1609,10 +1609,24 @@
           ]
         },
         {
-          "name": "ON AIR",
-          "does": "Puts the show on the air, or takes it off. Two shows at most are on the air. The first one also loads the console that you saved for the venue.",
+          "name": "OFF AIR",
+          "does": "Takes the show off the air. The ON AIR light of its venue goes out when no other show of the venue is on.",
           "match": [
-            "[data-sp-action=\"air\"]"
+            "[data-sp-action=\"air-off\"]"
+          ]
+        },
+        {
+          "name": "REHEARSE",
+          "does": "Puts the show in rehearsal. Its lamps are amber and never red. The first show to leave OFF AIR also loads the console that you saved for the venue.",
+          "match": [
+            "[data-sp-action=\"air-rehearse\"]"
+          ]
+        },
+        {
+          "name": "ON AIR",
+          "does": "Puts the show on the air. The ON AIR light of its venue stays lit until you take the show off. Two shows at most are on the air.",
+          "match": [
+            "[data-sp-action=\"air-on\"]"
           ]
         },
         {
@@ -1655,7 +1669,7 @@
         {
           "title": "end a game after the event",
           "steps": [
-            "Push ON AIR to take the game off the air.",
+            "Push OFF AIR beside the game.",
             "Push PGM LOCK until it shows OFF.",
             "Push END three times.",
             "Push PGM LOCK again."
@@ -1678,6 +1692,16 @@
           "sign": "START does not move the clock that you see.",
           "cause": "Another game is on the air.",
           "remedy": "Use the START key on the desk of your game, or change ON AIR."
+        },
+        {
+          "sign": "ON AIR does not light, and the screen shows 2 SHOWS ARE ON AIR.",
+          "cause": "Two shows are on the air already.",
+          "remedy": "Push OFF AIR beside one of them, then push ON AIR again."
+        },
+        {
+          "sign": "The footer shows NOT SHARED beside the state.",
+          "cause": "The Audio Tap does not answer, or it is an older one. Only this browser knows the state.",
+          "remedy": "Start or update the Audio Tap. The other computers then show the same state."
         },
         {
           "sign": "HOCKEY comes back after END.",

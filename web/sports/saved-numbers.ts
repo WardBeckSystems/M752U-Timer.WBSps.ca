@@ -77,10 +77,12 @@ function hasSavedShape(game: unknown): boolean {
 
 /** Gives the saved event without the games and venue assignments of the wrong shape; null when it is no event at all.
  *  Why: the faces and keys call list methods on these fields, and one bad entry stopped the page. */
-export function withSavedShape<Saved extends { games: unknown; assignments: unknown; aired?: unknown }>(saved: unknown): Saved | null {
+export function withSavedShape<Saved extends { games: unknown; assignments: unknown; aired?: unknown; states?: unknown }>(saved: unknown): Saved | null {
   if (!isRecord(saved) || !isRecord(saved.games) || !isRecord(saved.assignments)) return null;
   const games = Object.fromEntries(Object.entries(saved.games).filter(([, game]) => hasSavedShape(game)));
   const assignments = Object.fromEntries(Object.entries(saved.assignments).filter(([, sports]) => Array.isArray(sports)));
   const onAir = Array.isArray(saved.aired) ? saved.aired.filter((id) => typeof id === 'string' && id in games) : [];
-  return { ...saved, games, assignments, ...(saved.aired === undefined ? {} : { aired: onAir }) } as unknown as Saved;
+  // the state of each show: one of the three words, for a show that is there
+  const states = isRecord(saved.states) ? Object.fromEntries(Object.entries(saved.states).filter(([id, state]) => id in games && ['off_air', 'rehearse', 'on_air'].includes(state as string))) : undefined;
+  return { ...saved, games, assignments, ...(saved.aired === undefined ? {} : { aired: onAir }), ...(saved.states === undefined ? {} : { states: states ?? {} }) } as unknown as Saved;
 }
