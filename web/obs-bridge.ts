@@ -75,6 +75,11 @@ export class ObsGraphicBridge {
   private paint(): void {
     this.element.querySelectorAll<HTMLElement>('[data-og-screen]').forEach((screen) => {
       const source = screen.dataset.ogScreen!;
+      if (ELEMENT_PARTS.includes(source)) {
+        const heard = scoreboard.state.heard[source];
+        const state = !heard ? 'none' : heard.fresh ? 'flowing' : 'dead';
+        if (screen.dataset.dmState !== state) screen.dataset.dmState = state;
+      }
       const text = source === 'clock' ? timeOfDay() : ELEMENT_PARTS.includes(source) ? partText(source) : timer.online ? timer.display(Number(source)) : 'NO TAP';
       // not the title: a new screen and a blank value both have an empty title, and the blank cells must be drawn
       if (screen.dataset.ogText === text) return;
