@@ -48,7 +48,7 @@ pub(crate) fn sending() -> bool {
 ///
 /// Why: each part is its own stream; the host's octet keeps two Taps' scoreboards apart (as the M5040G's 239.40.x.1).
 pub(crate) fn destination(index: usize) -> (Ipv4Addr, u16) {
-    let host_octet = wbs_net::host_v4().octets()[3];
+    let host_octet = wbs_net::host_ip_version_4().octets()[3];
     (Ipv4Addr::new(239, 41, host_octet, index as u8 + 1), FIRST_PORT + index as u16)
 }
 
@@ -61,14 +61,14 @@ pub(crate) fn stream_key(index: usize) -> String {
 ///
 /// Why: Discovery announces it over SAP, so that receivers on the network can find and join the part.
 pub(crate) fn part_sdp(index: usize) -> String {
-    let host = wbs_net::host_v4();
+    let host = wbs_net::host_ip_version_4();
     let (group, port) = destination(index);
     let host_name = match wbs_sdp::host_name() {
         name if name.is_empty() => "WBS".to_string(),
         name => name.to_uppercase(),
     };
     let session = wbs_sdp::fnv(&format!("{group}{port}"));
-    let reference_clock = wbs_net::refclk(services::aoip().ptp_leader());
+    let reference_clock = wbs_net::reference_clock(services::aoip().ptp_leader());
     format!(
         "v=0\r\no=- {session} 1 IN IP4 {host}\r\ns={host_name} SCOREBOARD {name}\r\n\
          i=Ward-Beck M752S scoreboard: the {name} alone, as SMPTE ST 2110-40 ancillary data (DID 50 SDID 03 record)\r\n\
@@ -102,7 +102,7 @@ pub(crate) fn announce() {
 pub(crate) fn send_loop() {
     let mut socket: Option<UdpSocket> = None;
     let mut sequence = vec![0u16; PARTS.len()];
-    let synchronisation_sources: Vec<u32> = (0..PARTS.len()).map(|index| wbs_sdp::fnv(&format!("{}-{}", stream_key(index), wbs_net::host_v4()))).collect();
+    let synchronisation_sources: Vec<u32> = (0..PARTS.len()).map(|index| wbs_sdp::fnv(&format!("{}-{}", stream_key(index), wbs_net::host_ip_version_4()))).collect();
     let mut last_announce: Option<(Instant, bool)> = None;
     let mut frame: u64 = 0;
     let start = Instant::now();
@@ -141,10 +141,10 @@ pub(crate) fn send_loop() {
             }
         }
         let Some(out) = socket.as_ref() else { continue };
-        let timestamp = ((wbs_common::current_tai_ns() as u128 * 90_000 / 1_000_000_000) & 0xFFFF_FFFF) as u32;
+        let timestamp = ((wbs_common::current_tai_nanoseconds() as u128 * 90_000 / 1_000_000_000) & 0xFFFF_FFFF) as u32;
         let mut failure = String::new();
         for (index, record) in records.iter().enumerate() {
-            let packet = AncPacket { c: false, line: LINE, hoffset: 0, stream: None, did: RECORD_DID, sdid: RECORD_SDID, udw: encode_record(record) };
+            let packet = AncPacket { colour_difference: false, line: LINE, horizontal_offset: 0, stream: None, did: RECORD_DID, sdid: RECORD_SDID, udw: encode_record(record) };
             let mut datagram = st2110_40::rtp_header(true, PAYLOAD_TYPE, sequence[index], timestamp, synchronisation_sources[index]).to_vec();
             datagram.extend_from_slice(&st2110_40::payload(0, 0, &[packet]));
             sequence[index] = sequence[index].wrapping_add(1);

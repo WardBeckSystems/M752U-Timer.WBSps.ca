@@ -166,7 +166,7 @@ fn apply(timer: &mut Timer, typed_body: body::TimerPost, sample: u64) -> Result<
     if let Some(key) = typed_body.key {
         let input = time_of_day(sample, timer.input_utc(channel_index));
         timer.key(channel_index, &key, sample, input)?;
-        wbs_log::info("timer", &format!("{id} {key}: {}", timer.channels[channel_index].status));
+        wbs_log::information("timer", &format!("{id} {key}: {}", timer.channels[channel_index].status));
     }
     if let Some(run) = typed_body.run {
         let input = time_of_day(sample, timer.input_utc(channel_index));
@@ -189,7 +189,7 @@ fn apply(timer: &mut Timer, typed_body: body::TimerPost, sample: u64) -> Result<
 /// Why: the engine has no I/O. It queues the events (FOLLOW, INPUT, OVER), and the callers write them.
 fn log_out(timer: &mut Timer) {
     for line in timer.log.drain(..) {
-        wbs_log::info("timer", &line);
+        wbs_log::information("timer", &line);
     }
 }
 

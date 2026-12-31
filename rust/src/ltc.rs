@@ -30,16 +30,16 @@ pub(crate) fn write_loop() {
     let engine = mxl_engine();
     let flows: Vec<Arc<MxlFlow>> = (0..2)
         .map(|channel_index| {
-            let flow = Arc::new(MxlFlow::new(&engine.shm_base_dir(), &engine.domain_id(), FLOWS[channel_index], LABELS[channel_index], SAMPLE_RATE, 1, SAMPLES_PER_SECOND as usize * 2, 256, "generator"));
+            let flow = Arc::new(MxlFlow::new(&engine.shared_memory_base_folder(), &engine.domain_id(), FLOWS[channel_index], LABELS[channel_index], SAMPLE_RATE, 1, SAMPLES_PER_SECOND as usize * 2, 256, "generator"));
             flow.ensure_open();
             wbs_mxl::register_flow(flow.clone());
             flow
         })
         .collect();
-    let pair = Arc::new(MxlFlow::new(&engine.shm_base_dir(), &engine.domain_id(), PAIR_FLOW, PAIR_LABEL, SAMPLE_RATE, 2, SAMPLES_PER_SECOND as usize * 2, 256, "generator"));
+    let pair = Arc::new(MxlFlow::new(&engine.shared_memory_base_folder(), &engine.domain_id(), PAIR_FLOW, PAIR_LABEL, SAMPLE_RATE, 2, SAMPLES_PER_SECOND as usize * 2, 256, "generator"));
     pair.ensure_open();
     wbs_mxl::register_flow(pair.clone());
-    wbs_log::info("timer", "UP/DOWN TIMER A and B sending LTC (wbs-ltc-timer-a, wbs-ltc-timer-b, and the pair wbs-ltc-timer-ab)");
+    wbs_log::information("timer", "UP/DOWN TIMER A and B sending LTC (wbs-ltc-timer-a, wbs-ltc-timer-b, and the pair wbs-ltc-timer-ab)");
     let mut fps = 0;
     let mut generators: Vec<Ltc> = Vec::new();
     let mut cursor = now_sample();

@@ -6,7 +6,7 @@
 
 use crate::engine::{DAY, SAMPLES_PER_SECOND};
 use std::sync::atomic::{AtomicI64, Ordering};
-use wbs_mxl::{current_tai_ns, TAI_OFFSET_SEC};
+use wbs_mxl::{current_tai_nanoseconds, TAI_OFFSET_SECONDS};
 
 /// The offset of the local zone, in seconds east of UTC.
 ///
@@ -53,7 +53,7 @@ pub(crate) fn local_offset() -> i64 {
 ///
 /// Why: the engine counts in samples, and the LTC goes into the MXL (Media eXchange Layer) flows at the same sample positions.
 pub(crate) fn now_sample() -> u64 {
-    (current_tai_ns() as u128 * SAMPLES_PER_SECOND as u128 / 1_000_000_000) as u64
+    (current_tai_nanoseconds() as u128 * SAMPLES_PER_SECOND as u128 / 1_000_000_000) as u64
 }
 
 /// Gives the INPUT time at sample `sample`: the time of day (UTC or the local time), in samples since midnight.
@@ -61,5 +61,5 @@ pub(crate) fn now_sample() -> u64 {
 /// Why: INPUT, RTN-IN and BACKTIME use the time of day. The TAI clock has no leap seconds, so this removes them.
 pub(crate) fn time_of_day(sample: u64, utc: bool) -> u64 {
     let shift = if utc { 0 } else { LOCAL.load(Ordering::Relaxed) };
-    (sample as i128 - TAI_OFFSET_SEC as i128 * SAMPLES_PER_SECOND as i128 + shift as i128 * SAMPLES_PER_SECOND as i128).rem_euclid(DAY as i128) as u64
+    (sample as i128 - TAI_OFFSET_SECONDS as i128 * SAMPLES_PER_SECOND as i128 + shift as i128 * SAMPLES_PER_SECOND as i128).rem_euclid(DAY as i128) as u64
 }

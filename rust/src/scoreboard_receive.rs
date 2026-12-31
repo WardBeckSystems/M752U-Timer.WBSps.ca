@@ -92,10 +92,10 @@ fn receive_socket(group: Ipv4Addr, port: u16) -> std::io::Result<UdpSocket> {
     if group.is_multicast() && !wbs_common::dry_run() {
         let joined = wbs_sys::interfaces()
             .into_iter()
-            .filter(|(interface_index, _)| wbs_net::join_v4(&socket, &group, socket2::InterfaceIndexOrAddress::Index(*interface_index)).is_ok())
+            .filter(|(interface_index, _)| wbs_net::join_multicast_version_4(&socket, &group, socket2::InterfaceIndexOrAddress::Index(*interface_index)).is_ok())
             .count();
         if joined == 0 {
-            wbs_net::join_v4(&socket, &group, socket2::InterfaceIndexOrAddress::Address(Ipv4Addr::UNSPECIFIED))?;
+            wbs_net::join_multicast_version_4(&socket, &group, socket2::InterfaceIndexOrAddress::Address(Ipv4Addr::UNSPECIFIED))?;
         }
     }
     socket.set_nonblocking(true)?;
@@ -187,7 +187,7 @@ mod tests {
     #[test]
     fn a_sent_datagram_is_read_back() {
         let record = Record { part: "clock".into(), value: "12:34".into(), player: String::new(), on: true };
-        let packet = AncPacket { c: false, line: 13, hoffset: 0, stream: None, did: RECORD_DID, sdid: RECORD_SDID, udw: encode_record(&record) };
+        let packet = AncPacket { colour_difference: false, line: 13, horizontal_offset: 0, stream: None, did: RECORD_DID, sdid: RECORD_SDID, udw: encode_record(&record) };
         let mut datagram = st2110_40::rtp_header(true, 100, 7, 90_000, 1).to_vec();
         datagram.extend_from_slice(&st2110_40::payload(0, 0, &[packet]));
         assert_eq!(read_datagram(&datagram), Some(record));

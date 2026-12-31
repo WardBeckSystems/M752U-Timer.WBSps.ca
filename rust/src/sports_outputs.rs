@@ -222,16 +222,16 @@ fn samples(sound: &PostedSound) -> Vec<f64> {
 
 /// Gives the multicast group and port of the score stream in `slot`: 239.42.<the host's last octet>.(slot + 1).
 fn destination(slot: usize) -> (Ipv4Addr, u16) {
-    let host_octet = wbs_net::host_v4().octets()[3];
+    let host_octet = wbs_net::host_ip_version_4().octets()[3];
     (Ipv4Addr::new(239, 42, host_octet, slot as u8 + 1), FIRST_PORT + slot as u16)
 }
 
 /// Gives the SDP of one game's score stream, with the domain and shape of its place at the session level.
 fn sdp(output: &Output) -> String {
-    let host = wbs_net::host_v4();
+    let host = wbs_net::host_ip_version_4();
     let (group, port) = destination(output.slot);
     let session = wbs_sdp::fnv(&format!("{group}{port}"));
-    let reference_clock = wbs_net::refclk(services::aoip().ptp_leader());
+    let reference_clock = wbs_net::reference_clock(services::aoip().ptp_leader());
     let domain = Domain::Place(Box::leak(Box::new(place_shape(&output.game.name, output.game.ordinal, &output.game.category))));
     format!(
         "v=0\r\no=- {session} 1 IN IP4 {host}\r\ns={label}\r\n\
@@ -351,11 +351,11 @@ pub(crate) fn send_loop() {
             continue;
         }
         if socket.is_none() {
-            socket = wbs_anc_wire::out_socket().map_err(|error| wbs_log::info("timer", &format!("Ward-Beck Scores socket: {error}"))).ok();
+            socket = wbs_anc_wire::out_socket().map_err(|error| wbs_log::information("timer", &format!("Ward-Beck Scores socket: {error}"))).ok();
         }
         let Some(out) = socket.as_ref() else { continue };
         let now = Instant::now();
-        let timestamp = ((wbs_common::current_tai_ns() as u128 * 90_000 / 1_000_000_000) & 0xFFFF_FFFF) as u32;
+        let timestamp = ((wbs_common::current_tai_nanoseconds() as u128 * 90_000 / 1_000_000_000) & 0xFFFF_FFFF) as u32;
         for output in outputs().iter_mut() {
             if output.ran_out(now) && !output.horned {
                 output.horned = true;
@@ -379,10 +379,10 @@ pub(crate) fn send_loop() {
                 .into_iter()
                 .map(|(part, value, on)| {
                     let record = Record { part: part.into(), value, player: String::new(), on };
-                    AncPacket { c: false, line: LINE, hoffset: 0, stream: None, did: RECORD_DID, sdid: RECORD_SDID, udw: encode_record(&record) }
+                    AncPacket { colour_difference: false, line: LINE, horizontal_offset: 0, stream: None, did: RECORD_DID, sdid: RECORD_SDID, udw: encode_record(&record) }
                 })
                 .collect();
-            let source = wbs_sdp::fnv(&format!("{}-{}", output.game.id, wbs_net::host_v4()));
+            let source = wbs_sdp::fnv(&format!("{}-{}", output.game.id, wbs_net::host_ip_version_4()));
             let mut datagram = st2110_40::rtp_header(true, PAYLOAD_TYPE, output.sequence, timestamp, source).to_vec();
             datagram.extend_from_slice(&st2110_40::payload(0, 0, &packets));
             output.sequence = output.sequence.wrapping_add(1);
@@ -390,7 +390,7 @@ pub(crate) fn send_loop() {
             // a dry run sends nothing to the network: to this machine only
             let target = if wbs_common::dry_run() { Ipv4Addr::LOCALHOST } else { group };
             if let Err(error) = out.send_to(&datagram, SocketAddrV4::new(target, port)) {
-                wbs_log::info("timer", &format!("Ward-Beck Scores send to {target}:{port}: {error}"));
+                wbs_log::information("timer", &format!("Ward-Beck Scores send to {target}:{port}: {error}"));
             }
         }
     }
@@ -429,7 +429,7 @@ pub(crate) fn write_loop() {
         });
         for (flow_id, label, block) in wanted {
             let position = flows.iter().position(|(known, _)| *known == flow_id).unwrap_or_else(|| {
-                let flow = Arc::new(MxlFlow::new(&engine.shm_base_dir(), &engine.domain_id(), flow_id, &label, SAMPLE_RATE, 1, SAMPLES_PER_SECOND as usize * 2, 256, "generator"));
+                let flow = Arc::new(MxlFlow::new(&engine.shared_memory_base_folder(), &engine.domain_id(), flow_id, &label, SAMPLE_RATE, 1, SAMPLES_PER_SECOND as usize * 2, 256, "generator"));
                 flow.ensure_open();
                 wbs_mxl::register_flow(flow.clone());
                 flows.push((flow_id, flow));

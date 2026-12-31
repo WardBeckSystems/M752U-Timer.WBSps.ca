@@ -4,7 +4,7 @@
 //!
 //! Why a separate file: the connection to the host is one job, apart from the timer (lib.rs). The host calls `plug`.
 
-use wbs_plugin::reply::loads_obj;
+use wbs_plugin::reply::loads_object;
 use wbs_plugin::{json_reply, Plugin, RouteResult};
 
 /// The timer's plugin. Why: the host finds the routes, the devices and the start through the `Plugin` trait.
@@ -38,9 +38,9 @@ impl Plugin for TimerPlugin {
     }
     fn post(&self, path: &str, body: &str) -> Option<RouteResult> {
         match path {
-            "/api/timer" => Some(loads_obj(body).and_then(|request| crate::post(&request)).map(|reply| json_reply(&reply))),
-            "/api/scoreboard" => Some(loads_obj(body).and_then(|request| crate::scoreboard::post(&request)).map(|reply| json_reply(&reply))),
-            "/api/sports/outputs" => Some(loads_obj(body).and_then(|request| crate::sports_outputs::post(&request)).map(|reply| json_reply(&reply))),
+            "/api/timer" => Some(loads_object(body).and_then(|request| crate::post(&request)).map(|reply| json_reply(&reply))),
+            "/api/scoreboard" => Some(loads_object(body).and_then(|request| crate::scoreboard::post(&request)).map(|reply| json_reply(&reply))),
+            "/api/sports/outputs" => Some(loads_object(body).and_then(|request| crate::sports_outputs::post(&request)).map(|reply| json_reply(&reply))),
             _ => None,
         }
     }
@@ -75,12 +75,12 @@ fn hop(flow: &str) -> Option<wbs_plugin::path::Hop> {
 /// Gives the RUN parameter of each channel: timer/a/running, timer/b/running.
 ///
 /// Why: IS-07, IS-12, the API (Application Programming Interface) card and LOGIC start and stop the timers through these parameters.
-pub fn params() -> Vec<wbs_plugin::params::Param> {
-    use wbs_plugin::params::Param;
+pub fn params() -> Vec<wbs_plugin::params::Parameter> {
+    use wbs_plugin::params::Parameter;
     (0..2)
         .map(|channel_index| {
             let id = crate::engine::CHANNEL_NAMES[channel_index];
-            Param::boolean("timer", format!("timer/{}/running", id.to_lowercase()), format!("TIMER {id} · RUN"))
+            Parameter::boolean("timer", format!("timer/{}/running", id.to_lowercase()), format!("TIMER {id} · RUN"))
                 .read("/api/timer", format!("/chans/{channel_index}/running"))
                 .write("/api/timer", format!(r#"{{"chan": "{id}", "run": $v}}"#))
         })
