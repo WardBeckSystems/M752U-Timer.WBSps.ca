@@ -78,7 +78,7 @@ export class ObsGraphicBridge {
       const source = screen.dataset.ogScreen!;
       if (ELEMENT_PARTS.includes(source)) {
         const heard = scoreboard.state.heard[source];
-        // a part that was heard and went quiet is offline: its window inverts (XTM #428). Never heard is plain.
+        // a part that was heard and went quiet is offline: its window inverts (XTM (Ward-Beck XTM console) #428). Never heard is plain.
         setSign(screen, heard && !heard.fresh ? 'offline' : 'plain');
       }
       const text = source === 'clock' ? timeOfDay() : ELEMENT_PARTS.includes(source) ? partText(source) : timer.online ? timer.display(Number(source)) : 'NO TAP';
