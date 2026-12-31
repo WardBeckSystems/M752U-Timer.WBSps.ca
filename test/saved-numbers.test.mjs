@@ -8,7 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
-import { withSavedNumbers } from '../web/sports/saved-numbers.ts';
+import { withSavedNumbers, withSavedShape } from '../web/sports/saved-numbers.ts';
 
 const attack = '" onmouseover="alert(1)';
 
@@ -61,4 +61,19 @@ test('load() of game.ts reads a saved event through withSavedNumbers', async () 
   globalThis.window = { addEventListener() {}, dispatchEvent() {} };
   const { sportsEvent } = await import('../web/sports/game.ts');
   assert.equal(sportsEvent.games.a.period, 0);
+});
+
+test('a game or an assignment of the wrong shape is dropped, the others stay', () => {
+  const good = { sides: [{ score: 1 }], ends: [[1, null]], lights: [true] };
+  const saved = withSavedShape({
+    games: { good, older: { sides: [] }, text: 'x', sides: { sides: attack }, person: { people: [null] }, ends: { ends: [1] } },
+    assignments: { arena: ['hockey'], field: 'golf' }, aired: ['good', 'text', 7], shown: 'good',
+  });
+  assert.deepEqual(Object.keys(saved.games), ['good', 'older']);
+  assert.deepEqual(saved.games.good, good);
+  assert.deepEqual([saved.assignments, saved.aired, saved.shown], [{ arena: ['hockey'] }, ['good'], 'good']);
+});
+
+test('what is no event at all gives nothing', () => {
+  for (const bad of [null, attack, 3, [], {}, { games: [], assignments: {} }, { games: {} }]) assert.equal(withSavedShape(bad), null);
 });

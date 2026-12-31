@@ -1,4 +1,5 @@
 {
+  "checks": ["node --test SUB MODULE - Timer.WBSps.ca/test/saved-numbers.test.mjs"],
   "views": [
     {"view": "timer", "minModules": 2, "models": ["M752U-A", "M752U-B"], "selectors": {".udt-key": 38}}
   ],

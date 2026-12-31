@@ -6,6 +6,8 @@
  * numbers and these words into markup without an escape. A text where one belongs would become part of the page. The
  * other texts are escaped where the faces use them (faces.ts).
  *
+ * Also drops what has the wrong shape (withSavedShape).
+ *
  * Used by: load() of game.ts.
  */
 
@@ -52,4 +54,33 @@ export function withSavedNumbers<Saved>(saved: Saved): Saved {
     }));
   };
   return read(saved) as Saved;
+}
+
+/** The fields of a game that hold a list; a list of lists (`ends`) and lists of records are looked into too. */
+const LISTS = ['sides', 'people', 'penalties', 'ends', 'pars', 'laps', 'judges', 'lights', 'results', 'events', 'triggers', 'clues', 'lockedOut'];
+/** The lists of a game whose entries are records. */
+const RECORD_LISTS = new Set(['sides', 'people', 'penalties', 'results', 'events', 'triggers', 'clues']);
+
+const isRecord = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
+
+/** Tells if each list of a saved game that is there is a list of the right kind. A field a game does not have is fine:
+ *  a game saved by an older page lacks the newer ones. */
+function hasSavedShape(game: unknown): boolean {
+  return isRecord(game) && LISTS.every((name) => {
+    const list = game[name];
+    if (list === undefined) return true;
+    if (!Array.isArray(list)) return false;
+    if (name === 'ends') return list.every(Array.isArray);
+    return !RECORD_LISTS.has(name) || list.every(isRecord);
+  });
+}
+
+/** Gives the saved event without the games and venue assignments of the wrong shape; null when it is no event at all.
+ *  Why: the faces and keys call list methods on these fields, and one bad entry stopped the page. */
+export function withSavedShape<Saved extends { games: unknown; assignments: unknown; aired?: unknown }>(saved: unknown): Saved | null {
+  if (!isRecord(saved) || !isRecord(saved.games) || !isRecord(saved.assignments)) return null;
+  const games = Object.fromEntries(Object.entries(saved.games).filter(([, game]) => hasSavedShape(game)));
+  const assignments = Object.fromEntries(Object.entries(saved.assignments).filter(([, sports]) => Array.isArray(sports)));
+  const onAir = Array.isArray(saved.aired) ? saved.aired.filter((id) => typeof id === 'string' && id in games) : [];
+  return { ...saved, games, assignments, ...(saved.aired === undefined ? {} : { aired: onAir }) } as unknown as Saved;
 }
