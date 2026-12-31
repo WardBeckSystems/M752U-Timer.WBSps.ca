@@ -744,9 +744,9 @@
       },
       "guide": [
         "PUSH PICK for the player on the sheet.",
-        "PUSH the time in the column of the side.",
-        "WATCH the time run with the game clock.",
-        "PUSH CLR to take the penalties of a side off."
+        "PUSH the time in the side's column.",
+        "PUSH CLR to clear a side's penalties.",
+        "WATCH the time run with the game clock."
       ]
     },
     {
