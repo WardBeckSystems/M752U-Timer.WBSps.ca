@@ -11,7 +11,7 @@
  * up. Off, the board still runs and nothing is kept.
  */
 
-import { SPORTS, type SportProfile, type Venue } from './profiles';
+import { SPORTS, clockStart, type SportProfile, type Venue } from './profiles';
 import { withSavedNumbers, withSavedShape } from './saved-numbers';
 import { ON_AIR_LIMIT, SHOW_CURRENT_EVENT, SHOW_SLOTS, SHOWS_EVENT } from '../../../src/core/shows';
 
@@ -267,7 +267,7 @@ function newGame(venue: Venue, sport: string): Game {
   return {
     id: gameId(venue, sport), venue, sport,
     sides: sides.map((name) => ({ name, score: 0, fouls: 0, timeouts: profile.architecture === 'clock' ? 3 : 0, won: 0, shots: 0, warnings: 0 })),
-    people, period: 1, clockMilliseconds: profile.clockSeconds * 1000, running: false, startedAt: 0,
+    people, period: 1, clockMilliseconds: clockStart(profile, 1), running: false, startedAt: 0,
     shotClockMilliseconds: (profile.shotClockPresets[0] ?? 0) * 1000, possession: 0, penalties: [], serve: 0,
     ends: Array.from({ length: endRows }, () => Array<number | null>(endCount).fill(null)), pars: profile.id === 'golf' ? [...PARS] : [],
     laps: [], flag: 'GREEN', armed: false, timePenaltySeconds: 0,

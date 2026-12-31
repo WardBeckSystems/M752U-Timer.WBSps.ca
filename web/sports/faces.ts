@@ -25,7 +25,7 @@ import { CREW_PLACES, crewEdited, crewGroups, crewNames, productionNow, type Cre
 /** Where each position sits on its row, left to right: counted from the middle out, so 3 · 1 · 2 · 4. */
 const ROOM_ORDER = [3, 1, 2, 4];
 import { consoleSaved } from '../../../src/core/placement-console';
-import { ARCHITECTURE_MODELS, ARCHITECTURE_NAMES, CATEGORIES, SPORTS, SPORT_ORDER, VENUES, type SportProfile, type Venue } from './profiles';
+import { ARCHITECTURE_MODELS, ARCHITECTURE_NAMES, CATEGORIES, SPORTS, SPORT_ORDER, VENUES, clockStart, keepsScore, type SportProfile, type Venue } from './profiles';
 import {
   clockNow, clockText, firedNow, gameId, penaltyNow, personLabel, preciseText, profileOfGame, quizOf, quizPhase, scoreLine, shotClockNow, sportsEvent,
   type Game, type Person,
@@ -277,7 +277,7 @@ export function deskHtml(game: Game): string {
   const profile = profileOfGame(game);
   const model = ARCHITECTURE_MODELS[profile.architecture], name = ARCHITECTURE_NAMES[profile.architecture];
   const clockKeys = profile.clockSeconds || profile.architecture === 'timing'
-    ? `<div class="sp-row">${key('clock', game.running ? 'STOP' : 'START', 'Start or stop the game clock (the penalties run with it)', { extraClass: game.running ? 'sp-stop' : 'sp-go' })}${key('clock-reset', `RESET ${clockText(profile.clockSeconds * 1000)}`, 'Stop the clock and set it back', { guarded: true })}<label class="sp-field">SET<input type="text" inputmode="numeric" maxlength="5" data-sp-input="clock-set" value="${clockText(clockNow(game))}" aria-label="Set the clock, minutes:seconds"/></label>${key('clock-set', 'SET', 'Set the clock to the time typed')}</div>`
+    ? `<div class="sp-row">${key('clock', game.running ? 'STOP' : 'START', 'Start or stop the game clock (the penalties run with it)', { extraClass: game.running ? 'sp-stop' : 'sp-go' })}${key('clock-reset', `RESET ${clockText(clockStart(profile, game.period))}`, 'Stop the clock and set it back', { guarded: true })}<label class="sp-field">SET<input type="text" inputmode="numeric" maxlength="5" data-sp-input="clock-set" value="${clockText(clockNow(game))}" aria-label="Set the clock, minutes:seconds"/></label>${key('clock-set', 'SET', 'Set the clock to the time typed')}</div>`
     : '';
   const periodKeys = `<div class="sp-row"><span class="sp-row-name">${profile.periodName} ${game.period}</span>${key('period', '−', `${profile.periodName}: back one`, { value: -1 })}${key('period', '+', `${profile.periodName}: the next`, { value: 1 })}${key('horn', 'HORN', 'Sound the horn', { extraClass: 'sp-amber' })}</div>`;
   let body = '';
@@ -289,7 +289,7 @@ export function deskHtml(game: Game): string {
       break;
     case 'rally':
       body = `${scoreKeys(game, 0)}${scoreKeys(game, 1)}${periodKeys}
-        <div class="sp-row">${key('serve', 'SERVE ◀▶', 'The serve to the other side')}${key('set-won', `${profile.periodName} TO ${escapeMarkup(game.sides[0]?.name ?? '')}`, `${profile.periodName} won: its points to 0, the next ${profile.periodName.toLowerCase()}`, { value: 0 })}${key('set-won', `${profile.periodName} TO ${escapeMarkup(game.sides[1]?.name ?? '')}`, `${profile.periodName} won`, { value: 1 })}
+        <div class="sp-row">${key('serve', 'SERVE ◀▶', 'The serve to the other side')}${key('set-won', `${profile.periodName} TO ${escapeMarkup(game.sides[0]?.name ?? '')}`, `${profile.periodName} won: ${keepsScore(profile) ? 'the runs stay' : 'its points to 0'}, the next ${profile.periodName.toLowerCase()}`, { value: 0 })}${key('set-won', `${profile.periodName} TO ${escapeMarkup(game.sides[1]?.name ?? '')}`, `${profile.periodName} won`, { value: 1 })}
           ${['FAULT', 'LET', 'OUT', 'CHALLENGE'].map((call) => key('call', call, `Umpire's call: ${call}`, { value: call })).join('')}</div>`;
       break;
     case 'bout':

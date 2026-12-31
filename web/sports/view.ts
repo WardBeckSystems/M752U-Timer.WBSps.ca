@@ -11,7 +11,7 @@
 
 import './sports.css';
 import { ShownTimer } from '../../../src/modules/visible-loop';
-import { SPORTS, type Venue } from './profiles';
+import { SPORTS, clockStart, type Venue } from './profiles';
 import {
   clockNow, declareShow, endShow, setVenue, showInSlot, titleRefusal, userVenue, gamesMade, onSportsChange, penalize, personOf, proposeTriggers, record, saveSports, score, setClock, setShotClock,
   roomsOf, shownGame, sportsEvent, tallyPerson, tick, toggleClock, type Game, type Person,
@@ -20,7 +20,8 @@ import { clockText } from './game';
 import { boardHtml, contestants, controllerHtml, controllerState, crewRoomsHtml, gameRackHtml, showHeaderHtml, judgesResult, penaltiesHtml } from './faces';
 import { addCrewGroup, crewGroups, moveCrewPosition, removeCrewGroup, resetCrewGroups, setCrewGroup, setCrewName, setCrewPosition } from '../../../src/core/crew';
 import { onPlacement, placementPicked } from '../../../src/modules/venue/current';
-import { addPoints, airedShows, countShutOffClick, goOnAir, quizOf, shutOffClicks, takeOffAir } from './game';
+import { addPoints, airedShows, countShutOffClick, goOnAir, profileOfGame, quizOf, shutOffClicks, takeOffAir } from './game';
+import { closePeriod, undoEnd, writeEnd } from './periods';
 import { loadConsole, saveConsole } from '../../../src/core/placement-console';
 import { placeOfShow } from '../../../src/core/shows';
 import { publishSports, publishSound } from './outputs';
@@ -205,7 +206,7 @@ function press(button: HTMLElement): void {
   switch (action) {
     case 'console-save': void saveConsole(game.venue).then(saveSports); return;
     case 'clock': return toggleClock(game);
-    case 'clock-reset': setClock(game, profile.clockSeconds * 1000); return record(game, 'clock-reset', -1, '', 'CLOCK RESET');
+    case 'clock-reset': setClock(game, clockStart(profile, game.period)); return record(game, 'clock-reset', -1, '', 'CLOCK RESET');
     case 'clock-set': {
       const typed = parseClock(button.closest('.sp-row')?.querySelector<HTMLInputElement>('[data-sp-input="clock-set"]')?.value ?? '');
       if (typed !== null) setClock(game, typed);
@@ -215,7 +216,7 @@ function press(button: HTMLElement): void {
       const count = profile.periodCount || 99;
       const before = game.period;
       game.period = Math.max(1, Math.min(count + (profile.architecture === 'ends' && game.sport !== 'golf' ? 1 : 0), game.period + Number(value)));
-      if (profile.clockSeconds && game.period !== before && Number(value) > 0) setClock(game, profile.clockSeconds * 1000);
+      if (profile.clockSeconds && game.period !== before && Number(value) > 0) setClock(game, clockStart(profile, game.period));
       return record(game, Number(value) > 0 ? 'period-start' : 'period-back', -1, '', `${profile.periodName} ${game.period}`);
     }
     case 'score': {
@@ -235,13 +236,7 @@ function press(button: HTMLElement): void {
     }
     case 'timeout': { const target = game.sides[Number(value)]!; target.timeouts = Math.max(0, target.timeouts - 1); if (game.running) toggleClock(game); return record(game, 'timeout', Number(value), '', `${target.name} TIME-OUT`); }
     case 'serve': game.serve = 1 - game.serve; return record(game, 'serve', game.serve, '', `SERVE ${game.sides[game.serve]?.name}`);
-    case 'set-won': {
-      const side = Number(value);
-      game.sides[side]!.won++;
-      game.sides.forEach((each) => { each.score = 0; });
-      game.period++;
-      return record(game, 'set-won', side, '', `${profile.periodName} TO ${game.sides[side]?.name} (${game.sides[0]?.won}-${game.sides[1]?.won})`);
-    }
+    case 'set-won': return closePeriod(game, Number(value));
     case 'call': return record(game, 'challenge', -1, '', `UMPIRE: ${value}`);
     case 'warning': { const side = Number(value); game.sides[side]!.warnings++; return record(game, 'warning', side, pickedPerson(game)?.id ?? '', `WARNING ${game.sides[side]?.name}`); }
     case 'medical': setShotClock(game, Number(value)); return record(game, 'medical', -1, '', `MEDICAL ${clockText(Number(value) * 1000)}`);
@@ -285,31 +280,17 @@ function press(button: HTMLElement): void {
       return record(game, kind, 0, person!.id, `HOLE ${hole + 1}: ${person!.name || '#' + person!.number} ${strokes}`);
     }
     case 'hammer': game.serve = 1 - game.serve; return record(game, 'hammer', game.serve, '', `HAMMER ${game.sides[game.serve]?.name}`);
-    case 'blank-end': {
-      const end = game.period - 1;
-      game.ends.forEach((row) => { row[end] = 0; });
-      game.period = Math.min(game.ends[0]!.length, game.period + 1);
-      return record(game, 'blank-end', -1, '', `END ${end + 1} BLANK`);
-    }
+    case 'blank-end': return record(game, 'blank-end', -1, '', `END ${writeEnd(game, 0, 0)} BLANK`);
     case 'end-score': {
       const [side, points] = value.split(':').map(Number) as [number, number];
-      const end = game.period - 1;
-      game.ends.forEach((row, rowIndex) => { row[end] = rowIndex === side ? points : 0; });
-      game.sides[side]!.score += points;
-      game.sides[side]!.won++;
+      const end = writeEnd(game, side, points);
       game.serve = 1 - side;
-      game.period = Math.min(game.ends[0]!.length, game.period + 1);
       const person = pickedPerson(game);
       if (person) tallyPerson(game, person.id, profile.sheet.tallies[0]!, points);
       game.scorer = '';
-      return record(game, 'end-scored', side, person?.id ?? '', `END ${end + 1}: ${game.sides[side]?.name} ${points}`);
+      return record(game, 'end-scored', side, person?.id ?? '', `END ${end}: ${game.sides[side]?.name} ${points}`);
     }
-    case 'end-undo': {
-      game.period = Math.max(1, game.period - 1);
-      const end = game.period - 1;
-      game.ends.forEach((row, rowIndex) => { game.sides[rowIndex]!.score -= row[end] ?? 0; row[end] = null; });
-      return record(game, 'end-undo', -1, '', `BACK TO END ${game.period}`);
-    }
+    case 'end-undo': return undoEnd(game);
     case 'penalty': { const [side, seconds] = value.split(':').map(Number) as [number, number]; return penalize(game, side, seconds); }
     case 'penalties-clear': {
       const side = Number(value);
@@ -382,6 +363,9 @@ function press(button: HTMLElement): void {
 }
 
 /** Does one of the sport's eight keys: the ones the desks also have do the same; the rest are recorded as events. */
+/** True for a game clock that counts up through the periods (soccer). */
+const countsUp = (game: Game): boolean => { const profile = profileOfGame(game); return profile.clockDirection === 'up' && profile.clockSeconds > 0; };
+
 function bankKey(game: Game, label: string): void {
   if (SPORTS[game.sport]!.architecture === 'quiz') {
     const action = ({ BUZZER: 'buzzer', RIGHT: 'correct', WRONG: 'wrong', '+10 S': 'bonus', LOCKOUT: 'lockout-clear' } as Record<string, string>)[label];
@@ -393,17 +377,17 @@ function bankKey(game: Game, label: string): void {
   if (/^HORN$|^BELL$/.test(label)) { soundHorn(0.6); return record(game, 'horn', -1, '', label); }
   if (/POSS|PRIO/.test(label)) { game.possession = 1 - game.possession; return record(game, 'possession', game.possession, '', label); }
   if (/SERVE/.test(label)) { game.serve = 1 - game.serve; return record(game, 'serve', game.serve, '', label); }
-  if (/^(PER|RND|QTR|SET|GAME|END|HOLE|HALF|INN|DIVE|HEAT|MOTO|ATT|SEC|ARCH) ?\+1$/.test(label)) { game.period++; return record(game, 'period-start', -1, '', label); }
+  if (/^(PER|RND|QTR|SET|GAME|END|HOLE|HALF|INN|DIVE|HEAT|MOTO|ATT|SEC|ARCH) ?\+1$/.test(label)) { game.period++; if (countsUp(game)) setClock(game, clockStart(profileOfGame(game), game.period)); return record(game, 'period-start', -1, '', label); }
   if (/^SHOT (\d+)$/.test(label)) return setShotClock(game, Number(/\d+/.exec(label)![0]));
   if (/^RED FLAG$/.test(label)) { game.flag = 'RED'; return record(game, 'flag', -1, '', label); }
   if (/LAP/.test(label)) { game.laps.push(clockNow(game)); return record(game, 'lap', -1, '', label); }
   if (/^(RST|CLR|TMR RST|RST BOUT|CLR SET|CLR PEN|CLR END|CLR RD|CLR MAT|CLR INN|CLR B\/S)/.test(label)) {
     if (/PEN/.test(label)) game.penalties = [];
-    else { setClock(game, SPORTS[game.sport]!.clockSeconds * 1000); game.laps = []; game.timePenaltySeconds = 0; }
+    else { setClock(game, clockStart(profileOfGame(game), game.period)); game.laps = []; game.timePenaltySeconds = 0; }
     return record(game, 'reset', -1, '', label);
   }
   const side = /\bH\b|H\+|HOME| L$/.test(label) ? 0 : /\b[VA]\b|A\+|V\+| R$/.test(label) ? 1 : -1;
-  if (/^PT [HA]\+1?$|^PT [HA]\+$|^GOAL [HV]$|^HIT [LR]$|^ROCK [HA]$/.test(label) && side >= 0) return score(game, side, 1, SPORTS[game.sport]!.triggers[0]);
+  if (/^PT [HA]\+1?$|^PT [HA]\+$|^GOAL [HV]$|^HIT [LR]$/.test(label) && side >= 0) return score(game, side, 1, SPORTS[game.sport]!.triggers[0]);
   return record(game, label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), side, pickedPerson(game)?.id ?? '', label);
 }
 

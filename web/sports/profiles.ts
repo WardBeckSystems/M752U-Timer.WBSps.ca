@@ -267,6 +267,12 @@ const ROWS: Row[] = [
 const profileOf = ([id, name, category, architecture, bank, destructive, own]: Row): SportProfile =>
   ({ id, name, category, architecture, bank, destructive, ...ARCHITECTURE_DEFAULTS[architecture], ...(own ?? {}) });
 
+/** Where the game clock starts in a period, in milliseconds: its full length counting down; counting up, where the period before ended (soccer: 0:00, then 45:00). */
+export const clockStart = (profile: SportProfile, period: number): number =>
+  profile.clockSeconds * 1000 * (profile.clockDirection === 'down' ? 1 : Math.max(0, period - 1));
+/** True when the score runs through the whole game and a period does not put it at 0 (the runs of baseball, softball and cricket). */
+export const keepsScore = (profile: SportProfile): boolean => /^INNINGS?$/.test(profile.periodName);
+
 /** Every sport, by its place id. */
 export const SPORTS: Record<string, SportProfile> = Object.fromEntries(ROWS.map((row) => [row[0], profileOf(row)]));
 /** The sports in the table's order (by column, then as the booth console lists them). */
