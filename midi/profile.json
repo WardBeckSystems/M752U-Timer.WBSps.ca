@@ -30,6 +30,7 @@
     "S750-6",
     "S750-7",
     "S750-8",
+    "S751",
     "S751-H",
     "S751-V",
     "S752",
@@ -75,6 +76,7 @@
     "Cinema Monitor",
     "Arena Scoreboard",
     "Sports Scoreboard",
+    "Penalties",
     "Game Desk",
     "Rally Desk",
     "Bout Desk",
@@ -109,16 +111,20 @@
       "resources": [
         "ResourceList",
         "DeviceInfo",
-        "State",
+        "X-State",
+        "X-ParameterList",
+        "X-Blocks",
         "X-Blocks"
       ],
       "parameters": [
         {
           "path": "timer/a/running",
+          "group": "parameter",
           "kind": "bool"
         },
         {
           "path": "timer/b/running",
+          "group": "parameter",
           "kind": "bool"
         }
       ],
