@@ -1038,9 +1038,11 @@ You make a game with a key of the modules S750-1 to S750-8. The game is in the o
 | 6 | **VENUE** | Eight keys pick the venue: STAGE, ARENA, STADIUM, STUDIO, GATHERING, AUDIENCE, CONCERT HALL, OPEN FIELD. All shows move to it. A number shows how many it has. |
 | 7 | **TITLE** | Takes the title for the next show, 24 characters at most. It is necessary when a show of the same type is there. The text beside it says why a show was refused. |
 | 8 | **SHOWS** | One key for each show. A push picks it for the event log. |
-| 9 | **ON AIR** | Puts the show on the air, or takes it off. Two shows at most are on the air. The first one also loads the console that you saved for the venue. |
-| 10 | **END** | Ends the show and removes its bucket. Push it three times, with less than 4 seconds between. PGM LOCK guards it. |
-| 11 | **EVENT LOG** | Lists the last 40 events of the picked show: time of day, game clock, period, kind and text. |
+| 9 | **OFF AIR** | Takes the show off the air. The ON AIR light of its venue goes out when no other show of the venue is on. |
+| 10 | **REHEARSE** | Puts the show in rehearsal. Its lamps are amber and never red. The first show to leave OFF AIR also loads the console that you saved for the venue. |
+| 11 | **ON AIR** | Puts the show on the air. The ON AIR light of its venue stays lit until you take the show off. Two shows at most are on the air. |
+| 12 | **END** | Ends the show and removes its bucket. Push it three times, with less than 4 seconds between. PGM LOCK guards it. |
+| 13 | **EVENT LOG** | Lists the last 40 events of the picked show: time of day, game clock, period, kind and text. |
 
 #### How to prepare a hockey game
 
@@ -1063,7 +1065,7 @@ You make a game with a key of the modules S750-1 to S750-8. The game is in the o
 
 #### How to end a game after the event
 
-1. Push ON AIR to take the game off the air.
+1. Push OFF AIR beside the game.
 2. Push PGM LOCK until it shows OFF.
 3. Push END three times.
 4. Push PGM LOCK again.
@@ -1077,6 +1079,8 @@ You make a game with a key of the modules S750-1 to S750-8. The game is in the o
 | TITLE IT shows beside the title. | A show of this type is there already. | Type a different title, then push the type again. |
 | The log stays empty. | COLLECTION is off, or another show is picked. | Push COLLECTION to ON and push the key of the show. |
 | START does not move the clock that you see. | Another game is on the air. | Use the START key on the desk of your game, or change ON AIR. |
+| ON AIR does not light, and the screen shows 2 SHOWS ARE ON AIR. | Two shows are on the air already. | Push OFF AIR beside one of them, then push ON AIR again. |
+| The footer shows NOT SHARED beside the state. | The Audio Tap does not answer, or it is an older one. Only this browser knows the state. | Start or update the Audio Tap. The other computers then show the same state. |
 | HOCKEY comes back after END. | The console always keeps one hockey game. | Leave it off the air when you do not need it. |
 
 #### Good to know

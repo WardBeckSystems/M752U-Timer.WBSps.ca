@@ -13,7 +13,7 @@
 
 import { SPORTS, clockStart, type SportProfile, type Venue } from './profiles';
 import { withSavedNumbers, withSavedShape } from './saved-numbers';
-import { ON_AIR_LIMIT, SHOW_CURRENT_EVENT, SHOW_SLOTS, SHOWS_EVENT } from '../../../src/core/shows';
+import { ON_AIR_LIMIT, SHOW_CURRENT_EVENT, SHOW_SLOTS, SHOW_STATES, SHOWS_EVENT, type ShowState } from '../../../src/core/shows';
 
 /** Where a person is: in play, waiting, out (the sport's own words are in its profile's sheet.places). */
 export type PersonPlace = 0 | 1 | 2;
@@ -147,13 +147,16 @@ export interface Game {
 /** The whole event: the sports assigned to each venue, their games, and the master keys. */
 export interface SportsEvent {
   assignments: Partial<Record<Venue, string[]>>;
-  /** The one venue of this user: every show is in it (user, 2026-12-25: "i think the user should have one venue for now"). */
+  /** The venue that a new show is declared in: the one last picked. Each show keeps its own venue (XTM (Ward-Beck XTM console) issue 450). */
   venue?: Venue;
   games: Record<string, Game>;
   /** The game on the air that the console shows (its id, '' : none): the one last declared or picked. */
   onAir: string;
-  /** Every game on the air, in the order they went on (at most ON_AIR_LIMIT). */
+  /** Every game that is not OFF AIR, in the order they left it. */
   aired?: string[];
+  /** The state of each game that is not OFF AIR: REHEARSE or ON AIR (at most ON_AIR_LIMIT are ON AIR). Missing in an
+   *  event kept before the states: every aired game is ON AIR. With an Audio Tap these are a copy of the Tap's (show-tap.ts). */
+  states?: Record<string, ShowState>;
   /** The game whose rack shows (its id). */
   shown: string;
   collection: boolean;
@@ -203,8 +206,8 @@ const load = (): SportsEvent => {
   return { assignments: {}, games: {}, onAir: '', shown: '', collection: false, lock: true };
 };
 
-/** Nothing was kept in this browser yet. */
-const firstTime = (() => { try { return localStorage.getItem(STORE_KEY) === null; } catch { return false; } })();
+/** Nothing was kept in this browser yet. Why exported: show-tap.ts does not give the Tap the automatic first show of a new browser. */
+export const firstTime = (() => { try { return localStorage.getItem(STORE_KEY) === null; } catch { return false; } })();
 /** The event of this page. */
 export const sportsEvent: SportsEvent = load();
 
@@ -256,7 +259,7 @@ function newPeople(profile: SportProfile): Person[] {
 }
 
 /** Makes a new game of `sport` in `venue`. */
-function newGame(venue: Venue, sport: string): Game {
+export function newGame(venue: Venue, sport: string): Game {
   const profile = SPORTS[sport]!;
   // a field has one list (its side 0); the quiz's is its contestants, named so on the sheet
   const sides = profile.sheet.sides.length === 1 && profile.architecture !== 'quiz' && profile.architecture !== 'talk' ? ['HOME', 'AWAY'] : profile.sheet.sides;
@@ -279,7 +282,7 @@ function newGame(venue: Venue, sport: string): Game {
 }
 
 /** Keeps the venues' lists of sports as the shows are. */
-function listAssignments(): void {
+export function listAssignments(): void {
   sportsEvent.assignments = {};
   for (const game of Object.values(sportsEvent.games)) {
     const list = (sportsEvent.assignments[game.venue] ??= []);
@@ -323,10 +326,14 @@ export function assignSport(venue: Venue, sport: string): Game {
 /** The user's venue. */
 export const userVenue = (): Venue => sportsEvent.venue ?? Object.values(sportsEvent.games)[0]?.venue ?? 'arena';
 
-/** Sets the user's venue: every show moves to it. */
+/**
+ * Sets the venue: the shown show moves to it, and a new show is declared in it. No other show moves, so that two
+ * shows can be in two venues, each with its own ON AIR light (XTM issue 450).
+ */
 export function setVenue(venue: Venue): void {
   sportsEvent.venue = venue;
-  for (const game of Object.values(sportsEvent.games)) game.venue = venue;
+  const shown = sportsEvent.games[sportsEvent.shown];
+  if (shown) shown.venue = venue;
   listAssignments();
   saveSports();
 }
@@ -342,11 +349,19 @@ export function endShow(id: string): void {
   saveSports();
 }
 
-/** The shows on the air (their ids), in the order they went on. */
+/** The shows that are not OFF AIR (their ids), in the order they left it. */
 export const airedShows = (): string[] => (sportsEvent.aired ??= sportsEvent.onAir ? [sportsEvent.onAir] : []).filter((id) => sportsEvent.games[id]);
 
+/** The state of a show: OFF AIR, REHEARSE or ON AIR. */
+export function stateOfShow(id: string): ShowState {
+  if (!airedShows().includes(id)) return 'off_air';
+  const kept = sportsEvent.states?.[id];
+  // a state that this browser kept is one of the three, or it counts as ON AIR, as before the states
+  return kept !== undefined && SHOW_STATES.includes(kept) ? kept : 'on_air';
+}
+
 /** How many banks of eight the show's microphones need, of the 24 channels a placement fills. */
-const banksWanted = (game: Game): number => Math.ceil(Math.min(24, Math.max(0, ...game.people.map((person) => person.microphone)) || 24) / 8);
+export const banksWanted = (game: Game): number => Math.ceil(Math.min(24, Math.max(0, ...game.people.map((person) => person.microphone)) || 24) / 8);
 
 /** Gives a show a block of banks that no other show on the air holds: the one it had, else the lowest free one. */
 function takeBlock(game: Game): void {
@@ -359,23 +374,34 @@ function takeBlock(game: Game): void {
   game.channelBanks = banks;
 }
 
-/** Puts a show on the air and makes it the one shown; '' when done, else why not. */
-export function goOnAir(id: string): string {
+/**
+ * Sets the state of a show in this browser alone (no Audio Tap holds the shows); '' when done, else why not. Only a
+ * third show ON AIR is refused. A show that leaves OFF AIR takes a block of banks and is the one shown.
+ * The Audio Tap has the same rule (apps/shows); show-tap.ts asks the Tap when there is one.
+ */
+export function setStateAlone(id: string, state: ShowState): string {
   const game = sportsEvent.games[id];
   if (!game) return 'NO SUCH SHOW';
-  const aired = airedShows();
-  if (!aired.includes(id)) {
-    if (aired.length >= ON_AIR_LIMIT) return `${ON_AIR_LIMIT} SHOWS ARE ON AIR, THE MOST THERE CAN BE: TAKE ONE OFF THE AIR FIRST`;
+  const states = (sportsEvent.states ??= Object.fromEntries(airedShows().map((aired): [string, ShowState] => [aired, 'on_air'])));
+  if (state === 'off_air') { takeOffAir(id); return ''; }
+  const others = airedShows().filter((other) => other !== id && states[other] === 'on_air').length;
+  if (state === 'on_air' && others >= ON_AIR_LIMIT) return `${ON_AIR_LIMIT} SHOWS ARE ON AIR, THE MOST THERE CAN BE: TAKE ONE OFF THE AIR FIRST`;
+  if (!airedShows().includes(id)) {
     takeBlock(game);
-    sportsEvent.aired = [...aired, id];
+    sportsEvent.aired = [...airedShows(), id];
   }
+  states[id] = state;
   sportsEvent.onAir = id;
   return '';
 }
 
-/** Takes a show off the air; the one that went on last of those left is shown. */
+/** Puts a show ON AIR and makes it the one shown; '' when done, else why not. */
+export const goOnAir = (id: string): string => setStateAlone(id, 'on_air');
+
+/** Takes a show OFF AIR; the one that left OFF AIR last of those left is shown. */
 export function takeOffAir(id: string): void {
   sportsEvent.aired = airedShows().filter((other) => other !== id);
+  if (sportsEvent.states) delete sportsEvent.states[id];
   if (sportsEvent.onAir === id) sportsEvent.onAir = sportsEvent.aired[sportsEvent.aired.length - 1] ?? '';
 }
 

@@ -20,7 +20,8 @@
 import { ledText } from '../scoreboard';
 import { maskingTape } from '../../../src/modules/masking-tape';
 import { CLICKS_TO_SHUT_OFF, roomsOf, shutOffClicks } from './game';
-import { airedShows, userVenue } from './game';
+import { airedShows, stateOfShow, userVenue } from './game';
+import { SHOW_STATE_WORDS, type ShowState } from '../../../src/core/shows';
 import { CREW_PLACES, crewEdited, crewGroups, crewNames, productionNow, type CrewGroup, type Production } from '../../../src/core/crew';
 /** Where each position sits on its row, left to right: counted from the middle out, so 3 · 1 · 2 · 4. */
 const ROOM_ORDER = [3, 1, 2, 4];
@@ -57,7 +58,20 @@ export const controllerState: { venue: Venue; title: string; refusal: string } =
 
 // ───────────────────────────────────────── S750 SPORTS CONTROLLER
 
-/** True while a show of `sport` is on the air. */
+/** The key of each state, and what it tells the operator. */
+const STATE_KEYS: [ShowState, string, string, string][] = [
+  ['off_air', 'air-off', '', 'Take this show OFF AIR: the ON AIR light of its venue goes out when no other show of the venue is on'],
+  ['rehearse', 'air-rehearse', 'sp-rehearse', 'REHEARSE this show: its lamps are amber, never red, and its placement loads'],
+  ['on_air', 'air-on', 'sp-red', 'Put this show ON AIR: the ON AIR light of its venue is lit until the show is taken off, and its placement loads'],
+];
+/** Gives the three state keys of a show: OFF AIR, REHEARSE, ON AIR; the one that holds is lit. */
+export function stateKeysHtml(id: string): string {
+  const now = stateOfShow(id);
+  return `<span class="sp-state-keys" data-show-state="${escapeMarkup(now)}">${STATE_KEYS.map(([state, action, extraClass, title]) =>
+    key(action, SHOW_STATE_WORDS[state], title, { value: id, lit: state === now, extraClass })).join('')}</span>`;
+}
+
+/** True while a show of `sport` is not OFF AIR. */
 const sportOnAir = (sport: string): boolean => airedShows().some((id) => sportsEvent.games[id]!.sport === sport);
 
 /** Gives the S750 SPORTS CONTROLLER. */
@@ -86,7 +100,7 @@ export function controllerHtml(): string {
   const declare = `<div class="sp-row sp-declare"><span class="sp-legend">NEW SHOW</span><span class="sp-small">IN ${VENUE_NAMES[venue]}: ITS CONSOLE, INTERCOM AND CREW</span>
       <input type="text" maxlength="24" data-sp-input="show-title" value="${escapeMarkup(controllerState.title)}" placeholder="TITLE" aria-label="Title of the new show"><span class="sp-small">${controllerState.refusal || 'THEN PUSH ITS TYPE'}</span></div>`;
   const gameList = `${declare}<div class="sp-row sp-games"><span class="sp-legend">SHOWS</span>${games.length ? games.map((game) =>
-    `<span class="sp-game${game.id === sportsEvent.shown ? ' sp-shown' : ''}">${key('show', escapeMarkup(game.label ?? ''), 'Pick this show: the log and the master keys', { value: game.id, lit: game.id === sportsEvent.shown })}${key('air', 'ON AIR', 'Put this show on the air: its placement loads, and the master keys drive it', { value: game.id, lit: airedShows().includes(game.id), extraClass: 'sp-red' })}${key('end', `END${shutOffClicks.has(game.id) ? ` <em>${CLICKS_TO_SHUT_OFF - shutOffClicks.get(game.id)!} MORE</em>` : ''}`, 'End this show: push three times', { value: game.id, guarded: true })}</span>`).join('')
+    `<span class="sp-game${game.id === sportsEvent.shown ? ' sp-shown' : ''}">${key('show', escapeMarkup(game.label ?? ''), 'Pick this show: the log and the master keys', { value: game.id, lit: game.id === sportsEvent.shown })}${stateKeysHtml(game.id)}${key('end', `END${shutOffClicks.has(game.id) ? ` <em>${CLICKS_TO_SHUT_OFF - shutOffClicks.get(game.id)!} MORE</em>` : ''}`, 'End this show: push three times', { value: game.id, guarded: true })}</span>`).join('')
     : '<span class="sp-empty">NONE YET: PUSH THE TYPE OF A SHOW OR A SPORT</span>'}</div>`;
   const shown = sportsEvent.games[sportsEvent.shown];
   const log = `<div class="sp-log"><span class="sp-legend">EVENT LOG${shown ? ` · ${VENUE_NAMES[shown.venue]} ${escapeMarkup(SPORTS[shown.sport]!.name)}` : ''}${sportsEvent.collection ? '' : ' · COLLECTION OFF: NOTHING KEPT'}</span>${
@@ -452,7 +466,7 @@ export function showHeaderHtml(game: Game): string {
     <input type="text" maxlength="24" data-sp-input="title" value="${escapeMarkup(game.title ?? '')}" placeholder="TITLE" aria-label="Title of this show">
     ${key('console-save', 'SAVE CONSOLE', 'Keep the console as it is set now as the venue\'s setup')}
     <span class="sp-small">${saved ? `CONSOLE SAVED ${new Date(saved).toTimeString().slice(0, 5)}` : 'NO CONSOLE SAVED'} · VENUE ${VENUE_NAMES[game.venue]}: ITS INTERCOM AND CREW</span>
-    ${key('air', airedShows().includes(game.id) ? 'ON AIR ●' : 'ON AIR', 'Put this show on the air: the venue loads its console, intercom and crew', { value: game.id, lit: airedShows().includes(game.id), extraClass: 'sp-red' })}</div>`;
+    ${stateKeysHtml(game.id)}</div>`;
 }
 
 /** Every module of a game's rack, in order: the board, the controllers, the people, the outputs. */

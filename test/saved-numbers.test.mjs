@@ -49,7 +49,7 @@ test('a trigger state is one of its own words', () => {
 
 test('load() of game.ts reads a saved event through withSavedNumbers', async () => {
   // game.ts imports the shell's shows, which is not in this repository: a stand-in gives the names it takes
-  const shows = 'data:text/javascript,export const ON_AIR_LIMIT = 2, SHOW_CURRENT_EVENT = "current", SHOW_SLOTS = 24, SHOWS_EVENT = "shows";';
+  const shows = 'data:text/javascript,export const ON_AIR_LIMIT = 2, SHOW_CURRENT_EVENT = "current", SHOW_SLOTS = 24, SHOW_STATES = ["off_air", "rehearse", "on_air"], SHOWS_EVENT = "shows";';
   registerHooks({
     resolve(specifier, context, nextResolve) {
       if (specifier.endsWith('/src/core/shows')) return { url: shows, shortCircuit: true };
@@ -72,6 +72,10 @@ test('a game or an assignment of the wrong shape is dropped, the others stay', (
   assert.deepEqual(Object.keys(saved.games), ['good', 'older']);
   assert.deepEqual(saved.games.good, good);
   assert.deepEqual([saved.assignments, saved.aired, saved.shown], [{ arena: ['hockey'] }, ['good'], 'good']);
+  // the on-air state of a show: only one of the three words stays, and a text in place of the states is dropped
+  assert.deepEqual(withSavedShape({ games: { good }, assignments: {}, states: { good: 'rehearse', gone: 'on_air' } }).states, { good: 'rehearse' });
+  assert.deepEqual(withSavedShape({ games: { good }, assignments: {}, states: { good: attack } }).states, {});
+  assert.deepEqual(withSavedShape({ games: { good }, assignments: {}, states: attack }).states, {});
 });
 
 test('what is no event at all gives nothing', () => {
