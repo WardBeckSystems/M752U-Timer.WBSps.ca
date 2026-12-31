@@ -405,7 +405,7 @@ export function stripsHtml(game: Game): string {
   const strips = game.people.filter((person) => person.side < 0 || person.place !== 2 || game.penalties.some((penalty) => penalty.person === person.id)).map((person) =>
     `<div class="sp-strip sp-strip-place-${person.place}${person.side < 0 ? ' sp-strip-official' : ''}${game.scorer === person.id ? ' sp-picked' : ''}" data-sp-strip="${escapeMarkup(person.id)}">
       <span class="sp-strip-channel">MIC ${person.microphone}</span>
-      ${maskingTape(null, '', personLabel(person).toUpperCase(), { seed: `${game.id}:${person.id}`, cls: 'sp-tape' })}
+      ${maskingTape(null, '', personLabel(person).toUpperCase(), { seed: `${game.id}:${person.id}`, className: 'sp-tape' })}
       <span class="sp-scribble" title="Their score, as the channel's scribble strip shows it">${escapeMarkup(scoreLine(person) || '—')}</span>
       <span class="sp-strip-place">${person.side < 0 ? escapeMarkup(person.role) : escapeMarkup(profile.sheet.places[person.place])}</span>
       ${person.side < 0 ? '' : key('person-score', escapeMarkup(firstTally.split(' ')[0]!), `${firstTally} for ${personLabel(person)}`, { value: person.id, extraClass: 'sp-strip-key' })}

@@ -241,7 +241,7 @@ function rundownHtml(): string {
   return `<section class="wbs-mod spk-rundown" data-rack-units="4" style="--rack-units:4" data-card="Speaker Rundown" aria-label="M752U-R Speaker Rundown" title="M752U-R: the running order of the speakers">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M752U-R</span></div>
     <div class="spk-body">
-      <div class="spk-billboard"><span class="spk-label">ON NOW</span>${maskingTape(null, '', (now.name || '—').toUpperCase(), { seed: `speaker-${state.current}`, cls: 'spk-tape' })}
+      <div class="spk-billboard"><span class="spk-label">ON NOW</span>${maskingTape(null, '', (now.name || '—').toUpperCase(), { seed: `speaker-${state.current}`, className: 'spk-tape' })}
         <span class="spk-organization">${escapeMarkup(now.organization)}</span><span class="spk-title">${escapeMarkup(now.title)}</span>
         <span class="spk-label spk-next-label">NEXT · ${escapeMarkup(next ? `${next.name}${next.organization ? `, ${next.organization}` : ''}` : 'NONE')}</span></div>
       <div class="spk-head"><span></span><span>NAME</span><span>ORGANIZATION</span><span>TITLE</span><span>LENGTH</span><span>YELLOW</span><span>RED</span><span></span><span></span><span></span></div>
