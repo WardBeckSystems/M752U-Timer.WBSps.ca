@@ -14,6 +14,7 @@
 import './scoreboard.css';
 import { dotNameSvg } from '../../src/views/xtm/lib/dot-name';
 import { shownFrames } from '../../src/modules/visible-loop';
+import { setSign } from '../../src/modules/module-behaviour';
 import { timer } from './timer';
 import { boardCabinetHtml, paintBoard, PART_NAMES, pickStream, scoreboard } from './scoreboard';
 
@@ -35,7 +36,7 @@ const graphicModule = (model: string, units: number, kind: string, name: string,
     </section>`;
 
 /** A dot screen of the COUNTER or the CLOCK, with the word over it. */
-const screenHtml = (source: string, label: string): string => `<div class="og-label">${label}</div><div class="og-screen" data-og-screen="${source}"></div>`;
+const screenHtml = (source: string, label: string): string => `<div class="og-label">${label}</div><div class="og-screen dm-window" data-og-screen="${source}"></div>`;
 
 /** A dot screen of one part of the board; a touch picks its stream, as on the SCOREBOARD. */
 const elementHtml = (part: string): string => `<div class="og-element" data-sb-part="${part}" role="button" tabindex="0" title="${PART_NAMES[part]}: touch to pick the stream it takes">${screenHtml(part, PART_NAMES[part]!)}</div>`;
@@ -77,8 +78,8 @@ export class ObsGraphicBridge {
       const source = screen.dataset.ogScreen!;
       if (ELEMENT_PARTS.includes(source)) {
         const heard = scoreboard.state.heard[source];
-        const state = !heard ? 'none' : heard.fresh ? 'flowing' : 'dead';
-        if (screen.dataset.dmState !== state) screen.dataset.dmState = state;
+        // a part that was heard and went quiet is offline: its window inverts (XTM #428). Never heard is plain.
+        setSign(screen, heard && !heard.fresh ? 'offline' : 'plain');
       }
       const text = source === 'clock' ? timeOfDay() : ELEMENT_PARTS.includes(source) ? partText(source) : timer.online ? timer.display(Number(source)) : 'NO TAP';
       // not the title: a new screen and a blank value both have an empty title, and the blank cells must be drawn
