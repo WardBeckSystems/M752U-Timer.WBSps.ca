@@ -795,7 +795,7 @@ The M752U-S counts down the time of a speaker at a conference or in a debate. Th
 
 #### How it works
 
-The timer takes the length, the yellow point and the red point of each speaker from the M752U-R. It runs in this page, and this browser keeps it. The count also goes to the M752U-T, and the colour goes to the lamps of the M752U-T and the M752U-Q. After zero the count goes on as overtime with a plus sign. With the Audio Tap, the state also goes out as tallies for other equipment.
+The timer takes the length, the yellow point and the red point of each speaker from the M752U-R. Every window of the console shows the same count, also a module popped out into a window of its own, and this browser keeps the rundown. The count also goes to the M752U-T, and the colour goes to the lamps of the M752U-T and the M752U-Q. After zero the count goes on as overtime with a plus sign. With the Audio Tap, the state also goes out as tallies for other equipment.
 
 #### On the face
 
@@ -851,7 +851,7 @@ The timer takes the length, the yellow point and the red point of each speaker f
 
 #### Good to know
 
-- A load of the page stops the count. The rundown stays in this browser.
+- A load of the page stops the count, unless another window of the console still shows it. The rundown stays in this browser.
 
 ### M752U-T Cue Timer
 
@@ -926,7 +926,7 @@ Each row is one speaker. GO loads the row into the M752U-S with its length and p
 | 9 | **GO** | Loads this speaker into the M752U-S and stops the count. |
 | 10 | **▲** | Moves the row up one place. |
 | 11 | **✕** | Takes the row out. The last row stays. |
-| 12 | **+ SPEAKER** | Adds a row at the end. |
+| 12 | **+ SPEAKER** | Adds a row at the end. The speaker is also a performer now, in the group SPEAKERS of PERFORMERS. A new name, organization or title here changes the performer too. ✕ keeps the performer. |
 
 #### How to write a running order
 

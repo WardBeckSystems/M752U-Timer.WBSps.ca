@@ -1117,7 +1117,7 @@
       "model": "M752U-S",
       "name": "Speaker Timer",
       "purpose": "The M752U-S counts down the time of a speaker at a conference or in a debate. The operator loads a speaker, starts the time and gives more or less time. It has the keys of the M752U-B, but with functions for speakers.",
-      "works": "The timer takes the length, the yellow point and the red point of each speaker from the M752U-R. It runs in this page, and this browser keeps it. The count also goes to the M752U-T, and the colour goes to the lamps of the M752U-T and the M752U-Q. After zero the count goes on as overtime with a plus sign. With the Audio Tap, the state also goes out as tallies for other equipment.",
+      "works": "The timer takes the length, the yellow point and the red point of each speaker from the M752U-R. Every window of the console shows the same count, also a module popped out into a window of its own, and this browser keeps the rundown. The count also goes to the M752U-T, and the colour goes to the lamps of the M752U-T and the M752U-Q. After zero the count goes on as overtime with a plus sign. With the Audio Tap, the state also goes out as tallies for other equipment.",
       "controls": [
         {
           "name": "Small line",
@@ -1254,7 +1254,7 @@
         }
       ],
       "notes": [
-        "A load of the page stops the count. The rundown stays in this browser."
+        "A load of the page stops the count, unless another window of the console still shows it. The rundown stays in this browser."
       ]
     },
     {
@@ -1419,7 +1419,7 @@
         },
         {
           "name": "+ SPEAKER",
-          "does": "Adds a row at the end.",
+          "does": "Adds a row at the end. The speaker is also a performer now, in the group SPEAKERS of PERFORMERS. A new name, organization or title here changes the performer too. ✕ keeps the performer.",
           "match": [
             "[data-speaker-action=\"add\"]"
           ]

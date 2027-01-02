@@ -17,7 +17,8 @@
  *   M752U-Q CUE LIGHT        a lamp a module (user: "the lights should be modules"): GREEN, YELLOW, RED; red flashes
  *                           when over time
  *
- * It runs in this page and is kept in this browser (localStorage). No brand from the prototype is drawn.
+ * It runs in this page and is kept in this browser (localStorage). Every window of the console shows the same countdown
+ * (speaker-windows.ts). No brand from the prototype is drawn.
  */
 
 import { shownFrames } from '../../src/modules/visible-loop';
@@ -25,6 +26,9 @@ import { tapBase } from '../../src/core/tap-base';
 import { dotName, dotNameSvg } from '../../src/views/xtm/lib/dot-name';
 import { maskingTape } from '../../src/modules/masking-tape';
 import { openDotMenu, type DotChoice } from '../../src/views/xtm/lib/dot-select';
+import { shareCountdown, speakerChannel } from './speaker-windows';
+import { tell } from '../../src/app/ask';
+import { keepSpeaker } from '../../src/app/performer-feed';
 import './speaker.css';
 import { escapeMarkup } from '../../src/core/escape-markup';
 
@@ -45,6 +49,8 @@ interface SpeakerState {
   showNext: boolean;
   typed: string;
   status: string;
+  /** The time of its last change, 0 as this window opens: the newest one counts in every window (speaker-windows.ts). */
+  changedAt: number;
   /** The tally (an IS-07 path, like faders/1/CH ON) each cue light subscribes to: it lights while the tally is on. */
   tallies?: Record<'green' | 'yellow' | 'red', string>;
 }
@@ -55,10 +61,10 @@ const blankSpeaker = (index: number): Speaker => ({ name: `SPEAKER ${index + 1}`
 function load(): SpeakerState {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as SpeakerState | null;
-    if (saved?.rundown?.length) return { ...saved, running: false, shift: false, typed: '' };
+    if (saved?.rundown?.length) return { ...saved, running: false, shift: false, typed: '', changedAt: 0 };
   } catch { /* a fresh rundown */ }
   const rundown = [0, 1, 2].map(blankSpeaker);
-  return { rundown, current: 0, remaining: 600_000, length: 600_000, startedAt: 0, running: false, up: false, shift: false, showNext: false, typed: '', status: 'READY' };
+  return { rundown, current: 0, remaining: 600_000, length: 600_000, startedAt: 0, running: false, up: false, shift: false, showNext: false, typed: '', status: 'READY', changedAt: 0 };
 }
 const state = load();
 state.tallies ??= { green: '', yellow: '', red: '' };
@@ -129,10 +135,18 @@ function publishTallies(lamp: Lamp, left: number): void {
   }
   if (Object.keys(lamps).length) void fetch(`${tapBase()}/api/is07`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lamps }) }).catch(() => published.clear());
 }
-const save = (): void => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { /* private window */ } };
+/** Draws each face again after another window changed the countdown. */
+const redraws = new Set<() => void>();
+const tellWindows = shareCountdown(state, speakerChannel(), () => { for (const redraw of redraws) redraw(); });
+/** Keeps a change of this window, and sends it to the others. */
+const save = (): void => { tellWindows(); try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { /* private window */ } };
 
 /** Milliseconds left now (below zero when over time). */
 const remainingNow = (): number => state.running ? state.remaining - (Date.now() - state.startedAt) : state.remaining;
+/** Each speaker is also a performer, in the group SPEAKERS of the PERFORMERS buckets. */
+function alsoPerformer(speaker: Speaker, was?: string): void {
+  try { if (!keepSpeaker(speaker, was)) void tell('There is no free group for the speakers in PERFORMERS. Remove a group there.'); } catch (fault) { void tell((fault as Error).message); }
+}
 /** The speaker on now. */
 const speakerNow = (): Speaker => state.rundown[state.current] ?? blankSpeaker(0);
 /** `-minutes:seconds` of `milliseconds` (the sign when over). */
@@ -322,7 +336,7 @@ export function wireSpeaker(bay: HTMLElement): void {
     if (!action) return;
     const index = Number(action.closest<HTMLElement>('[data-speaker-row]')?.dataset.speakerRow ?? -1);
     switch (action.dataset.speakerAction) {
-      case 'add': state.rundown.push(blankSpeaker(state.rundown.length)); break;
+      case 'add': state.rundown.push(blankSpeaker(state.rundown.length)); alsoPerformer(state.rundown.at(-1)!); break;
       case 'go': loadSpeaker(index); break;
       case 'up':
         if (index > 0) {
@@ -343,7 +357,8 @@ export function wireSpeaker(bay: HTMLElement): void {
     const speaker = state.rundown[index];
     if (!field || !speaker) return;
     const name = field.dataset.speakerField as keyof Speaker;
-    if (name === 'name' || name === 'organization' || name === 'title') speaker[name] = field.value.toUpperCase();
+    const was = speaker.name;
+    if (name === 'name' || name === 'organization' || name === 'title') { speaker[name] = field.value.toUpperCase(); alsoPerformer(speaker, was); }
     else { const seconds = parseTime(field.value); if (seconds !== null) speaker[name] = seconds; }
     if (index === state.current && name === 'seconds' && !state.running) loadSpeaker(index);
     save();
@@ -351,6 +366,7 @@ export function wireSpeaker(bay: HTMLElement): void {
   // only a held redraw: a redraw at each focusout would replace a module under its open circuit board
   bay.addEventListener('focusout', () => setTimeout(() => { if (held) redraw(); }, 0));
   redraw();
+  redraws.add(redraw);
   shownFrames(bay, paint);
   // the lights' tallies: read while the bay shows (a read each half second, only while a light has a tally)
   window.setInterval(() => { if (bay.offsetParent) void readTallies(); }, 500);
